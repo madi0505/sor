@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>СОР · Информатика</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f5f8; color: #1c2430; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; line-height: 1.25; }
+  h2 { margin: 36px 0 12px; font-size: 21px; }
+  form > label { display: block; margin-bottom: 16px; font-weight: 600; }
+  fieldset, .card { margin: 0 0 16px; padding: 18px; border: 1px solid #d5dbe4; border-radius: 10px; background: #fff; min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; margin-bottom: 10px; font-weight: 600; }
+  legend + * { clear: both; }
+  .opt { display: block; padding: 6px 0; cursor: pointer; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px; border: 1px solid #d5dbe4; text-align: left; }
+  th { background: #eef2f7; }
+  input:not([type=radio]), select { width: 100%; min-width: 68px; padding: 9px; border: 1px solid #8793a5; border-radius: 6px; background: #fff; font: inherit; }
+  button { width: 100%; padding: 14px; border: 0; border-radius: 8px; background: #1d5fbf; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
+  #status { color: #b00020; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">СОР · Информатика</h1>
+
+  <form id="start" class="card">
+    <label>ФИО
+      <input name="name" required maxlength="100" autocomplete="off" pattern="\s*\S+\s+\S.*" title="Введите фамилию и имя">
+    </label>
+    <label>Класс
+      <select name="cls" required>
+        <option value="">Выберите класс</option>
+        <option>7A</option><option>7B</option><option>7C</option>
+        <option>8A</option><option>8B</option><option>8C</option>
+        <option>9A</option><option>9B</option><option>9C</option>
+      </select>
+    </label>
+    <button>Начать</button>
+  </form>
+
+  <form id="test" hidden>
+    <p id="who"></p>
+    <div id="questions"></div>
+    <div class="card">
+      <label for="files"><b>Файлы части C</b></label>
+      <p>В Google Docs или Sheets: File → Download → .docx или .xlsx. Затем выберите файлы здесь, все сразу. До 5 файлов, каждый до 5 МБ: xlsx, docx, pdf, png, jpg.</p>
+      <input id="files" type="file" multiple accept=".xlsx,.docx,.pdf,.png,.jpg,.jpeg">
+    </div>
+    <p id="status" role="alert"></p>
+    <button>Отправить ответы</button>
+  </form>
+</main>
+
+<script>
+// Вставьте сюда URL веб-приложения Apps Script (заканчивается на /exec)
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBnjStHw3qyBpUWyG74WnwCy53tWYNYqPy3i1MlY7jefQJjVrM69uGvbkr_xAyMjGe/exec';
+
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+// Вопрос с одним ответом
+const radio = (id, text, ...opts) => `<fieldset><legend>${id}. ${esc(text)}</legend>` + opts.map((o, i) =>
+  `<label class="opt"><input type="radio" name="${id}_1" value="${'abcd'[i]}"> ${'abcd'[i]}) ${esc(o)}</label>`).join('') + '</fieldset>';
+
+const field = (name, opts, label) => opts
+  ? `<select name="${name}" aria-label="${esc(label)}"><option value="">—</option>${opts.map(o => `<option>${o}</option>`).join('')}</select>`
+  : `<input name="${name}" aria-label="${esc(label)}" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+
+const grid = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${
+  rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+// Таблица, где последний столбец заполняет ученик: список opts или свободный ввод
+const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend>${id}. ${esc(text)}</legend>${before}` +
+  grid(head, rows.map((r, i) => [...r.map(esc), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
+
+const card = html => `<div class="card">${html}</div>`;
+const A = '<h2>Part A. Test (4 points)</h2><p>Choose ONE correct answer. Each question = 1 point.</p>';
+const B = '<h2>Part B. Interactive tasks (6 points)</h2>';
+const C = '<h2>Part C. Practical work on the computer (5 points)</h2>';
+
+const SOR = {
+  7: ['User interface and Spreadsheets', () => A +
+    radio('A1', 'What is ergonomics?', 'a program for drawing pictures', 'designing workplaces, products and systems so that they fit the people who use them', 'a set of rules for writing code', 'a type of computer network') +
+    radio('A2', 'Who carries out an expert review of an interface?', 'all users of the application', 'a small group of usability experts (between 1 and 4)', 'only the director of the company', 'the customers who bought the app') +
+    radio('A3', 'What is a single data element in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
+    radio('A4', 'Which command pins cells so that they stay on the screen when you scroll?', 'Merge cells', 'Freeze', 'Text wrapping', 'Borders') + B +
+    table('B1', 'Match the term with its meaning (2 points). Choose the letter for each number.', ['Term', 'Meaning', 'Answer'], [
+      ['1. Cell', 'A) A vertical set of cells'],
+      ['2. Column', 'B) The entire document containing all your worksheets'],
+      ['3. Row', 'C) A single data element in a spreadsheet'],
+      ['4. Worksheet', 'D) A horizontal set of cells'],
+      ['5. Spreadsheet', 'E) A set of rows and columns that make one sheet']], ['A', 'B', 'C', 'D', 'E']) +
+    table('B2', 'Name the data type (1 point).', ['Value in a cell', 'Data type'],
+      [['50.00%'], ['₸2 999.00'], ['17.09.2016'], ['13:30'], ['2 500 000']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
+    table('B3', 'Formulas (2 points). The cells contain: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Write the result of each formula.', ['Formula in a cell', 'Result'],
+      [['=A1+A2'], ['=A1*(A2+A3)'], ['=B1*30%'], ['The formula =A1*(A2+A3) is in cell A4. You copy it to cell B4. What will the formula become?']]) +
+    table('B4', 'True or false? (1 point) Choose T (true) or F (false).', ['Statement', 'T / F'], [
+      ['1. Conditional formatting changes the colour of a cell only if the cell meets a condition.'],
+      ['2. Benchmarking means comparing your product with the best products of competitors.'],
+      ['3. To combine several cells into one, you use the “Freeze” command.'],
+      ['4. If you type a % sign in a cell, the percentage format is set automatically.']], ['T', 'F']) + C +
+    card('<b>C1. Table in Google Docs (1 point).</b> Create a Google Doc named “My classmates”. Insert a table with 3 columns and 4 rows. Type the headers Name, Surname, Birthday and fill in 3 classmates. Make the header row bold and give it a background colour.') +
+    card('<p><b>Google Sheets.</b> Create a spreadsheet named “SOR_Surname” and type this table. The title goes in row 1, the headers in row 2, the data in rows 3–7.</p>' +
+      grid(['Row', 'A', 'B', 'C', 'D', 'E'], [
+        [1, 'My exam results', '', '', '', ''], [2, 'Name', 'Exam 1', 'Exam 2', 'Average', 'Percent'],
+        [3, 'Dana', 80, 92, '', ''], [4, 'Arman', 60, 70, '', ''], [5, 'Kamila', 95, 85, '', ''], [6, 'Ruslan', 70, 74, '', ''], [7, 'Aliya', 88, 64, '', '']])) +
+    card('<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.') +
+    card('<b>C3. Formula (1 point).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.') +
+    card('<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.') +
+    card('<p><b>C5. Conditional formatting (1 point).</b> Apply conditional formatting to D3:D7: an Average less than 75 is shown in red, an Average of 75 or more is shown in green. Write the names of the students in red:</p>' + field('C5_1', null, 'C5: names of the students in red'))],
+
+  8: ['Spreadsheets and Internet safety', () => A +
+    radio('A1', 'Which cell reference does NOT change at all when the formula is copied?', 'A2', '$A$2', 'A$2', '$A2') +
+    radio('A2', 'Which function returns the lowest number in a selected range?', '=MAX()', '=COUNT()', '=MIN()', '=AVERAGE()') +
+    radio('A3', 'What does the formula =COUNTIF(A1:A10;">20") return?', 'the sum of all values bigger than 20', 'the number of cells with a value bigger than 20', 'the average of values bigger than 20', 'the biggest value in the range') +
+    radio('A4', 'You get an email “from your bank” asking you to send your card number and password. What is this?', 'a computer virus', 'cyberbullying', 'phishing', 'a firewall') + B +
+    table('B1', 'Match the reference with its description (2 points). Choose the letter for each number.', ['Reference', 'Description', 'Answer'], [
+      ['1. A2', 'A) The row does not change when copied'],
+      ['2. $A$2', 'B) The column does not change when copied'],
+      ['3. A$2', 'C) The column and the row change when copied'],
+      ['4. $A2', 'D) The column and the row do not change when copied']], ['A', 'B', 'C', 'D']) +
+    table('B2', 'What will the formula become? (1 point)', ['Task', 'New formula'], [
+      ['Cell D3 has the formula =B3*C3*$E$1. You copy it to cell D6.'],
+      ['Cell E2 has the formula =C2-D2. You copy it to cell E5.']]) +
+    table('B3', 'Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.', ['Action', 'S / U'], [
+      ['1. Keep your antivirus program updated'],
+      ['2. Open an email attachment from an unfamiliar name'],
+      ['3. Use the password “12345” for all your accounts'],
+      ['4. Take a screenshot of a rude message and tell a trusted adult'],
+      ['5. Click a pop-up ad on a site you don’t trust'],
+      ['6. Accept only close and “real” friends on social media']], ['S', 'U']) +
+    table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
+      [['=ROUND(4.126;2)'], ['=SQRT(81)'], ['=MOD(17;5)'], ['=POWER(2;5)'], ['=IF(64>=70;"PASS";"FAIL")']]) + C +
+    card('<p>Open Google Sheets and create a new spreadsheet named “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><b>Sheet 1 — “School fair”.</b> Type the table so that the headers are in row 2 and the data is in rows 3–7. Write “Discount:” in D1 and 10% in E1.</p>' +
+      grid(['Row', 'A: Item', 'B: Price (₸)', 'C: Quantity', 'D: Total', 'E: Discount'], [
+        [3, 'Pen', 150, 20, '', ''], [4, 'Notebook', 300, 15, '', ''], [5, 'Ruler', 200, 8, '', ''], [6, 'Pencil case', '1 200', 5, '', ''], [7, 'Marker', 450, 12, '', '']])) +
+    card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.') +
+    card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.') +
+    card('<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than 10 (COUNTIF).</li></ul>') +
+    card('<p><b>Sheet 2 — “Grades”.</b> Type the names in column A and the scores in column B, starting from row 2.</p>' +
+      grid(['A: Name', 'B: Score (%)', 'C: Grade'], [['Aru', 92, ''], ['Daniyar', 74, ''], ['Madina', 58, ''], ['Timur', 85, ''], ['Zhanel', 39, ''], ['Erlan', 66, ''], ['Saule', 100, ''], ['Nurlan', 47, '']]) +
+      '<p>Grading policy: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, less than 40 → F.</p>') +
+    card('<b>C4. Nested IF (1 point).</b> In C2 write a nested IF formula that converts the score into a letter grade. Copy it to C3:C9.') +
+    card('<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “A” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>')],
+
+  9: ['Databases', () => A +
+    radio('A1', 'What is a field in a database?', 'a row with information about one item', 'a column that stores the same type of information', 'a program for managing and protecting data', 'a document that shows the results of a query') +
+    radio('A2', 'Which of these is NOT a database management system (DBMS)?', 'MySQL', 'Oracle', 'Google Chrome', 'PostgreSQL') +
+    radio('A3', 'Which database component is used to find, sort, filter data and make calculations?', 'Table', 'Query', 'Report', 'Record') +
+    radio('A4', 'A librarian wants to see ONLY the books with the genre “Classical” and hide all other rows. Which tool should she use?', 'Sort A → Z', 'Sort Z → A', 'Filter', 'Chart') + B +
+    table('B1', 'Match the data type with the example (2 points). Choose the letter for each number.', ['Data type', 'Example', 'Answer'], [
+      ['1. Text', 'A) Selling price of a book: 2 500 ₸'],
+      ['2. Number', 'B) www.kitap.kz'],
+      ['3. Date/Time', 'C) Author: Abai Kunanbayev'],
+      ['4. Currency', 'D) Weight of a student: 52'],
+      ['5. Hyperlink', 'E) Date of birth: 14.02.2011']], ['A', 'B', 'C', 'D', 'E']) +
+    table('B2', 'Put the steps in the correct order (1 point). You are building a library database in Google Forms. Number the steps from 1 to 6.', ['Step', 'Order'], [
+      ['Click “RESPONSES” → “Create spreadsheet”'],
+      ['Open Google Drive'],
+      ['Click “Untitled question”, type the questions and choose the answer types'],
+      ['Click “New” → “Google Forms” → “Blank form”'],
+      ['Fill in the form in “Preview” mode'],
+      ['Click “Untitled form” and type the name “Add new book”']], [1, 2, 3, 4, 5, 6]) +
+    table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
+      ['The temperature in Almaty every day for 10 days'],
+      ['What part of all library books each genre takes (the whole = 100%)'],
+      ['Comparing the number of students in classes 8A, 8B, 8C and 8D']], ['line', 'bar', 'pie']) +
+    table('B4', 'Read the pivot table (2 points). The table shows SUM of Quantity of books by Genre (rows) and Popularity rate (columns).', ['Question', 'Answer'], [
+      ['How many Classical books have popularity rate 5?'],
+      ['Which genre has the most books with popularity rate 3?']], null,
+      grid(['SUM of Quantity', 'Popularity 3', 'Popularity 4', 'Popularity 5', 'Grand Total'], [
+        ['Adventure', 4, '', 6, 10], ['Classical', '', 3, 7, 10], ['Detective', 2, 5, '', 7], ['Grand Total', 6, 8, 13, 27]]) + '<br>') + C +
+    card('<p>You will build a <b>Computer Lab inventory</b> database in Google Forms and Google Sheets. Use the data in the table below.</p>' +
+      grid(['Item', 'Category', 'Quantity', 'Purchase date', 'Price (₸)', 'Condition (1–5)'], [
+        ['Keyboard', 'Input device', 15, '12.09.2023', '5 000', 4], ['Mouse', 'Input device', 20, '12.09.2023', '3 000', 3],
+        ['Monitor', 'Output device', 12, '01.02.2022', '45 000', 5], ['Printer', 'Output device', 2, '15.03.2021', '60 000', 2],
+        ['Scanner', 'Input device', 1, '15.03.2021', '35 000', 3], ['Flash drive', 'Storage', 10, '20.10.2024', '4 000', 5],
+        ['Router', 'Network', 1, '05.05.2022', '25 000', 4], ['Headphones', 'Output device', 14, '20.10.2024', '6 000', 3]])) +
+    card('<b>C1. Create a form (1 point).</b> Make a Google Form named “Computer Lab inventory” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (Input device, Output device, Storage, Network)</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.') +
+    card('<b>C2. Fill in the database (1 point).</b> Use “Preview” to enter all 8 records. Then open “RESPONSES” and click “Create spreadsheet”.') +
+    card('<b>C3. Sort (1 point).</b> In the spreadsheet, create a filter and sort the column “Item” from A to Z.') +
+    card('<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than 5. Write how many rows you see:</p>' + field('C4_1', null, 'C4: number of rows')) +
+    card('<p><b>C5. Pivot table and chart (1 point).</b> Make a pivot table: Rows = “Category”, Values = “Quantity” (SUM). Insert a pie chart from the pivot table. Answer: which category has the most devices?</p>' + field('C5_1', null, 'C5: category with the most devices'))],
+};
+
+const $ = id => document.getElementById(id);
+const start = $('start'), test = $('test'), files = $('files');
+let student, submissionId, sent = false;
+
+// Черновик живёт до закрытия вкладки: обновление страницы не стирает ответы.
+const draftKey = () => 'sor' + student.cls[0] + student.name;
+const answers = () => Object.fromEntries(new FormData(test));
+
+start.onsubmit = e => {
+  e.preventDefault();
+  student = Object.fromEntries(new FormData(start));
+  student.name = student.name.trim().replace(/\s+/g, ' ');
+  const [title, html] = SOR[student.cls[0]];
+  $('title').textContent = `СОР ${student.cls[0]} класс: ${title}`;
+  $('who').textContent = `${student.name}, ${student.cls}. Если здесь ошибка, обновите страницу.`;
+  $('questions').innerHTML = html();
+  const draft = JSON.parse(sessionStorage.getItem(draftKey()) || '{}');
+  for (const [name, value] of Object.entries(draft)) test.elements[name].value = value;
+  submissionId = crypto.randomUUID();
+  start.hidden = true;
+  test.hidden = false;
+  scrollTo(0, 0);
+};
+
+// Новый ID только после изменений: повтор той же отправки не создаст вторую строку.
+test.oninput = () => {
+  submissionId = crypto.randomUUID();
+  sessionStorage.setItem(draftKey(), JSON.stringify(answers()));
+};
+
+const readFile = f => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve({ name: f.name, type: f.type, data: r.result.split(',')[1] });
+  r.onerror = () => reject(new Error('Не удалось прочитать файл ' + f.name));
+  r.readAsDataURL(f);
+});
+
+test.onsubmit = async e => {
+  e.preventDefault();
+  const status = $('status'), button = test.querySelector('button');
+  status.textContent = '';
+  const list = [...files.files];
+  const bad = list.find(f => !f.size || f.size > 5 * 1024 * 1024 || !/\.(xlsx|docx|pdf|png|jpe?g)$/i.test(f.name));
+  if (list.length > 5) return status.textContent = 'Можно загрузить не больше 5 файлов.';
+  if (bad) return status.textContent = `Файл «${bad.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`;
+
+  const given = answers();
+  const names = new Set([...test.elements].map(el => el.name).filter(Boolean));
+  const empty = [...names].filter(n => !given[n]?.trim()).length;
+  const warn = (empty ? `Без ответа: ${empty}. ` : '') + (list.length ? '' : 'Файлы части C не выбраны. ');
+  if (!confirm(warn + 'Отправить работу?')) return;
+
+  button.disabled = true;
+  button.textContent = 'Отправляем, не закрывайте страницу…';
+  try {
+    const body = JSON.stringify({ ...student, id: submissionId, answers: given, files: await Promise.all(list.map(readFile)) });
+    // Строка уходит как text/plain: Apps Script не поддерживает CORS-preflight.
+    const res = await (await fetch(SCRIPT_URL, { method: 'POST', body })).json();
+    if (!res.ok) throw new Error(res.error);
+    sent = true;
+    sessionStorage.removeItem(draftKey());
+    test.innerHTML = '<div class="card" role="status"><h2>Отправлено ✓</h2><p>Учитель получил вашу работу. Страницу можно закрыть.</p></div>';
+    scrollTo(0, 0);
+  } catch (err) {
+    status.textContent = `Не отправлено: ${err.message}. Ответы сохранены на странице, нажмите кнопку ещё раз или позовите учителя.`;
+    button.disabled = false;
+    button.textContent = 'Отправить ответы';
+  }
+};
+
+onbeforeunload = e => { if (student && !sent) e.preventDefault(); };
+if (!SCRIPT_URL) $('title').insertAdjacentHTML('afterend', '<p class="card"><b>Учителю:</b> сайт ещё не подключён к таблице. Вставьте URL в SCRIPT_URL.</p>');
+</script>
+</body>
+</html>
