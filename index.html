@@ -27,6 +27,8 @@
   main { -webkit-user-select: none; user-select: none; }
   input, select { -webkit-user-select: text; user-select: text; }
   :focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
+  #timer { position: sticky; top: 0; z-index: 1; padding: 10px 14px; border-radius: 8px; background: #1c2430; color: #fff; font-weight: 600; }
+  #timer.low { background: #b00020; }
   #status { color: #b00020; font-weight: 600; }
 </style>
 </head>
@@ -38,18 +40,20 @@
     <label>ФИО
       <input name="name" required maxlength="100" autocomplete="off" pattern="\s*\S+\s+\S.*" title="Введите фамилию и имя">
     </label>
-    <label>Класс
+    <label>Класс и группа
       <select name="cls" required>
-        <option value="">Выберите класс</option>
-        <option>7A</option><option>7B</option><option>7C</option>
-        <option>8A</option><option>8B</option><option>8C</option>
-        <option>9A</option><option>9B</option><option>9C</option>
+        <option value="">Выберите класс и группу</option>
+        <option>7A group 1</option><option>7A group 2</option><option>7B group 1</option><option>7B group 2</option><option>7C group 1</option><option>7C group 2</option>
+        <option>8A group 1</option><option>8A group 2</option><option>8B group 1</option><option>8B group 2</option><option>8C group 1</option><option>8C group 2</option>
+        <option>9A group 1</option><option>9A group 2</option><option>9B group 1</option><option>9B group 2</option><option>9C</option>
       </select>
     </label>
+    <p>На работу даётся 40 минут. Время пойдёт, когда вы нажмёте «Начать». Когда оно закончится, ответы отправятся сами. Не закрывайте эту вкладку до надписи «Отправлено».</p>
     <button>Начать</button>
   </form>
 
   <form id="test" hidden>
+    <p id="timer" role="timer"></p>
     <p id="who"></p>
     <div id="questions"></div>
     <div class="card">
@@ -64,7 +68,8 @@
 
 <script>
 // Вставьте сюда URL веб-приложения Apps Script (заканчивается на /exec)
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBnjStHw3qyBpUWyG74WnwCy53tWYNYqPy3i1MlY7jefQJjVrM69uGvbkr_xAyMjGe/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfyeuBbVu6JNT2RXuYN03YxHF3ckcBpG5cnN9M5qISMqC0nHWRgRaFnnR5rX09cxE9/exec';
+const MINUTES = 40; // если меняете, исправьте и текст над кнопкой «Начать»
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -187,7 +192,7 @@ const SOR = {
 
 const $ = id => document.getElementById(id);
 const start = $('start'), test = $('test'), files = $('files');
-let student, submissionId, sent = false;
+let student, submissionId, sent = false, deadline, ticker, retry, busy = false, failures = 0;
 
 // Черновик живёт до закрытия вкладки: обновление страницы не стирает ответы.
 const draftKey = () => 'sor' + student.cls[0] + student.name;
@@ -204,10 +209,30 @@ start.onsubmit = e => {
   const draft = JSON.parse(sessionStorage.getItem(draftKey()) || '{}');
   for (const [name, value] of Object.entries(draft)) test.elements[name].value = value;
   submissionId = crypto.randomUUID();
+  deadline = Number(sessionStorage.getItem(draftKey() + '_end')) || Date.now() + MINUTES * 60000;
+  sessionStorage.setItem(draftKey() + '_end', deadline);
   start.hidden = true;
   test.hidden = false;
   scrollTo(0, 0);
+  ticker = setInterval(tick, 1000);
+  tick();
 };
+
+const timeUp = () => Date.now() >= deadline;
+
+function tick() {
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const timer = $('timer');
+  timer.classList.toggle('low', left <= 300);
+  timer.textContent = `Осталось ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
+    (left <= 300 ? '. Выберите файлы части C и отправьте работу.' : '');
+  if (!timeUp()) return;
+  clearInterval(ticker);
+  timer.textContent = 'Время вышло. Работа отправляется сама, не закрывайте страницу.';
+  $('questions').inert = files.inert = true;
+  // Разброс: Apps Script принимает не больше 30 запросов одновременно, а класс заканчивает в одну секунду.
+  retry = setTimeout(send, Math.random() * 15000);
+}
 
 // Новый ID только после изменений: повтор той же отправки не создаст вторую строку.
 test.oninput = () => {
@@ -222,12 +247,15 @@ const readFile = f => new Promise((resolve, reject) => {
   r.readAsDataURL(f);
 });
 
-test.onsubmit = async e => {
+const fits = f => f.size && f.size <= 5 * 1024 * 1024 && /\.(xlsx|docx|pdf|png|jpe?g)$/i.test(f.name);
+
+test.onsubmit = e => {
   e.preventDefault();
-  const status = $('status'), button = test.querySelector('button');
+  if (timeUp()) return send();
+  const status = $('status');
   status.textContent = '';
   const list = [...files.files];
-  const bad = list.find(f => !f.size || f.size > 5 * 1024 * 1024 || !/\.(xlsx|docx|pdf|png|jpe?g)$/i.test(f.name));
+  const bad = list.find(f => !fits(f));
   if (list.length > 5) return status.textContent = 'Можно загрузить не больше 5 файлов.';
   if (bad) return status.textContent = `Файл «${bad.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`;
 
@@ -235,25 +263,50 @@ test.onsubmit = async e => {
   const names = new Set([...test.elements].map(el => el.name).filter(Boolean));
   const empty = [...names].filter(n => !given[n]?.trim()).length;
   const warn = (empty ? `Без ответа: ${empty}. ` : '') + (list.length ? '' : 'Файлы части C не выбраны. ');
-  if (!confirm(warn + 'Отправить работу?')) return;
+  if (confirm(warn + 'Отправить работу?')) send();
+};
 
+async function send() {
+  if (busy || sent) return;
+  busy = true;
+  clearTimeout(retry);
+  const status = $('status'), button = test.querySelector('button');
   button.disabled = true;
   button.textContent = 'Отправляем, не закрывайте страницу…';
   try {
-    const body = JSON.stringify({ ...student, id: submissionId, answers: given, files: await Promise.all(list.map(readFile)) });
+    const list = [...files.files];
+    let ready;
+    if (timeUp()) {
+      // Время вышло: ответы важнее файлов, поэтому проблемный файл не должен сорвать отправку.
+      const read = await Promise.allSettled(failures < 3 ? list.filter(fits).slice(0, 5).map(readFile) : []);
+      ready = read.filter(r => r.status === 'fulfilled').map(r => r.value);
+    } else {
+      ready = await Promise.all(list.map(readFile));
+    }
+    const body = JSON.stringify({ ...student, id: submissionId, answers: answers(), files: ready });
     // Строка уходит как text/plain: Apps Script не поддерживает CORS-preflight.
     const res = await (await fetch(SCRIPT_URL, { method: 'POST', body })).json();
     if (!res.ok) throw new Error(res.error);
     sent = true;
+    clearInterval(ticker);
+    clearTimeout(retry);
     sessionStorage.removeItem(draftKey());
-    test.innerHTML = '<div class="card" role="status"><h2>Отправлено ✓</h2><p>Учитель получил вашу работу. Страницу можно закрыть.</p></div>';
+    sessionStorage.removeItem(draftKey() + '_end');
+    const lost = list.length - ready.length;
+    test.innerHTML = '<div class="card" role="status"><h2>Отправлено ✓</h2><p>' + (lost
+      ? `Ответы у учителя, но файлы не отправились (${lost}). Не закрывайте страницу и позовите учителя.`
+      : 'Учитель получил вашу работу. Страницу можно закрыть.') + '</p></div>';
     scrollTo(0, 0);
   } catch (err) {
-    status.textContent = `Не отправлено: ${err.message}. Ответы сохранены на странице, нажмите кнопку ещё раз или позовите учителя.`;
+    failures++;
+    const again = timeUp() ? 'Повторим сами через несколько секунд, не закрывайте страницу' : 'Нажмите кнопку ещё раз или позовите учителя';
+    status.textContent = `Не отправлено: ${err.message}. Ответы сохранены на странице. ${again}.`;
     button.disabled = false;
     button.textContent = 'Отправить ответы';
+    if (timeUp()) retry = setTimeout(send, 5000 + Math.random() * 10000);
   }
-};
+  busy = false;
+}
 
 // shortcut: мешает копировать, но не защищает от телефона и DevTools; для строгого контроля нужен Safe Exam Browser.
 for (const type of ['paste', 'copy', 'cut', 'contextmenu', 'drop']) {
