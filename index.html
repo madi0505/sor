@@ -22,7 +22,10 @@
   th { background: #eef2f7; }
   input:not([type=radio]), select { width: 100%; min-width: 68px; padding: 9px; border: 1px solid #8793a5; border-radius: 6px; background: #fff; font: inherit; }
   button { width: 100%; padding: 14px; border: 0; border-radius: 8px; background: #1d5fbf; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  a[download] { display: block; padding: 14px; border: 2px solid #1d5fbf; border-radius: 8px; color: #1d5fbf; font-weight: 600; text-align: center; }
   button:disabled { opacity: .6; cursor: wait; }
+  main { -webkit-user-select: none; user-select: none; }
+  input, select { -webkit-user-select: text; user-select: text; }
   :focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
   #status { color: #b00020; font-weight: 600; }
 </style>
@@ -107,10 +110,7 @@ const SOR = {
       ['3. To combine several cells into one, you use the “Freeze” command.'],
       ['4. If you type a % sign in a cell, the percentage format is set automatically.']], ['T', 'F']) + C +
     card('<b>C1. Table in Google Docs (1 point).</b> Create a Google Doc named “My classmates”. Insert a table with 3 columns and 4 rows. Type the headers Name, Surname, Birthday and fill in 3 classmates. Make the header row bold and give it a background colour.') +
-    card('<p><b>Google Sheets.</b> Create a spreadsheet named “SOR_Surname” and type this table. The title goes in row 1, the headers in row 2, the data in rows 3–7.</p>' +
-      grid(['Row', 'A', 'B', 'C', 'D', 'E'], [
-        [1, 'My exam results', '', '', '', ''], [2, 'Name', 'Exam 1', 'Exam 2', 'Average', 'Percent'],
-        [3, 'Dana', 80, 92, '', ''], [4, 'Arman', 60, 70, '', ''], [5, 'Kamila', 95, 85, '', ''], [6, 'Ruslan', 70, 74, '', ''], [7, 'Aliya', 88, 64, '', '']])) +
+    card('<p><b>Google Sheets.</b> Download the file: the names and exam results are already in it. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C2–C5 in this file.</p><p><a href="SOR_7.xlsx" download>Download SOR_7.xlsx</a></p>') +
     card('<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.') +
     card('<b>C3. Formula (1 point).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.') +
     card('<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.') +
@@ -138,15 +138,11 @@ const SOR = {
       ['6. Accept only close and “real” friends on social media']], ['S', 'U']) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
       [['=ROUND(4.126;2)'], ['=SQRT(81)'], ['=MOD(17;5)'], ['=POWER(2;5)'], ['=IF(64>=70;"PASS";"FAIL")']]) + C +
-    card('<p>Open Google Sheets and create a new spreadsheet named “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><b>Sheet 1 — “School fair”.</b> Type the table so that the headers are in row 2 and the data is in rows 3–7. Write “Discount:” in D1 and 10% in E1.</p>' +
-      grid(['Row', 'A: Item', 'B: Price (₸)', 'C: Quantity', 'D: Total', 'E: Discount'], [
-        [3, 'Pen', 150, 20, '', ''], [4, 'Notebook', 300, 15, '', ''], [5, 'Ruler', 200, 8, '', ''], [6, 'Pencil case', '1 200', 5, '', ''], [7, 'Marker', 450, 12, '', '']])) +
+    card('<p>Download the file: the data is already in it. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="SOR_8.xlsx" download>Download SOR_8.xlsx</a></p><p><b>Sheet 1 — “School fair”</b> (tasks C1–C3). The discount is in cell E1.</p>') +
     card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.') +
     card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.') +
     card('<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than 10 (COUNTIF).</li></ul>') +
-    card('<p><b>Sheet 2 — “Grades”.</b> Type the names in column A and the scores in column B, starting from row 2.</p>' +
-      grid(['A: Name', 'B: Score (%)', 'C: Grade'], [['Aru', 92, ''], ['Daniyar', 74, ''], ['Madina', 58, ''], ['Timur', 85, ''], ['Zhanel', 39, ''], ['Erlan', 66, ''], ['Saule', 100, ''], ['Nurlan', 47, '']]) +
-      '<p>Grading policy: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, less than 40 → F.</p>') +
+    card('<p><b>Sheet 2 — “Grades”</b> (tasks C4–C5).</p><p>Grading policy: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, less than 40 → F.</p>') +
     card('<b>C4. Nested IF (1 point).</b> In C2 write a nested IF formula that converts the score into a letter grade. Copy it to C3:C9.') +
     card('<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “A” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>')],
 
@@ -177,15 +173,14 @@ const SOR = {
       ['Which genre has the most books with popularity rate 3?']], null,
       grid(['SUM of Quantity', 'Popularity 3', 'Popularity 4', 'Popularity 5', 'Grand Total'], [
         ['Adventure', 4, '', 6, 10], ['Classical', '', 3, 7, 10], ['Detective', 2, 5, '', 7], ['Grand Total', 6, 8, 13, 27]]) + '<br>') + C +
-    card('<p>You will build a <b>Computer Lab inventory</b> database in Google Forms and Google Sheets. Use the data in the table below.</p>' +
-      grid(['Item', 'Category', 'Quantity', 'Purchase date', 'Price (₸)', 'Condition (1–5)'], [
-        ['Keyboard', 'Input device', 15, '12.09.2023', '5 000', 4], ['Mouse', 'Input device', 20, '12.09.2023', '3 000', 3],
-        ['Monitor', 'Output device', 12, '01.02.2022', '45 000', 5], ['Printer', 'Output device', 2, '15.03.2021', '60 000', 2],
-        ['Scanner', 'Input device', 1, '15.03.2021', '35 000', 3], ['Flash drive', 'Storage', 10, '20.10.2024', '4 000', 5],
-        ['Router', 'Network', 1, '05.05.2022', '25 000', 4], ['Headphones', 'Output device', 14, '20.10.2024', '6 000', 3]])) +
+    card('You will build a <b>Computer Lab inventory</b> database in Google Forms and Google Sheets.') +
     card('<b>C1. Create a form (1 point).</b> Make a Google Form named “Computer Lab inventory” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (Input device, Output device, Storage, Network)</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.') +
-    card('<b>C2. Fill in the database (1 point).</b> Use “Preview” to enter all 8 records. Then open “RESPONSES” and click “Create spreadsheet”.') +
-    card('<b>C3. Sort (1 point).</b> In the spreadsheet, create a filter and sort the column “Item” from A to Z.') +
+    card('<p><b>C2. Fill in the database (1 point).</b> Use “Preview” to enter these 2 records. Then open “RESPONSES” and click “Create spreadsheet”. Download this spreadsheet as .xlsx and upload it below too.</p>' +
+      grid(['Question', 'Record 1', 'Record 2'], [
+        ['Item', 'Keyboard', 'Mouse'], ['Category', 'Input device', 'Input device'], ['Quantity', 15, 20],
+        ['Purchase date', '12.09.2023', '12.09.2023'], ['Price (₸)', '5 000', '3 000'], ['Condition (1–5)', 4, 3]])) +
+    card('<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.</p><p><a href="SOR_9.xlsx" download>Download SOR_9.xlsx</a></p>') +
+    card('<b>C3. Sort (1 point).</b> In the file, create a filter and sort the column “Item” from A to Z.') +
     card('<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than 5. Write how many rows you see:</p>' + field('C4_1', null, 'C4: number of rows')) +
     card('<p><b>C5. Pivot table and chart (1 point).</b> Make a pivot table: Rows = “Category”, Values = “Quantity” (SUM). Insert a pie chart from the pivot table. Answer: which category has the most devices?</p>' + field('C5_1', null, 'C5: category with the most devices'))],
 };
@@ -259,6 +254,11 @@ test.onsubmit = async e => {
     button.textContent = 'Отправить ответы';
   }
 };
+
+// shortcut: мешает копировать, но не защищает от телефона и DevTools; для строгого контроля нужен Safe Exam Browser.
+for (const type of ['paste', 'copy', 'cut', 'contextmenu', 'drop']) {
+  document.addEventListener(type, e => { if (e.target !== files) e.preventDefault(); }); // файлы части C перетаскивать можно
+}
 
 onbeforeunload = e => { if (student && !sent) e.preventDefault(); };
 if (!SCRIPT_URL) $('title').insertAdjacentHTML('afterend', '<p class="card"><b>Учителю:</b> сайт ещё не подключён к таблице. Вставьте URL в SCRIPT_URL.</p>');
