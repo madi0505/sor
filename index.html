@@ -29,6 +29,12 @@
   :focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
   #timer { position: sticky; top: 0; z-index: 1; padding: 10px 14px; border-radius: 8px; background: #1c2430; color: #fff; font-weight: 600; }
   #timer.low { background: #b00020; }
+  .miss { outline: 3px solid #b00020; outline-offset: 2px; }
+  #files { color: transparent; } /* прячет «Файл не выбран»: список добавленных ниже */
+  #files::file-selector-button { color: #1c2430; font: inherit; }
+  #picked { padding: 0; list-style: none; }
+  #picked li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; overflow-wrap: anywhere; }
+  #picked button { width: auto; padding: 8px 12px; background: #5b6676; }
   #status { color: #b00020; font-weight: 600; }
 </style>
 </head>
@@ -56,19 +62,20 @@
     <p id="timer" role="timer"></p>
     <p id="who"></p>
     <div id="questions"></div>
-    <div class="card">
+    <div class="card" id="fileCard">
       <label for="files"><b>Файлы части C</b></label>
-      <p>В Google Docs или Sheets: File → Download → .docx или .xlsx. Затем выберите файлы здесь, все сразу. До 5 файлов, каждый до 5 МБ: xlsx, docx, pdf, png, jpg.</p>
+      <p>Word или Excel: сохраните файл. Google Docs или Sheets: File → Download → .docx или .xlsx. Затем добавьте файлы здесь, сразу все или по одному. До 5 файлов, каждый до 5 МБ: xlsx, docx, pdf, png, jpg. Если потом измените файл, добавьте его ещё раз.</p>
       <input id="files" type="file" multiple accept=".xlsx,.docx,.pdf,.png,.jpg,.jpeg">
+      <ul id="picked" aria-live="polite"></ul>
     </div>
     <p id="status" role="alert"></p>
-    <button>Отправить ответы</button>
+    <button id="sendButton">Отправить ответы</button>
   </form>
 </main>
 
 <script>
 // Вставьте сюда URL веб-приложения Apps Script (заканчивается на /exec)
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfyeuBbVu6JNT2RXuYN03YxHF3ckcBpG5cnN9M5qISMqC0nHWRgRaFnnR5rX09cxE9/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxOOmFhM7qxOlb_VdmujkAzHEjy1yyrNlYF1p5tLqaJPpHj-HvClJ3ozd5VGNvBKw1S/exec';
 const MINUTES = 40; // если меняете, исправьте и текст над кнопкой «Начать»
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -114,8 +121,8 @@ const SOR = {
       ['2. Benchmarking means comparing your product with the best products of competitors.'],
       ['3. To combine several cells into one, you use the “Freeze” command.'],
       ['4. If you type a % sign in a cell, the percentage format is set automatically.']], ['T', 'F']) + C +
-    card('<b>C1. Table in Google Docs (1 point).</b> Create a Google Doc named “My classmates”. Insert a table with 3 columns and 4 rows. Type the headers Name, Surname, Birthday and fill in 3 classmates. Make the header row bold and give it a background colour.') +
-    card('<p><b>Google Sheets.</b> Download the file: the names and exam results are already in it. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C2–C5 in this file.</p><p><a href="SOR_7.xlsx" download>Download SOR_7.xlsx</a></p>') +
+    card('<b>C1. Table in Google Docs or Word (1 point).</b> Create a document named “My classmates”. Insert a table with 3 columns and 4 rows. Type the headers Name, Surname, Birthday and fill in 3 classmates. Make the header row bold and give it a background colour.') +
+    card('<p><b>Google Sheets or Excel.</b> Download the file: the names and exam results are already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Do tasks C2–C5 in this file.</p><p><a href="SOR_7.xlsx" download>Download SOR_7.xlsx</a></p>') +
     card('<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.') +
     card('<b>C3. Formula (1 point).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.') +
     card('<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.') +
@@ -143,7 +150,7 @@ const SOR = {
       ['6. Accept only close and “real” friends on social media']], ['S', 'U']) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
       [['=ROUND(4.126;2)'], ['=SQRT(81)'], ['=MOD(17;5)'], ['=POWER(2;5)'], ['=IF(64>=70;"PASS";"FAIL")']]) + C +
-    card('<p>Download the file: the data is already in it. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="SOR_8.xlsx" download>Download SOR_8.xlsx</a></p><p><b>Sheet 1 — “School fair”</b> (tasks C1–C3). The discount is in cell E1.</p>') +
+    card('<p>Download the file: the data is already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="SOR_8.xlsx" download>Download SOR_8.xlsx</a></p><p><b>Sheet 1 — “School fair”</b> (tasks C1–C3). The discount is in cell E1.</p>') +
     card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.') +
     card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.') +
     card('<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than 10 (COUNTIF).</li></ul>') +
@@ -193,24 +200,44 @@ const SOR = {
 const $ = id => document.getElementById(id);
 const start = $('start'), test = $('test'), files = $('files');
 let student, submissionId, sent = false, deadline, ticker, retry, busy = false, failures = 0;
+let picked = []; // файлы читаем сразу при выборе: { name, type, data }
 
-// Черновик живёт до закрытия вкладки: обновление страницы не стирает ответы.
-const draftKey = () => 'sor' + student.cls[0] + student.name;
+// Черновик (ответы, время, ID) хранится на этом компьютере до отправки и переживает закрытие браузера.
+const draftKey = () => 'sor' + student.cls[0] + student.name.toLowerCase();
 const answers = () => Object.fromEntries(new FormData(test));
+
+function saveDraft() {
+  try {
+    localStorage.setItem(draftKey(), JSON.stringify({ id: submissionId, end: deadline, answers: answers() }));
+  } catch { /* хранилище запрещено: работаем без черновика */ }
+}
+
+function loadDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftKey()));
+    // Брошенная работа старше 3 часов не должна отправиться сама на следующем уроке.
+    return draft && Date.now() < draft.end + 3 * 3600000 ? draft : null;
+  } catch {
+    return null;
+  }
+}
 
 start.onsubmit = e => {
   e.preventDefault();
   student = Object.fromEntries(new FormData(start));
   student.name = student.name.trim().replace(/\s+/g, ' ');
   const [title, html] = SOR[student.cls[0]];
+  const draft = loadDraft();
   $('title').textContent = `СОР ${student.cls[0]} класс: ${title}`;
-  $('who').textContent = `${student.name}, ${student.cls}. Если здесь ошибка, обновите страницу.`;
+  $('who').textContent = `${student.name}, ${student.cls}. Если здесь ошибка, обновите страницу.` +
+    (draft ? ' Ответы восстановлены, файлы добавьте заново.' : '');
   $('questions').innerHTML = html();
-  const draft = JSON.parse(sessionStorage.getItem(draftKey()) || '{}');
-  for (const [name, value] of Object.entries(draft)) test.elements[name].value = value;
-  submissionId = crypto.randomUUID();
-  deadline = Number(sessionStorage.getItem(draftKey() + '_end')) || Date.now() + MINUTES * 60000;
-  sessionStorage.setItem(draftKey() + '_end', deadline);
+  for (const [name, value] of Object.entries(draft?.answers || {})) {
+    if (test.elements[name]) test.elements[name].value = value;
+  }
+  submissionId = draft?.id || crypto.randomUUID();
+  deadline = draft?.end || Date.now() + MINUTES * 60000;
+  saveDraft();
   start.hidden = true;
   test.hidden = false;
   scrollTo(0, 0);
@@ -225,87 +252,111 @@ function tick() {
   const timer = $('timer');
   timer.classList.toggle('low', left <= 300);
   timer.textContent = `Осталось ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
-    (left <= 300 ? '. Выберите файлы части C и отправьте работу.' : '');
+    (left <= 300 ? '. Добавьте файлы части C и отправьте работу.' : '');
   if (!timeUp()) return;
   clearInterval(ticker);
   timer.textContent = 'Время вышло. Работа отправляется сама, не закрывайте страницу.';
-  $('questions').inert = files.inert = true;
+  $('questions').inert = $('fileCard').inert = true;
   // Разброс: Apps Script принимает не больше 30 запросов одновременно, а класс заканчивает в одну секунду.
   retry = setTimeout(send, Math.random() * 15000);
 }
 
-// Новый ID только после изменений: повтор той же отправки не создаст вторую строку.
-test.oninput = () => {
-  submissionId = crypto.randomUUID();
-  sessionStorage.setItem(draftKey(), JSON.stringify(answers()));
+test.oninput = e => {
+  e.target.closest('.miss')?.classList.remove('miss');
+  saveDraft();
 };
 
 const readFile = f => new Promise((resolve, reject) => {
   const r = new FileReader();
   r.onload = () => resolve({ name: f.name, type: f.type, data: r.result.split(',')[1] });
-  r.onerror = () => reject(new Error('Не удалось прочитать файл ' + f.name));
+  r.onerror = () => reject(new Error());
   r.readAsDataURL(f);
 });
 
 const fits = f => f.size && f.size <= 5 * 1024 * 1024 && /\.(xlsx|docx|pdf|png|jpe?g)$/i.test(f.name);
 
+files.onchange = async () => {
+  const list = [...files.files], problems = [];
+  files.value = ''; // чтобы тот же файл можно было добавить ещё раз после правки
+  for (const f of list) {
+    if (!fits(f)) { problems.push(`«${f.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`); continue; }
+    try {
+      const file = await readFile(f);
+      const same = picked.findIndex(p => p.name === f.name);
+      if (same >= 0) picked[same] = file;
+      else if (picked.length < 5) picked.push(file);
+      else problems.push(`«${f.name}» не добавлен: можно не больше 5 файлов.`);
+    } catch {
+      problems.push(`«${f.name}» не удалось прочитать, добавьте его ещё раз.`);
+    }
+  }
+  $('status').textContent = problems.join(' ');
+  showPicked();
+};
+
+function showPicked() {
+  $('picked').replaceChildren(...picked.map(file => {
+    const li = document.createElement('li'), remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Убрать';
+    remove.setAttribute('aria-label', 'Убрать ' + file.name);
+    remove.onclick = () => { picked = picked.filter(p => p !== file); showPicked(); };
+    li.append('✓ ' + file.name, remove);
+    return li;
+  }));
+}
+
 test.onsubmit = e => {
   e.preventDefault();
   if (timeUp()) return send();
-  const status = $('status');
-  status.textContent = '';
-  const list = [...files.files];
-  const bad = list.find(f => !fits(f));
-  if (list.length > 5) return status.textContent = 'Можно загрузить не больше 5 файлов.';
-  if (bad) return status.textContent = `Файл «${bad.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`;
-
   const given = answers();
-  const names = new Set([...test.elements].map(el => el.name).filter(Boolean));
-  const empty = [...names].filter(n => !given[n]?.trim()).length;
-  const warn = (empty ? `Без ответа: ${empty}. ` : '') + (list.length ? '' : 'Файлы части C не выбраны. ');
+  const empty = [...new Set([...test.elements].map(el => el.name).filter(Boolean))].filter(n => !given[n]?.trim());
+  // У вопроса с вариантами подсвечиваем весь блок, у остальных само поле.
+  const missed = empty.map(n => test.querySelector(`[name="${n}"]`)).map(el => el.type === 'radio' ? el.closest('fieldset') : el);
+  missed.forEach(el => el.classList.add('miss'));
+  const warn = (empty.length ? `Без ответа: ${empty.length}. ` : '') + (picked.length ? '' : 'Файлы части C не добавлены. ');
   if (confirm(warn + 'Отправить работу?')) send();
+  else missed[0]?.scrollIntoView({ block: 'center' });
 };
 
 async function send() {
   if (busy || sent) return;
   busy = true;
   clearTimeout(retry);
-  const status = $('status'), button = test.querySelector('button');
+  const status = $('status'), button = $('sendButton');
+  status.textContent = '';
   button.disabled = true;
   button.textContent = 'Отправляем, не закрывайте страницу…';
+  const abort = new AbortController();
+  const limit = setTimeout(() => abort.abort(new Error('нет ответа больше 2 минут')), 120000);
   try {
-    const list = [...files.files];
-    let ready;
-    if (timeUp()) {
-      // Время вышло: ответы важнее файлов, поэтому проблемный файл не должен сорвать отправку.
-      const read = await Promise.allSettled(failures < 3 ? list.filter(fits).slice(0, 5).map(readFile) : []);
-      ready = read.filter(r => r.status === 'fulfilled').map(r => r.value);
-    } else {
-      ready = await Promise.all(list.map(readFile));
-    }
+    // Время вышло и три неудачи подряд: отправляем хотя бы ответы.
+    const ready = timeUp() && failures >= 3 ? [] : [...picked];
     const body = JSON.stringify({ ...student, id: submissionId, answers: answers(), files: ready });
     // Строка уходит как text/plain: Apps Script не поддерживает CORS-preflight.
-    const res = await (await fetch(SCRIPT_URL, { method: 'POST', body })).json();
+    const res = await (await fetch(SCRIPT_URL, { method: 'POST', body, signal: abort.signal })).json();
     if (!res.ok) throw new Error(res.error);
     sent = true;
     clearInterval(ticker);
     clearTimeout(retry);
-    sessionStorage.removeItem(draftKey());
-    sessionStorage.removeItem(draftKey() + '_end');
-    const lost = list.length - ready.length;
+    try { localStorage.removeItem(draftKey()); } catch { /* черновика и не было */ }
+    const lost = picked.length - ready.length + (res.lost || 0);
     test.innerHTML = '<div class="card" role="status"><h2>Отправлено ✓</h2><p>' + (lost
-      ? `Ответы у учителя, но файлы не отправились (${lost}). Не закрывайте страницу и позовите учителя.`
+      ? `Ответы у учителя, но файлы не сохранились (${lost}). Не закрывайте страницу и позовите учителя.`
       : 'Учитель получил вашу работу. Страницу можно закрыть.') + '</p></div>';
     scrollTo(0, 0);
   } catch (err) {
     failures++;
+    const why = err instanceof TypeError || err instanceof SyntaxError ? 'нет связи с Google' : err.message;
     const again = timeUp() ? 'Повторим сами через несколько секунд, не закрывайте страницу' : 'Нажмите кнопку ещё раз или позовите учителя';
-    status.textContent = `Не отправлено: ${err.message}. Ответы сохранены на странице. ${again}.`;
+    status.textContent = `Не отправлено: ${why}. Ответы сохранены на этом компьютере. ${again}.`;
     button.disabled = false;
     button.textContent = 'Отправить ответы';
     if (timeUp()) retry = setTimeout(send, 5000 + Math.random() * 10000);
+  } finally {
+    clearTimeout(limit);
+    busy = false;
   }
-  busy = false;
 }
 
 // shortcut: мешает копировать, но не защищает от телефона и DevTools; для строгого контроля нужен Safe Exam Browser.
