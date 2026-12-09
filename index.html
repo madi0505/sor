@@ -88,7 +88,7 @@ const seed = id => {
   rand = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 };
 const shuffle = list => list.map(x => [rand(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-const variantOf = id => parseInt(id.slice(-4), 16) % 2 + 1;
+const variantOf = id => parseInt(id.slice(-4), 16) % 3 + 1;
 
 // Вопрос с одним ответом. Буквы на экране идут по порядку, а value — буква из ключа.
 const radio = (id, text, ...opts) => `<fieldset><legend>${id}. ${esc(text)}</legend>` +
@@ -117,6 +117,7 @@ const match = (id, text, head, pairs) => {
 };
 
 const card = html => `<div class="card">${html}</div>`;
+const xlsx = (grade, v) => `SOR_${grade}${v > 1 ? '_' + v : ''}.xlsx`;
 const A = '<h2>Part A. Test (4 points)</h2><p>Choose ONE correct answer. Each question = 1 point.</p>';
 const B = '<h2>Part B. Interactive tasks (6 points)</h2><p>Every correct answer counts: if a task has 5 answers and 3 are correct, you get 3/5 of its points.</p>';
 const C = '<h2>Part C. Practical work on the computer (5 points)</h2>';
@@ -160,13 +161,38 @@ const SOR = {
       ['The “Freeze” command keeps the header row on the screen when you scroll.'],
       ['Ergonomics is a type of computer virus.'],
       ['A worksheet is a set of rows and columns that make one sheet.'],
-      ['Conditional formatting colours all cells the same way, whatever their values are.']], ['T', 'F'])], () => C +
-    card('<b>C1. Table in Google Docs or Word (1 point).</b> Create a document named “My classmates”. Insert a table with 3 columns and 4 rows. Type the headers Name, Surname, Birthday and fill in 3 classmates. Make the header row bold and give it a background colour.') +
-    card('<p><b>Google Sheets or Excel.</b> Download the file: the names and exam results are already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Do tasks C2–C5 in this file.</p><p><a href="SOR_7.xlsx" download>Download SOR_7.xlsx</a></p>') +
-    card('<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.') +
+      ['Conditional formatting colours all cells the same way, whatever their values are.']], ['T', 'F']), () =>
+    radio('A1', 'Which of these is NOT an example of good ergonomics?', 'a chair that fits your height', 'a screen at the level of your eyes', 'sitting very close to a bright screen for many hours', 'good light in the room') +
+    radio('A2', 'What is a user interface?', 'the way a user and a program communicate: buttons, menus and windows', 'a type of computer virus', 'a printer', 'a file format') +
+    radio('A3', 'What is a horizontal set of cells in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
+    radio('A4', 'Which command shows long text on several lines inside one cell?', 'Merge cells', 'Freeze', 'Borders', 'Text wrapping') + B +
+    match('B1', 'Match the data format with its meaning (2 points). Choose the number for each format.', ['Format', 'Meaning', 'Answer'], [
+      ['Percent', 'Shows a number with the % sign'],
+      ['Currency', 'Shows a number with a money sign'],
+      ['Date', 'Shows a day, a month and a year'],
+      ['Time', 'Shows hours and minutes'],
+      ['Number', 'Shows a plain number for calculations']]) +
+    table('B2', 'Name the data type (1 point).', ['Value in a cell', 'Data type'],
+      [['₸850.00'], ['345'], ['19:05'], ['75%'], ['18.11.2024']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
+    table('B3', 'Formulas (2 points). The cells contain: A1 = 9, A2 = 5, A3 = 3, B1 = 60. Write the result of each formula.', ['Formula in a cell', 'Result'],
+      [['=A1-A3'], ['=A1*(A2-A3)'], ['=B1*25%'], ['The formula =A1*(A2-A3) is in cell A4. You copy it to cell B4. What will the formula become?']]) +
+    table('B4', 'True or false? (1 point) Choose T (true) or F (false).', ['Statement', 'T / F'], [
+      ['A spreadsheet can contain several worksheets.'],
+      ['Text wrapping deletes the part of the text that does not fit in the cell.'],
+      ['To keep the header row on the screen when you scroll, you use the “Merge cells” command.'],
+      ['Ergonomics helps people work comfortably and safely.']], ['T', 'F'])], v => {
+    const c = [
+      { doc: 'My classmates', head: 'Name, Surname, Birthday', fill: '3 classmates', title: 'My exam results', limit: 75 },
+      { doc: 'My favourite books', head: 'Title, Author, Year', fill: '3 books', title: 'My test results', limit: 70 },
+      { doc: 'My hobbies', head: 'Hobby, Started (year), Hours per week', fill: '3 hobbies', title: 'My quiz results', limit: 80 }][v - 1];
+    return C +
+    card(`<b>C1. Table in Google Docs or Word (1 point).</b> Create a document named “${c.doc}”. Insert a table with 3 columns and 4 rows. Type the headers ${c.head} and fill in ${c.fill}. Make the header row bold and give it a background colour.`) +
+    card(`<p><b>Google Sheets or Excel.</b> Download the file: the names and results are already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Do tasks C2–C5 in this file.</p><p><a href="${xlsx(7, v)}" download>Download ${xlsx(7, v)}</a></p>`) +
+    card(`<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title “${c.title}” and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.`) +
     card('<b>C3. Formula (1 point).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.') +
     card('<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.') +
-    card('<p><b>C5. Conditional formatting (1 point).</b> Apply conditional formatting to D3:D7: an Average less than 75 is shown in red, an Average of 75 or more is shown in green. Write the names of the students in red:</p>' + field('C5_1', null, 'C5: names of the students in red'))],
+    card(`<p><b>C5. Conditional formatting (1 point).</b> Apply conditional formatting to D3:D7: an Average less than ${c.limit} is shown in red, an Average of ${c.limit} or more is shown in green. Write the names of the students in red:</p>` + field('C5_1', null, 'C5: names of the students in red'));
+  }],
 
   8: ['Spreadsheets and Internet safety', [() =>
     radio('A1', 'Which cell reference does NOT change at all when the formula is copied?', 'A2', '$A$2', 'A$2', '$A2') +
@@ -210,14 +236,41 @@ const SOR = {
       ['Block a person who sends you rude messages'],
       ['Give your password to a friend']], ['S', 'U']) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
-      [['=ROUND(7.358;1)'], ['=SQRT(49)'], ['=MOD(23;4)'], ['=POWER(3;3)'], ['=IF(85>=70;"PASS";"FAIL")']])], () => C +
-    card('<p>Download the file: the data is already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="SOR_8.xlsx" download>Download SOR_8.xlsx</a></p><p><b>Sheet 1 — “School fair”</b> (tasks C1–C3). The discount is in cell E1.</p>') +
+      [['=ROUND(7.358;1)'], ['=SQRT(49)'], ['=MOD(23;4)'], ['=POWER(3;3)'], ['=IF(85>=70;"PASS";"FAIL")']]), () =>
+    radio('A1', 'Which cell reference keeps ONLY the row the same when the formula is copied?', 'C3', '$C$3', 'C$3', '$C3') +
+    radio('A2', 'Which function counts how many cells contain numbers?', '=SUM()', '=AVERAGE()', '=MAX()', '=COUNT()') +
+    radio('A3', 'Cells B1:B4 contain 2, 4, 6 and 8. What does the formula =AVERAGE(B1:B4) return?', '20', '5', '8', '4') +
+    radio('A4', 'Which password is the safest?', '12345', 'qwerty', 'your first name', 'Tr7#mK2!pz') + B +
+    match('B1', 'Match the function with what it does (2 points). Choose the number for each function.', ['Function', 'What it does', 'Answer'], [
+      ['SUM', 'Adds all the numbers in a range'],
+      ['AVERAGE', 'Finds the mean value of a range'],
+      ['MIN', 'Finds the smallest number in a range'],
+      ['COUNTIF', 'Counts the cells that meet a condition']]) +
+    table('B2', 'What will the formula become? (1 point)', ['Task', 'New formula'], [
+      ['Cell E4 has the formula =C4*D4-$B$1. You copy it to cell E8.'],
+      ['Cell B6 has the formula =SUM(B2:B5). You copy it to cell C6.']]) +
+    table('B3', 'Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.', ['Action', 'S / U'], [
+      ['Turn on two-step verification for your account'],
+      ['Post your phone number in a public comment'],
+      ['Ignore a message that says “You won a prize, click here!”'],
+      ['Use the same password for every website'],
+      ['Install the updates for your computer'],
+      ['Meet someone you only know online without telling an adult']], ['S', 'U']) +
+    table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
+      [['=ROUND(9.645;0)'], ['=SQRT(144)'], ['=MOD(30;7)'], ['=POWER(4;3)'], ['=IF(55>=50;"PASS";"FAIL")']])], v => {
+    const c = [
+      { sheet: 'School fair', more: 10, grade: 'A' },
+      { sheet: 'Book fair', more: 8, grade: 'B' },
+      { sheet: 'Sports shop', more: 6, grade: 'D' }][v - 1];
+    return C +
+    card(`<p>Download the file: the data is already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="${xlsx(8, v)}" download>Download ${xlsx(8, v)}</a></p><p><b>Sheet 1 — “${c.sheet}”</b> (tasks C1–C3). The discount is in cell E1.</p>`) +
     card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.') +
     card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.') +
-    card('<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than 10 (COUNTIF).</li></ul>') +
+    card(`<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than ${c.more} (COUNTIF).</li></ul>`) +
     card('<p><b>Sheet 2 — “Grades”</b> (tasks C4–C5).</p><p>Grading policy: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, less than 40 → F.</p>') +
     card('<b>C4. Nested IF (1 point).</b> In C2 write a nested IF formula that converts the score into a letter grade. Copy it to C3:C9.') +
-    card('<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “A” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>')],
+    card(`<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “${c.grade}” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>`);
+  }],
 
   9: ['Databases', [() =>
     radio('A1', 'What is a field in a database?', 'a row with information about one item', 'a column that stores the same type of information', 'a program for managing and protecting data', 'a document that shows the results of a query') +
@@ -271,17 +324,50 @@ const SOR = {
       ['How many students from 9B go to the Chess club?'],
       ['Which club has the most students from 9A?']], null,
       grid(['SUM of Students', '9A', '9B', '9C', 'Grand Total'], [
-        ['Robotics', 5, '', 4, 9], ['Chess', '', 6, 3, 9], ['Football', 7, 8, '', 15], ['Grand Total', 12, 14, 7, 33]]) + '<br>')], () => C +
-    card('You will build a <b>Computer Lab inventory</b> database in Google Forms and Google Sheets.') +
-    card('<b>C1. Create a form (1 point).</b> Make a Google Form named “Computer Lab inventory” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (Input device, Output device, Storage, Network)</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.') +
+        ['Robotics', 5, '', 4, 9], ['Chess', '', 6, 3, 9], ['Football', 7, 8, '', 15], ['Grand Total', 12, 14, 7, 33]]) + '<br>'), () =>
+    radio('A1', 'What is a database?', 'a single picture', 'an organised collection of data that is easy to search and update', 'a computer virus', 'a type of keyboard') +
+    radio('A2', 'Which data type is best for the date 25.12.2025?', 'Text', 'Number', 'Date/Time', 'Hyperlink') +
+    radio('A3', 'In which database component is all the data stored?', 'Table', 'Report', 'Form', 'Query') +
+    radio('A4', 'Which tool summarises a big table, for example finds the SUM of Quantity for each Category?', 'Sort A → Z', 'Filter', 'Pivot table', 'Hyperlink') + B +
+    match('B1', 'Match the data type with the example (2 points). Choose the number for each data type.', ['Data type', 'Example', 'Answer'], [
+      ['Text', 'Name of a river: Ili'],
+      ['Number', 'Height of a building in metres: 120'],
+      ['Date/Time', 'Exam date: 05.06.2026'],
+      ['Currency', 'Price of a book: 4 200 ₸'],
+      ['Hyperlink', 'www.example.net']]) +
+    table('B2', 'Put the steps in the correct order (1 point). You are making a pie chart in Google Sheets. Number the steps from 1 to 6.', ['Step', 'Order'], [
+      ['Click “Insert” → “Chart”'],
+      ['Move the chart next to the table'],
+      ['Open the spreadsheet with the data'],
+      ['In “Chart type” choose “Pie chart”'],
+      ['Select the data for the chart with the headings'],
+      ['Type the chart title in “Customise”']], [1, 2, 3, 4, 5, 6]) +
+    table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
+      ['How the price of bread changed every year for 10 years'],
+      ['What part of the day you spend sleeping, studying and playing (the whole = 100%)'],
+      ['Comparing the number of books in four school libraries']], ['line', 'bar', 'pie']) +
+    table('B4', 'Read the pivot table (2 points). The table shows SUM of Bottles sold in the school cafe by Product (rows) and Month (columns).', ['Question', 'Answer'], [
+      ['How many bottles of Water were sold in November?'],
+      ['Which product sold the most bottles in September?']], null,
+      grid(['SUM of Bottles', 'September', 'October', 'November', 'Grand Total'], [
+        ['Juice', 10, '', 6, 16], ['Water', '', 12, 9, 21], ['Tea', 8, 4, '', 12], ['Grand Total', 18, 16, 15, 49]]) + '<br>')], v => {
+    const c = [
+      { db: 'Computer Lab inventory', cats: 'Input device, Output device, Storage, Network', rec: [['Keyboard', 'Mouse'], ['Input device', 'Input device'], [15, 20], ['12.09.2023', '12.09.2023'], ['5 000', '3 000'], [4, 3]],
+        sort: 'sort the column “Item” from A to Z', more: 5, ask: 'which category has the most items?' },
+      { db: 'Science lab inventory', cats: 'Optics, Glassware, Measuring, Other', rec: [['Microscope', 'Beaker'], ['Optics', 'Glassware'], [6, 24], ['03.10.2022', '15.01.2024'], ['85 000', '1 500'], [5, 4]],
+        sort: 'sort the column “Item” from Z to A', more: 10, ask: 'which category has the most items?' },
+      { db: 'School cafe inventory', cats: 'Tableware, Cutlery, Appliances, Furniture', rec: [['Plate', 'Kettle'], ['Tableware', 'Appliances'], [40, 2], ['01.09.2023', '20.02.2024'], ['900', '12 000'], [4, 5]],
+        sort: 'sort the column “Price (₸)” from the smallest to the largest', more: 30, ask: 'which category has the fewest items?' }][v - 1];
+    return C +
+    card(`You will build a <b>${c.db}</b> database in Google Forms and Google Sheets.`) +
+    card(`<b>C1. Create a form (1 point).</b> Make a Google Form named “${c.db}” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (${c.cats})</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.`) +
     card('<p><b>C2. Fill in the database (1 point).</b> Use “Preview” to enter these 2 records. Then open “RESPONSES” and click “Create spreadsheet”. Download this spreadsheet as .xlsx and upload it below too.</p>' +
-      grid(['Question', 'Record 1', 'Record 2'], [
-        ['Item', 'Keyboard', 'Mouse'], ['Category', 'Input device', 'Input device'], ['Quantity', 15, 20],
-        ['Purchase date', '12.09.2023', '12.09.2023'], ['Price (₸)', '5 000', '3 000'], ['Condition (1–5)', 4, 3]])) +
-    card('<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.</p><p><a href="SOR_9.xlsx" download>Download SOR_9.xlsx</a></p>') +
-    card('<b>C3. Sort (1 point).</b> In the file, create a filter and sort the column “Item” from A to Z.') +
-    card('<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than 5. Write how many rows you see:</p>' + field('C4_1', null, 'C4: number of rows')) +
-    card('<p><b>C5. Pivot table and chart (1 point).</b> Make a pivot table: Rows = “Category”, Values = “Quantity” (SUM). Insert a pie chart from the pivot table. Answer: which category has the most devices?</p>' + field('C5_1', null, 'C5: category with the most devices'))],
+      grid(['Question', 'Record 1', 'Record 2'], ['Item', 'Category', 'Quantity', 'Purchase date', 'Price (₸)', 'Condition (1–5)'].map((q, i) => [q, ...c.rec[i]]))) +
+    card(`<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.</p><p><a href="${xlsx(9, v)}" download>Download ${xlsx(9, v)}</a></p>`) +
+    card(`<b>C3. Sort (1 point).</b> In the file, create a filter and ${c.sort}.`) +
+    card(`<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than ${c.more}. Write how many rows you see:</p>` + field('C4_1', null, 'C4: number of rows')) +
+    card(`<p><b>C5. Pivot table and chart (1 point).</b> Make a pivot table: Rows = “Category”, Values = “Quantity” (SUM). Insert a pie chart from the pivot table. Answer: ${c.ask}</p>` + field('C5_1', null, 'C5: category'));
+  }],
 };
 
 const $ = id => document.getElementById(id);
@@ -328,7 +414,7 @@ function begin(who, again) {
   $('title').textContent = `СОР ${student.cls[0]} класс: ${title}`;
   $('who').textContent = `${student.name}, ${student.cls}, вариант ${student.variant}. Если здесь ошибка, позовите учителя. ` +
     'Не закрывайте и не обновляйте эту вкладку: работа сразу завершится, и сдать её заново будет нельзя.';
-  $('questions').innerHTML = A + variants[student.variant - 1]() + partC();
+  $('questions').innerHTML = A + variants[student.variant - 1]() + partC(student.variant);
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
   }
