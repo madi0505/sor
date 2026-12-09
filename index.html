@@ -54,7 +54,8 @@
         <option>9A group 1</option><option>9A group 2</option><option>9B group 1</option><option>9B group 2</option><option>9C</option>
       </select>
     </label>
-    <p>На работу даётся 40 минут. Время пойдёт, когда вы нажмёте «Начать». Когда оно закончится, ответы отправятся сами. Не закрывайте эту вкладку до надписи «Отправлено».</p>
+    <p>На работу даётся 40 минут. Время пойдёт, когда вы нажмёте «Начать». Когда оно закончится, ответы отправятся сами.</p>
+    <p><b>Не закрывайте и не обновляйте вкладку до надписи «Отправлено». Если закроете, работа сразу завершится и отправится без файлов, а сдать СОР заново будет нельзя.</b></p>
     <button>Начать</button>
   </form>
 
@@ -308,30 +309,53 @@ function loadDraft() {
   }
 }
 
-start.onsubmit = e => {
-  e.preventDefault();
-  student = Object.fromEntries(new FormData(start));
-  student.name = student.name.trim().replace(/\s+/g, ' ');
+// Замок устройства: { student, end, sent }. Пока работа идёт или до конца её 40 минут, новую начать нельзя.
+// Закрыли вкладку во время работы: при следующем открытии работа завершается и отправляется.
+// shortcut: замок живёт в localStorage, его обходит режим инкогнито или другой браузер; строже — только вход по аккаунту.
+const LOCK = 'sorLock', done = () => 'sorDone' + draftKey();
+const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* хранилище запрещено */ } };
+const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+let reopened = false;
+
+function begin(who, again) {
+  student = who;
+  reopened = again;
   const [title, variants, partC] = SOR[student.cls[0]];
-  const draft = loadDraft();
+  const draft = again ? loadDraft() : null;
   submissionId = draft?.id || crypto.randomUUID();
   student.variant = variantOf(submissionId);
   seed(submissionId);
   $('title').textContent = `СОР ${student.cls[0]} класс: ${title}`;
-  $('who').textContent = `${student.name}, ${student.cls}, вариант ${student.variant}. Если здесь ошибка, обновите страницу.` +
-    (draft ? ' Ответы восстановлены, файлы добавьте заново.' : '');
+  $('who').textContent = `${student.name}, ${student.cls}, вариант ${student.variant}. Если здесь ошибка, позовите учителя. ` +
+    'Не закрывайте и не обновляйте эту вкладку: работа сразу завершится, и сдать её заново будет нельзя.';
   $('questions').innerHTML = A + variants[student.variant - 1]() + partC();
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
   }
-  deadline = draft?.end || Date.now() + MINUTES * 60000;
+  deadline = again ? Date.now() : Date.now() + MINUTES * 60000;
+  if (!again) store(LOCK, { student, end: deadline, sent: false });
   saveDraft();
   start.hidden = true;
   test.hidden = false;
   scrollTo(0, 0);
   ticker = setInterval(tick, 1000);
   tick();
+}
+
+start.onsubmit = e => {
+  e.preventDefault();
+  const who = Object.fromEntries(new FormData(start));
+  who.name = who.name.trim().replace(/\s+/g, ' ');
+  student = who;
+  if (read(done())) return alert(`${who.name} уже сдавал(а) СОР на этом устройстве. Повторно сдать нельзя.`);
+  begin(who, false);
 };
+
+function blocked(lock) {
+  const until = new Date(lock.end).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+  start.outerHTML = `<div class="card" role="status"><h2>На этом устройстве уже сдан СОР</h2><p>Работа: ${esc(lock.student.name)}, ${esc(lock.student.cls)}. Новую работу на этом устройстве можно начать после ${until}.</p></div>`;
+}
+
 
 const timeUp = () => Date.now() >= deadline;
 
@@ -343,10 +367,12 @@ function tick() {
     (left <= 300 ? '. Добавьте файлы части C и отправьте работу.' : '');
   if (!timeUp()) return;
   clearInterval(ticker);
-  timer.textContent = 'Время вышло. Работа отправляется сама, не закрывайте страницу.';
+  timer.textContent = reopened
+    ? 'Вкладка была закрыта, поэтому работа завершена. Ответы отправляются, не закрывайте страницу.'
+    : 'Время вышло. Работа отправляется сама, не закрывайте страницу.';
   $('questions').inert = $('fileCard').inert = true;
   // Разброс: Apps Script принимает не больше 30 запросов одновременно, а класс заканчивает в одну секунду.
-  retry = setTimeout(send, Math.random() * 15000);
+  retry = setTimeout(send, reopened ? 0 : Math.random() * 15000);
 }
 
 test.oninput = e => {
@@ -428,8 +454,12 @@ async function send() {
     clearInterval(ticker);
     clearTimeout(retry);
     try { localStorage.removeItem(draftKey()); } catch { /* черновика и не было */ }
+    store(done(), true);
+    store(LOCK, { ...read(LOCK), student, sent: true });
     const lost = picked.length - ready.length + (res.lost || 0);
-    test.innerHTML = '<div class="card" role="status"><h2>Отправлено ✓</h2><p>' + (lost
+    test.innerHTML = '<div class="card" role="status"><h2>Отправлено ✓</h2><p>' + (reopened
+      ? 'Работа завершена, потому что вкладка была закрыта. Учитель получил ответы, файлы части C не отправлены. Сдать СОР заново нельзя.'
+      : lost
       ? `Ответы у учителя, но файлы не сохранились (${lost}). Не закрывайте страницу и позовите учителя.`
       : 'Учитель получил вашу работу. Страницу можно закрыть.') + '</p></div>';
     scrollTo(0, 0);
@@ -453,6 +483,15 @@ for (const type of ['paste', 'copy', 'cut', 'contextmenu', 'drop']) {
 }
 
 onbeforeunload = e => { if (student && !sent) e.preventDefault(); };
+// Вкладку всё-таки закрыли: ответы без файлов сразу уходят учителю (та же строка, что и при обычной отправке).
+onpagehide = () => {
+  if (!student || sent) return;
+  saveDraft();
+  navigator.sendBeacon(SCRIPT_URL, JSON.stringify({ ...student, id: submissionId, answers: answers(), files: [] }));
+};
+const lock = read(LOCK);
+if (lock && !lock.sent && Date.now() < lock.end + 3 * 3600000) begin(lock.student, true);
+else if (lock && Date.now() < lock.end) blocked(lock);
 if (!SCRIPT_URL) $('title').insertAdjacentHTML('afterend', '<p class="card"><b>Учителю:</b> сайт ещё не подключён к таблице. Вставьте URL в SCRIPT_URL.</p>');
 </script>
 </body>
