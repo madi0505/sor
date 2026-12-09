@@ -75,52 +75,91 @@
 
 <script>
 // Вставьте сюда URL веб-приложения Apps Script (заканчивается на /exec)
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxOOmFhM7qxOlb_VdmujkAzHEjy1yyrNlYF1p5tLqaJPpHj-HvClJ3ozd5VGNvBKw1S/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbzcPbANA27lLkalAqSnaFOW7o8AumDC0zYBHreyIhhdry7e0UmoxTza9-Q-PXVLpz/exec';
 const MINUTES = 40; // если меняете, исправьте и текст над кнопкой «Начать»
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-// Вопрос с одним ответом
-const radio = (id, text, ...opts) => `<fieldset><legend>${id}. ${esc(text)}</legend>` + opts.map((o, i) =>
-  `<label class="opt"><input type="radio" name="${id}_1" value="${'abcd'[i]}"> ${'abcd'[i]}) ${esc(o)}</label>`).join('') + '</fieldset>';
+// Порядок перемешивается по ID работы: у соседей он разный, а после обновления страницы тот же.
+let rand;
+const seed = id => {
+  let a = parseInt(id.slice(0, 8), 16);
+  rand = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+};
+const shuffle = list => list.map(x => [rand(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+const variantOf = id => parseInt(id.slice(-4), 16) % 2 + 1;
 
+// Вопрос с одним ответом. Буквы на экране идут по порядку, а value — буква из ключа.
+const radio = (id, text, ...opts) => `<fieldset><legend>${id}. ${esc(text)}</legend>` +
+  shuffle(opts.map((o, i) => ['abcd'[i], o])).map(([value, o], j) =>
+    `<label class="opt"><input type="radio" name="${id}_1" value="${value}"> ${'abcd'[j]}) ${esc(o)}</label>`).join('') + '</fieldset>';
+
+// opts: строки или пары [value, текст на экране]
 const field = (name, opts, label) => opts
-  ? `<select name="${name}" aria-label="${esc(label)}"><option value="">—</option>${opts.map(o => `<option>${o}</option>`).join('')}</select>`
+  ? `<select name="${name}" aria-label="${esc(label)}"><option value="">—</option>${opts.map(o => Array.isArray(o) ? `<option value="${o[0]}">${o[1]}</option>` : `<option>${o}</option>`).join('')}</select>`
   : `<input name="${name}" aria-label="${esc(label)}" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false">`;
 
 const grid = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${
   rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 
-// Таблица, где последний столбец заполняет ученик: список opts или свободный ввод
+// Таблица, где последний столбец заполняет ученик: список opts или свободный ввод. Строки перемешаны, имя поля — исходный номер строки.
 const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend>${id}. ${esc(text)}</legend>${before}` +
-  grid(head, rows.map((r, i) => [...r.map(esc), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
+  grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(esc), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
+
+// Сопоставление: pairs[i] = [термин, его значение]. Значения получают буквы в случайном порядке,
+// value ответа — номер верной пары, поэтому в ключе всегда 1, 2, 3…
+const match = (id, text, head, pairs) => {
+  const letters = shuffle(pairs.map((_, i) => i)), terms = shuffle(pairs.map((_, i) => i));
+  const opts = letters.map((m, j) => [m + 1, 'ABCDE'[j]]);
+  return `<fieldset><legend>${id}. ${esc(text)}</legend>` + grid(head, terms.map((t, j) =>
+    [esc(pairs[t][0]), `${'ABCDE'[j]}) ${esc(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
+};
 
 const card = html => `<div class="card">${html}</div>`;
 const A = '<h2>Part A. Test (4 points)</h2><p>Choose ONE correct answer. Each question = 1 point.</p>';
-const B = '<h2>Part B. Interactive tasks (6 points)</h2>';
+const B = '<h2>Part B. Interactive tasks (6 points)</h2><p>Every correct answer counts: if a task has 5 answers and 3 are correct, you get 3/5 of its points.</p>';
 const C = '<h2>Part C. Practical work on the computer (5 points)</h2>';
 
 const SOR = {
-  7: ['User interface and Spreadsheets', () => A +
+  7: ['User interface and Spreadsheets', [() =>
     radio('A1', 'What is ergonomics?', 'a program for drawing pictures', 'designing workplaces, products and systems so that they fit the people who use them', 'a set of rules for writing code', 'a type of computer network') +
     radio('A2', 'Who carries out an expert review of an interface?', 'all users of the application', 'a small group of usability experts (between 1 and 4)', 'only the director of the company', 'the customers who bought the app') +
     radio('A3', 'What is a single data element in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
     radio('A4', 'Which command pins cells so that they stay on the screen when you scroll?', 'Merge cells', 'Freeze', 'Text wrapping', 'Borders') + B +
-    table('B1', 'Match the term with its meaning (2 points). Choose the letter for each number.', ['Term', 'Meaning', 'Answer'], [
-      ['1. Cell', 'A) A vertical set of cells'],
-      ['2. Column', 'B) The entire document containing all your worksheets'],
-      ['3. Row', 'C) A single data element in a spreadsheet'],
-      ['4. Worksheet', 'D) A horizontal set of cells'],
-      ['5. Spreadsheet', 'E) A set of rows and columns that make one sheet']], ['A', 'B', 'C', 'D', 'E']) +
+    match('B1', 'Match the term with its meaning (2 points). Choose the letter for each term.', ['Term', 'Meaning', 'Answer'], [
+      ['Cell', 'A single data element in a spreadsheet'],
+      ['Column', 'A vertical set of cells'],
+      ['Row', 'A horizontal set of cells'],
+      ['Worksheet', 'A set of rows and columns that make one sheet'],
+      ['Spreadsheet', 'The entire document containing all your worksheets']]) +
     table('B2', 'Name the data type (1 point).', ['Value in a cell', 'Data type'],
       [['50.00%'], ['₸2 999.00'], ['17.09.2016'], ['13:30'], ['2 500 000']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
     table('B3', 'Formulas (2 points). The cells contain: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Write the result of each formula.', ['Formula in a cell', 'Result'],
       [['=A1+A2'], ['=A1*(A2+A3)'], ['=B1*30%'], ['The formula =A1*(A2+A3) is in cell A4. You copy it to cell B4. What will the formula become?']]) +
     table('B4', 'True or false? (1 point) Choose T (true) or F (false).', ['Statement', 'T / F'], [
-      ['1. Conditional formatting changes the colour of a cell only if the cell meets a condition.'],
-      ['2. Benchmarking means comparing your product with the best products of competitors.'],
-      ['3. To combine several cells into one, you use the “Freeze” command.'],
-      ['4. If you type a % sign in a cell, the percentage format is set automatically.']], ['T', 'F']) + C +
+      ['Conditional formatting changes the colour of a cell only if the cell meets a condition.'],
+      ['Benchmarking means comparing your product with the best products of competitors.'],
+      ['To combine several cells into one, you use the “Freeze” command.'],
+      ['If you type a % sign in a cell, the percentage format is set automatically.']], ['T', 'F']), () =>
+    radio('A1', 'Which of these is an example of good ergonomics?', 'a very bright screen in a dark room', 'small text that is hard to read', 'a chair and a desk that fit the height of the user', 'a keyboard placed far away from the user') +
+    radio('A2', 'What is benchmarking?', 'testing a program for viruses', 'comparing your product with the best products of competitors', 'printing a document', 'deleting old files') +
+    radio('A3', 'What is a vertical set of cells in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
+    radio('A4', 'Which command combines several cells into one?', 'Freeze', 'Text wrapping', 'Merge cells', 'Borders') + B +
+    match('B1', 'Match the command with its meaning (2 points). Choose the letter for each command.', ['Command', 'Meaning', 'Answer'], [
+      ['Merge cells', 'Combines several cells into one'],
+      ['Freeze', 'Keeps rows or columns on the screen when you scroll'],
+      ['Text wrapping', 'Shows long text on several lines inside one cell'],
+      ['Borders', 'Adds lines around cells'],
+      ['Fill colour', 'Changes the background colour of cells']]) +
+    table('B2', 'Name the data type (1 point).', ['Value in a cell', 'Data type'],
+      [['08:45'], ['1 250'], ['25%'], ['01.09.2025'], ['₸4 500.00']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
+    table('B3', 'Formulas (2 points). The cells contain: A1 = 4, A2 = 6, A3 = 2, B1 = 200. Write the result of each formula.', ['Formula in a cell', 'Result'],
+      [['=A2-A1'], ['=A2*(A1+A3)'], ['=B1*15%'], ['The formula =A2*(A1+A3) is in cell A4. You copy it to cell C4. What will the formula become?']]) +
+    table('B4', 'True or false? (1 point) Choose T (true) or F (false).', ['Statement', 'T / F'], [
+      ['The “Freeze” command keeps the header row on the screen when you scroll.'],
+      ['Ergonomics is a type of computer virus.'],
+      ['A worksheet is a set of rows and columns that make one sheet.'],
+      ['Conditional formatting colours all cells the same way, whatever their values are.']], ['T', 'F'])], () => C +
     card('<b>C1. Table in Google Docs or Word (1 point).</b> Create a document named “My classmates”. Insert a table with 3 columns and 4 rows. Type the headers Name, Surname, Birthday and fill in 3 classmates. Make the header row bold and give it a background colour.') +
     card('<p><b>Google Sheets or Excel.</b> Download the file: the names and exam results are already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Do tasks C2–C5 in this file.</p><p><a href="SOR_7.xlsx" download>Download SOR_7.xlsx</a></p>') +
     card('<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.') +
@@ -128,28 +167,49 @@ const SOR = {
     card('<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.') +
     card('<p><b>C5. Conditional formatting (1 point).</b> Apply conditional formatting to D3:D7: an Average less than 75 is shown in red, an Average of 75 or more is shown in green. Write the names of the students in red:</p>' + field('C5_1', null, 'C5: names of the students in red'))],
 
-  8: ['Spreadsheets and Internet safety', () => A +
+  8: ['Spreadsheets and Internet safety', [() =>
     radio('A1', 'Which cell reference does NOT change at all when the formula is copied?', 'A2', '$A$2', 'A$2', '$A2') +
     radio('A2', 'Which function returns the lowest number in a selected range?', '=MAX()', '=COUNT()', '=MIN()', '=AVERAGE()') +
     radio('A3', 'What does the formula =COUNTIF(A1:A10;">20") return?', 'the sum of all values bigger than 20', 'the number of cells with a value bigger than 20', 'the average of values bigger than 20', 'the biggest value in the range') +
     radio('A4', 'You get an email “from your bank” asking you to send your card number and password. What is this?', 'a computer virus', 'cyberbullying', 'phishing', 'a firewall') + B +
-    table('B1', 'Match the reference with its description (2 points). Choose the letter for each number.', ['Reference', 'Description', 'Answer'], [
-      ['1. A2', 'A) The row does not change when copied'],
-      ['2. $A$2', 'B) The column does not change when copied'],
-      ['3. A$2', 'C) The column and the row change when copied'],
-      ['4. $A2', 'D) The column and the row do not change when copied']], ['A', 'B', 'C', 'D']) +
+    match('B1', 'Match the reference with its description (2 points). Choose the letter for each reference.', ['Reference', 'Description', 'Answer'], [
+      ['A2', 'The column and the row change when copied'],
+      ['$A$2', 'The column and the row do not change when copied'],
+      ['A$2', 'The row does not change when copied'],
+      ['$A2', 'The column does not change when copied']]) +
     table('B2', 'What will the formula become? (1 point)', ['Task', 'New formula'], [
       ['Cell D3 has the formula =B3*C3*$E$1. You copy it to cell D6.'],
       ['Cell E2 has the formula =C2-D2. You copy it to cell E5.']]) +
     table('B3', 'Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.', ['Action', 'S / U'], [
-      ['1. Keep your antivirus program updated'],
-      ['2. Open an email attachment from an unfamiliar name'],
-      ['3. Use the password “12345” for all your accounts'],
-      ['4. Take a screenshot of a rude message and tell a trusted adult'],
-      ['5. Click a pop-up ad on a site you don’t trust'],
-      ['6. Accept only close and “real” friends on social media']], ['S', 'U']) +
+      ['Keep your antivirus program updated'],
+      ['Open an email attachment from an unfamiliar name'],
+      ['Use the password “12345” for all your accounts'],
+      ['Take a screenshot of a rude message and tell a trusted adult'],
+      ['Click a pop-up ad on a site you don’t trust'],
+      ['Accept only close and “real” friends on social media']], ['S', 'U']) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
-      [['=ROUND(4.126;2)'], ['=SQRT(81)'], ['=MOD(17;5)'], ['=POWER(2;5)'], ['=IF(64>=70;"PASS";"FAIL")']]) + C +
+      [['=ROUND(4.126;2)'], ['=SQRT(81)'], ['=MOD(17;5)'], ['=POWER(2;5)'], ['=IF(64>=70;"PASS";"FAIL")']]), () =>
+    radio('A1', 'Which cell reference changes BOTH the column and the row when the formula is copied?', 'B5', '$B$5', 'B$5', '$B5') +
+    radio('A2', 'Which function returns the biggest number in a selected range?', '=SUM()', '=MAX()', '=MIN()', '=COUNT()') +
+    radio('A3', 'What does the formula =COUNTIF(B2:B20;"<50") return?', 'the sum of all values less than 50', 'the smallest value in the range', 'the average of values less than 50', 'the number of cells with a value less than 50') +
+    radio('A4', 'Someone writes rude messages to a classmate in a group chat again and again. What is this?', 'phishing', 'a firewall', 'cyberbullying', 'an antivirus') + B +
+    match('B1', 'Match the reference with its description (2 points). Choose the letter for each reference.', ['Reference', 'Description', 'Answer'], [
+      ['B5', 'The column and the row change when copied'],
+      ['$B$5', 'The column and the row do not change when copied'],
+      ['B$5', 'The row does not change when copied'],
+      ['$B5', 'The column does not change when copied']]) +
+    table('B2', 'What will the formula become? (1 point)', ['Task', 'New formula'], [
+      ['Cell C2 has the formula =A2*B2+$F$1. You copy it to cell C5.'],
+      ['Cell F3 has the formula =D3/E3. You copy it to cell F7.']]) +
+    table('B3', 'Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.', ['Action', 'S / U'], [
+      ['Use a long password with letters, numbers and symbols'],
+      ['Tell a stranger online your home address'],
+      ['Download a game from an unknown website'],
+      ['Check the sender before you open a link in an email'],
+      ['Block a person who sends you rude messages'],
+      ['Give your password to a friend']], ['S', 'U']) +
+    table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
+      [['=ROUND(7.358;1)'], ['=SQRT(49)'], ['=MOD(23;4)'], ['=POWER(3;3)'], ['=IF(85>=70;"PASS";"FAIL")']])], () => C +
     card('<p>Download the file: the data is already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="SOR_8.xlsx" download>Download SOR_8.xlsx</a></p><p><b>Sheet 1 — “School fair”</b> (tasks C1–C3). The discount is in cell E1.</p>') +
     card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.') +
     card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.') +
@@ -158,17 +218,17 @@ const SOR = {
     card('<b>C4. Nested IF (1 point).</b> In C2 write a nested IF formula that converts the score into a letter grade. Copy it to C3:C9.') +
     card('<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “A” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>')],
 
-  9: ['Databases', () => A +
+  9: ['Databases', [() =>
     radio('A1', 'What is a field in a database?', 'a row with information about one item', 'a column that stores the same type of information', 'a program for managing and protecting data', 'a document that shows the results of a query') +
     radio('A2', 'Which of these is NOT a database management system (DBMS)?', 'MySQL', 'Oracle', 'Google Chrome', 'PostgreSQL') +
     radio('A3', 'Which database component is used to find, sort, filter data and make calculations?', 'Table', 'Query', 'Report', 'Record') +
     radio('A4', 'A librarian wants to see ONLY the books with the genre “Classical” and hide all other rows. Which tool should she use?', 'Sort A → Z', 'Sort Z → A', 'Filter', 'Chart') + B +
-    table('B1', 'Match the data type with the example (2 points). Choose the letter for each number.', ['Data type', 'Example', 'Answer'], [
-      ['1. Text', 'A) Selling price of a book: 2 500 ₸'],
-      ['2. Number', 'B) www.kitap.kz'],
-      ['3. Date/Time', 'C) Author: Abai Kunanbayev'],
-      ['4. Currency', 'D) Weight of a student: 52'],
-      ['5. Hyperlink', 'E) Date of birth: 14.02.2011']], ['A', 'B', 'C', 'D', 'E']) +
+    match('B1', 'Match the data type with the example (2 points). Choose the letter for each data type.', ['Data type', 'Example', 'Answer'], [
+      ['Text', 'Author: Abai Kunanbayev'],
+      ['Number', 'Weight of a student: 52'],
+      ['Date/Time', 'Date of birth: 14.02.2011'],
+      ['Currency', 'Selling price of a book: 2 500 ₸'],
+      ['Hyperlink', 'www.kitap.kz']]) +
     table('B2', 'Put the steps in the correct order (1 point). You are building a library database in Google Forms. Number the steps from 1 to 6.', ['Step', 'Order'], [
       ['Click “RESPONSES” → “Create spreadsheet”'],
       ['Open Google Drive'],
@@ -184,7 +244,33 @@ const SOR = {
       ['How many Classical books have popularity rate 5?'],
       ['Which genre has the most books with popularity rate 3?']], null,
       grid(['SUM of Quantity', 'Popularity 3', 'Popularity 4', 'Popularity 5', 'Grand Total'], [
-        ['Adventure', 4, '', 6, 10], ['Classical', '', 3, 7, 10], ['Detective', 2, 5, '', 7], ['Grand Total', 6, 8, 13, 27]]) + '<br>') + C +
+        ['Adventure', 4, '', 6, 10], ['Classical', '', 3, 7, 10], ['Detective', 2, 5, '', 7], ['Grand Total', 6, 8, 13, 27]]) + '<br>'), () =>
+    radio('A1', 'What is a DBMS?', 'a column in a table', 'a type of chart', 'a row with information about one item', 'a program for creating, managing and protecting databases') +
+    radio('A2', 'Which data type is best for a phone number like +7 701 123 45 67?', 'Number', 'Text', 'Currency', 'Date/Time') +
+    radio('A3', 'Which database component shows data as a ready document that you can print?', 'Table', 'Query', 'Form', 'Report') +
+    radio('A4', 'A shop wants to see ONLY the products that cost more than 5 000 ₸ and hide all other rows. Which tool should the shop use?', 'Sort A → Z', 'Sort Z → A', 'Pie chart', 'Filter') + B +
+    match('B1', 'Match the data type with the example (2 points). Choose the letter for each data type.', ['Data type', 'Example', 'Answer'], [
+      ['Text', 'Name of a city: Turkistan'],
+      ['Number', 'Number of students in a class: 28'],
+      ['Date/Time', 'Start of the lesson: 10:15'],
+      ['Currency', 'Price of a ticket: 3 000 ₸'],
+      ['Hyperlink', 'www.example.org']]) +
+    table('B2', 'Put the steps in the correct order (1 point). You want to see only the rows where “Quantity” is greater than 5 in Google Sheets. Number the steps from 1 to 6.', ['Step', 'Order'], [
+      ['Click “Data” → “Create a filter”'],
+      ['Click “OK”'],
+      ['Open the spreadsheet with the data'],
+      ['Choose “Filter by condition” → “Greater than” and type 5'],
+      ['Select the data with the headings'],
+      ['Click the filter icon in the column “Quantity”']], [1, 2, 3, 4, 5, 6]) +
+    table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
+      ['The number of museum visitors every month for one year'],
+      ['Comparing the heights of five mountains'],
+      ['What part of the class chose each favourite sport (the whole = 100%)']], ['line', 'bar', 'pie']) +
+    table('B4', 'Read the pivot table (2 points). The table shows SUM of Students in school clubs by Club (rows) and Class (columns).', ['Question', 'Answer'], [
+      ['How many students from 9B go to the Chess club?'],
+      ['Which club has the most students from 9A?']], null,
+      grid(['SUM of Students', '9A', '9B', '9C', 'Grand Total'], [
+        ['Robotics', 5, '', 4, 9], ['Chess', '', 6, 3, 9], ['Football', 7, 8, '', 15], ['Grand Total', 12, 14, 7, 33]]) + '<br>')], () => C +
     card('You will build a <b>Computer Lab inventory</b> database in Google Forms and Google Sheets.') +
     card('<b>C1. Create a form (1 point).</b> Make a Google Form named “Computer Lab inventory” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (Input device, Output device, Storage, Network)</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.') +
     card('<p><b>C2. Fill in the database (1 point).</b> Use “Preview” to enter these 2 records. Then open “RESPONSES” and click “Create spreadsheet”. Download this spreadsheet as .xlsx and upload it below too.</p>' +
@@ -226,16 +312,18 @@ start.onsubmit = e => {
   e.preventDefault();
   student = Object.fromEntries(new FormData(start));
   student.name = student.name.trim().replace(/\s+/g, ' ');
-  const [title, html] = SOR[student.cls[0]];
+  const [title, variants, partC] = SOR[student.cls[0]];
   const draft = loadDraft();
+  submissionId = draft?.id || crypto.randomUUID();
+  student.variant = variantOf(submissionId);
+  seed(submissionId);
   $('title').textContent = `СОР ${student.cls[0]} класс: ${title}`;
-  $('who').textContent = `${student.name}, ${student.cls}. Если здесь ошибка, обновите страницу.` +
+  $('who').textContent = `${student.name}, ${student.cls}, вариант ${student.variant}. Если здесь ошибка, обновите страницу.` +
     (draft ? ' Ответы восстановлены, файлы добавьте заново.' : '');
-  $('questions').innerHTML = html();
+  $('questions').innerHTML = A + variants[student.variant - 1]() + partC();
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
   }
-  submissionId = draft?.id || crypto.randomUUID();
   deadline = draft?.end || Date.now() + MINUTES * 60000;
   saveDraft();
   start.hidden = true;
