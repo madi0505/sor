@@ -106,13 +106,13 @@ const grid = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<t
 const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend>${id}. ${esc(text)}</legend>${before}` +
   grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(esc), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
 
-// Сопоставление: pairs[i] = [термин, его значение]. Значения получают буквы в случайном порядке,
+// Сопоставление: pairs[i] = [термин, его значение]. Значения получают номера в случайном порядке,
 // value ответа — номер верной пары, поэтому в ключе всегда 1, 2, 3…
 const match = (id, text, head, pairs) => {
   const letters = shuffle(pairs.map((_, i) => i)), terms = shuffle(pairs.map((_, i) => i));
-  const opts = letters.map((m, j) => [m + 1, 'ABCDE'[j]]);
+  const opts = letters.map((m, j) => [m + 1, j + 1]);
   return `<fieldset><legend>${id}. ${esc(text)}</legend>` + grid(head, terms.map((t, j) =>
-    [esc(pairs[t][0]), `${'ABCDE'[j]}) ${esc(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
+    [esc(pairs[t][0]), `${j + 1}) ${esc(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
 };
 
 const card = html => `<div class="card">${html}</div>`;
@@ -126,7 +126,7 @@ const SOR = {
     radio('A2', 'Who carries out an expert review of an interface?', 'all users of the application', 'a small group of usability experts (between 1 and 4)', 'only the director of the company', 'the customers who bought the app') +
     radio('A3', 'What is a single data element in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
     radio('A4', 'Which command pins cells so that they stay on the screen when you scroll?', 'Merge cells', 'Freeze', 'Text wrapping', 'Borders') + B +
-    match('B1', 'Match the term with its meaning (2 points). Choose the letter for each term.', ['Term', 'Meaning', 'Answer'], [
+    match('B1', 'Match the term with its meaning (2 points). Choose the number for each term.', ['Term', 'Meaning', 'Answer'], [
       ['Cell', 'A single data element in a spreadsheet'],
       ['Column', 'A vertical set of cells'],
       ['Row', 'A horizontal set of cells'],
@@ -145,7 +145,7 @@ const SOR = {
     radio('A2', 'What is benchmarking?', 'testing a program for viruses', 'comparing your product with the best products of competitors', 'printing a document', 'deleting old files') +
     radio('A3', 'What is a vertical set of cells in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
     radio('A4', 'Which command combines several cells into one?', 'Freeze', 'Text wrapping', 'Merge cells', 'Borders') + B +
-    match('B1', 'Match the command with its meaning (2 points). Choose the letter for each command.', ['Command', 'Meaning', 'Answer'], [
+    match('B1', 'Match the command with its meaning (2 points). Choose the number for each command.', ['Command', 'Meaning', 'Answer'], [
       ['Merge cells', 'Combines several cells into one'],
       ['Freeze', 'Keeps rows or columns on the screen when you scroll'],
       ['Text wrapping', 'Shows long text on several lines inside one cell'],
@@ -172,7 +172,7 @@ const SOR = {
     radio('A2', 'Which function returns the lowest number in a selected range?', '=MAX()', '=COUNT()', '=MIN()', '=AVERAGE()') +
     radio('A3', 'What does the formula =COUNTIF(A1:A10;">20") return?', 'the sum of all values bigger than 20', 'the number of cells with a value bigger than 20', 'the average of values bigger than 20', 'the biggest value in the range') +
     radio('A4', 'You get an email “from your bank” asking you to send your card number and password. What is this?', 'a computer virus', 'cyberbullying', 'phishing', 'a firewall') + B +
-    match('B1', 'Match the reference with its description (2 points). Choose the letter for each reference.', ['Reference', 'Description', 'Answer'], [
+    match('B1', 'Match the reference with its description (2 points). Choose the number for each reference.', ['Reference', 'Description', 'Answer'], [
       ['A2', 'The column and the row change when copied'],
       ['$A$2', 'The column and the row do not change when copied'],
       ['A$2', 'The row does not change when copied'],
@@ -193,7 +193,7 @@ const SOR = {
     radio('A2', 'Which function returns the biggest number in a selected range?', '=SUM()', '=MAX()', '=MIN()', '=COUNT()') +
     radio('A3', 'What does the formula =COUNTIF(B2:B20;"<50") return?', 'the sum of all values less than 50', 'the smallest value in the range', 'the average of values less than 50', 'the number of cells with a value less than 50') +
     radio('A4', 'Someone writes rude messages to a classmate in a group chat again and again. What is this?', 'phishing', 'a firewall', 'cyberbullying', 'an antivirus') + B +
-    match('B1', 'Match the reference with its description (2 points). Choose the letter for each reference.', ['Reference', 'Description', 'Answer'], [
+    match('B1', 'Match the reference with its description (2 points). Choose the number for each reference.', ['Reference', 'Description', 'Answer'], [
       ['B5', 'The column and the row change when copied'],
       ['$B$5', 'The column and the row do not change when copied'],
       ['B$5', 'The row does not change when copied'],
@@ -223,7 +223,7 @@ const SOR = {
     radio('A2', 'Which of these is NOT a database management system (DBMS)?', 'MySQL', 'Oracle', 'Google Chrome', 'PostgreSQL') +
     radio('A3', 'Which database component is used to find, sort, filter data and make calculations?', 'Table', 'Query', 'Report', 'Record') +
     radio('A4', 'A librarian wants to see ONLY the books with the genre “Classical” and hide all other rows. Which tool should she use?', 'Sort A → Z', 'Sort Z → A', 'Filter', 'Chart') + B +
-    match('B1', 'Match the data type with the example (2 points). Choose the letter for each data type.', ['Data type', 'Example', 'Answer'], [
+    match('B1', 'Match the data type with the example (2 points). Choose the number for each data type.', ['Data type', 'Example', 'Answer'], [
       ['Text', 'Author: Abai Kunanbayev'],
       ['Number', 'Weight of a student: 52'],
       ['Date/Time', 'Date of birth: 14.02.2011'],
@@ -249,7 +249,7 @@ const SOR = {
     radio('A2', 'Which data type is best for a phone number like +7 701 123 45 67?', 'Number', 'Text', 'Currency', 'Date/Time') +
     radio('A3', 'Which database component shows data as a ready document that you can print?', 'Table', 'Query', 'Form', 'Report') +
     radio('A4', 'A shop wants to see ONLY the products that cost more than 5 000 ₸ and hide all other rows. Which tool should the shop use?', 'Sort A → Z', 'Sort Z → A', 'Pie chart', 'Filter') + B +
-    match('B1', 'Match the data type with the example (2 points). Choose the letter for each data type.', ['Data type', 'Example', 'Answer'], [
+    match('B1', 'Match the data type with the example (2 points). Choose the number for each data type.', ['Data type', 'Example', 'Answer'], [
       ['Text', 'Name of a city: Turkistan'],
       ['Number', 'Number of students in a class: 28'],
       ['Date/Time', 'Start of the lesson: 10:15'],
