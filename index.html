@@ -36,17 +36,24 @@
   #picked li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; overflow-wrap: anywhere; }
   #picked button { width: auto; padding: 8px 12px; background: #5b6676; }
   #status { color: #b00020; font-weight: 600; }
+  body:not(.kz) [lang=kk], body.kz [lang=ru] { display: none; }
+  .kk { display: block; margin-top: 2px; color: #4a5568; font-size: 15px; font-weight: 400; }
+  .opt .kk { margin-left: 24px; }
+  #langs:not([hidden]) { display: flex; gap: 8px; }
+  #langs button { width: auto; padding: 8px 14px; background: #5b6676; }
+  #langs button[aria-pressed=true] { background: #1d5fbf; }
 </style>
 </head>
 <body>
 <main>
-  <h1 id="title">СОР · Информатика</h1>
+  <h1 id="title"><span lang="ru">СОР · Информатика</span><span lang="kk">БЖБ · Информатика</span></h1>
+  <p id="langs"><button type="button" data-lang="ru">Русский</button><button type="button" data-lang="kk">Қазақша</button></p>
 
   <form id="start" class="card">
-    <label>ФИО
+    <label><span lang="ru">ФИО</span><span lang="kk">Аты-жөні</span>
       <input name="name" required maxlength="100" autocomplete="off" pattern="\s*\S+\s+\S.*" title="Введите фамилию и имя">
     </label>
-    <label>Класс и группа
+    <label><span lang="ru">Класс и группа</span><span lang="kk">Сынып және топ</span>
       <select name="cls" required>
         <option value="">Выберите класс и группу</option>
         <option>7A group 1</option><option>7A group 2</option><option>7B group 1</option><option>7B group 2</option><option>7C group 1</option><option>7C group 2</option>
@@ -54,9 +61,9 @@
         <option>9A group 1</option><option>9A group 2</option><option>9B group 1</option><option>9B group 2</option><option>9C</option>
       </select>
     </label>
-    <p>На работу даётся 40 минут. Время пойдёт, когда вы нажмёте «Начать». Когда оно закончится, ответы отправятся сами.</p>
-    <p><b>Не закрывайте и не обновляйте вкладку до надписи «Отправлено». Если закроете, работа сразу завершится и отправится без файлов, а сдать СОР заново будет нельзя.</b></p>
-    <button>Начать</button>
+    <p><span lang="ru">На работу даётся 40 минут. Время пойдёт, когда вы нажмёте «Начать». Когда оно закончится, ответы отправятся сами.</span><span lang="kk">Жұмысқа 40 минут беріледі. Уақыт «Бастау» батырмасын басқанда басталады. Уақыт біткенде жауаптар өздігінен жіберіледі.</span></p>
+    <p><b><span lang="ru">Не закрывайте и не обновляйте вкладку до надписи «Отправлено». Если закроете, работа сразу завершится и отправится без файлов, а сдать СОР заново будет нельзя.</span><span lang="kk">«Жіберілді» деген жазу шыққанша қойындыны жаппаңыз және жаңартпаңыз. Жапсаңыз, жұмыс бірден аяқталып, файлдарсыз жіберіледі, ал БЖБ-ны қайта тапсыру мүмкін болмайды.</span></b></p>
+    <button><span lang="ru">Начать</span><span lang="kk">Бастау</span></button>
   </form>
 
   <form id="test" hidden>
@@ -64,13 +71,13 @@
     <p id="who"></p>
     <div id="questions"></div>
     <div class="card" id="fileCard">
-      <label for="files"><b>Файлы части C</b></label>
-      <p>Word или Excel: сохраните файл. Google Docs или Sheets: File → Download → .docx или .xlsx. Затем добавьте файлы здесь, сразу все или по одному. До 5 файлов, каждый до 5 МБ: xlsx, docx, pdf, png, jpg. Если потом измените файл, добавьте его ещё раз.</p>
+      <label for="files"><b><span lang="ru">Файлы части C</span><span lang="kk">C бөлімінің файлдары</span></b></label>
+      <p><span lang="ru">Word или Excel: сохраните файл. Google Docs или Sheets: File → Download → .docx или .xlsx. Затем добавьте файлы здесь, сразу все или по одному. До 5 файлов, каждый до 5 МБ: xlsx, docx, pdf, png, jpg. Если потом измените файл, добавьте его ещё раз.</span><span lang="kk">Word немесе Excel: файлды сақтаңыз. Google Docs немесе Sheets: File → Download → .docx немесе .xlsx. Содан кейін файлдарды осында қосыңыз, бәрін бірден немесе бір-бірлеп. 5 файлға дейін, әрқайсысы 5 МБ-қа дейін: xlsx, docx, pdf, png, jpg. Файлды кейін өзгертсеңіз, оны қайта қосыңыз.</span></p>
       <input id="files" type="file" multiple accept=".xlsx,.docx,.pdf,.png,.jpg,.jpeg">
       <ul id="picked" aria-live="polite"></ul>
     </div>
     <p id="status" role="alert"></p>
-    <button id="sendButton">Отправить ответы</button>
+    <button id="sendButton"></button>
   </form>
 </main>
 
@@ -78,6 +85,12 @@
 // Вставьте сюда URL веб-приложения Apps Script (заканчивается на /exec)
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbzcPbANA27lLkalAqSnaFOW7o8AumDC0zYBHreyIhhdry7e0UmoxTza9-Q-PXVLpz/exec';
 const MINUTES = 40; // если меняете, исправьте и текст над кнопкой «Начать»
+
+// Язык интерфейса выбирают до начала работы; вопросы остаются на английском, казахский перевод под ними.
+const kz = localStorage.getItem('sorLang') === 'kk';
+const tr = (ru, kk) => kz ? kk : ru;
+const k = html => `<span lang="kk" class="kk">${html}</span>`;
+const kk = s => KK[s] ? k(esc(KK[s])) : '';
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -91,9 +104,9 @@ const shuffle = list => list.map(x => [rand(), x]).sort((p, q) => p[0] - q[0]).m
 const variantOf = id => parseInt(id.slice(-4), 16) % 3 + 1;
 
 // Вопрос с одним ответом. Буквы на экране идут по порядку, а value — буква из ключа.
-const radio = (id, text, ...opts) => `<fieldset><legend>${id}. ${esc(text)}</legend>` +
+const radio = (id, text, ...opts) => `<fieldset><legend>${id}. ${esc(text)}${kk(text)}</legend>` +
   shuffle(opts.map((o, i) => ['abcd'[i], o])).map(([value, o], j) =>
-    `<label class="opt"><input type="radio" name="${id}_1" value="${value}"> ${'abcd'[j]}) ${esc(o)}</label>`).join('') + '</fieldset>';
+    `<label class="opt"><input type="radio" name="${id}_1" value="${value}"> ${'abcd'[j]}) ${esc(o)}${kk(o)}</label>`).join('') + '</fieldset>';
 
 // opts: строки или пары [value, текст на экране]
 const field = (name, opts, label) => opts
@@ -104,23 +117,262 @@ const grid = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<t
   rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 
 // Таблица, где последний столбец заполняет ученик: список opts или свободный ввод. Строки перемешаны, имя поля — исходный номер строки.
-const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend>${id}. ${esc(text)}</legend>${before}` +
-  grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(esc), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
+const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend>${id}. ${esc(text)}${kk(text)}</legend>${before}` +
+  grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(c => esc(c) + kk(c)), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
 
 // Сопоставление: pairs[i] = [термин, его значение]. Значения получают номера в случайном порядке,
 // value ответа — номер верной пары, поэтому в ключе всегда 1, 2, 3…
 const match = (id, text, head, pairs) => {
   const letters = shuffle(pairs.map((_, i) => i)), terms = shuffle(pairs.map((_, i) => i));
   const opts = letters.map((m, j) => [m + 1, j + 1]);
-  return `<fieldset><legend>${id}. ${esc(text)}</legend>` + grid(head, terms.map((t, j) =>
-    [esc(pairs[t][0]), `${j + 1}) ${esc(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
+  return `<fieldset><legend>${id}. ${esc(text)}${kk(text)}</legend>` + grid(head, terms.map((t, j) =>
+    [esc(pairs[t][0]), `${j + 1}) ${esc(pairs[letters[j]][1])}${kk(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
+};
+
+// Казахский перевод вопросов частей A и B: английский текст → перевод.
+const KK = {
+  "What is ergonomics?": "Эргономика дегеніміз не?",
+  "a program for drawing pictures": "сурет салуға арналған бағдарлама",
+  "designing workplaces, products and systems so that they fit the people who use them": "жұмыс орындарын, бұйымдар мен жүйелерді оларды қолданатын адамдарға ыңғайлы етіп жобалау",
+  "a set of rules for writing code": "код жазу ережелерінің жиынтығы",
+  "a type of computer network": "компьютерлік желінің бір түрі",
+  "Who carries out an expert review of an interface?": "Интерфейске сараптамалық бағалауды кім жүргізеді?",
+  "all users of the application": "қосымшаның барлық пайдаланушылары",
+  "a small group of usability experts (between 1 and 4)": "қолдану ыңғайлылығы бойынша сарапшылардың шағын тобы (1-ден 4-ке дейін)",
+  "only the director of the company": "тек компания директоры",
+  "the customers who bought the app": "қосымшаны сатып алған тұтынушылар",
+  "What is a single data element in a spreadsheet called?": "Электрондық кестедегі жеке дерек элементі қалай аталады?",
+  "a row": "жол",
+  "a column": "баған",
+  "a cell": "ұяшық",
+  "a sheet": "парақ",
+  "Which command pins cells so that they stay on the screen when you scroll?": "Айналдырған кезде ұяшықтар экранда қалып қоюы үшін оларды қай команда бекітеді?",
+  "Merge cells": "Ұяшықтарды біріктіру",
+  "Freeze": "Бекіту",
+  "Text wrapping": "Мәтінді тасымалдау",
+  "Borders": "Жиектер",
+  "Match the term with its meaning (2 points). Choose the number for each term.": "Терминді оның мағынасымен сәйкестендіріңіз (2 балл). Әр терминге нөмірді таңдаңыз.",
+  "A single data element in a spreadsheet": "Электрондық кестедегі жеке дерек элементі",
+  "A vertical set of cells": "Ұяшықтардың тік жиыны",
+  "A horizontal set of cells": "Ұяшықтардың көлденең жиыны",
+  "A set of rows and columns that make one sheet": "Бір парақты құрайтын жолдар мен бағандар жиыны",
+  "The entire document containing all your worksheets": "Барлық жұмыс парақтарын қамтитын тұтас құжат",
+  "Name the data type (1 point).": "Дерек түрін атаңыз (1 балл).",
+  "Formulas (2 points). The cells contain: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Write the result of each formula.": "Формулалар (2 балл). Ұяшықтарда: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Әр формуланың нәтижесін жазыңыз.",
+  "The formula =A1*(A2+A3) is in cell A4. You copy it to cell B4. What will the formula become?": "=A1*(A2+A3) формуласы A4 ұяшығында тұр. Оны B4 ұяшығына көшіресіз. Формула қандай болады?",
+  "True or false? (1 point) Choose T (true) or F (false).": "Дұрыс па, бұрыс па? (1 балл) T (дұрыс) немесе F (бұрыс) таңдаңыз.",
+  "Conditional formatting changes the colour of a cell only if the cell meets a condition.": "Шартты пішімдеу ұяшық шартқа сәйкес келгенде ғана оның түсін өзгертеді.",
+  "Benchmarking means comparing your product with the best products of competitors.": "Бенчмаркинг — өз өніміңді бәсекелестердің ең үздік өнімдерімен салыстыру.",
+  "To combine several cells into one, you use the “Freeze” command.": "Бірнеше ұяшықты біреуге біріктіру үшін «Freeze» (Бекіту) командасы қолданылады.",
+  "If you type a % sign in a cell, the percentage format is set automatically.": "Ұяшыққа % белгісін жазсаңыз, пайыздық пішім автоматты түрде орнатылады.",
+  "Which of these is an example of good ergonomics?": "Төмендегілердің қайсысы жақсы эргономикаға мысал?",
+  "a very bright screen in a dark room": "қараңғы бөлмедегі тым жарық экран",
+  "small text that is hard to read": "оқуға қиын ұсақ мәтін",
+  "a chair and a desk that fit the height of the user": "пайдаланушының бойына сай келетін орындық пен үстел",
+  "a keyboard placed far away from the user": "пайдаланушыдан алыс қойылған пернетақта",
+  "What is benchmarking?": "Бенчмаркинг дегеніміз не?",
+  "testing a program for viruses": "бағдарламаны вирусқа тексеру",
+  "comparing your product with the best products of competitors": "өз өніміңді бәсекелестердің ең үздік өнімдерімен салыстыру",
+  "printing a document": "құжатты басып шығару",
+  "deleting old files": "ескі файлдарды жою",
+  "What is a vertical set of cells in a spreadsheet called?": "Электрондық кестедегі ұяшықтардың тік жиыны қалай аталады?",
+  "Which command combines several cells into one?": "Қай команда бірнеше ұяшықты біреуге біріктіреді?",
+  "Match the command with its meaning (2 points). Choose the number for each command.": "Команданы оның мағынасымен сәйкестендіріңіз (2 балл). Әр командаға нөмірді таңдаңыз.",
+  "Combines several cells into one": "Бірнеше ұяшықты біреуге біріктіреді",
+  "Keeps rows or columns on the screen when you scroll": "Айналдырған кезде жолдарды немесе бағандарды экранда ұстап тұрады",
+  "Shows long text on several lines inside one cell": "Ұзын мәтінді бір ұяшықтың ішінде бірнеше жолға бөліп көрсетеді",
+  "Adds lines around cells": "Ұяшықтардың айналасына сызықтар қосады",
+  "Changes the background colour of cells": "Ұяшықтардың аялық түсін өзгертеді",
+  "Formulas (2 points). The cells contain: A1 = 4, A2 = 6, A3 = 2, B1 = 200. Write the result of each formula.": "Формулалар (2 балл). Ұяшықтарда: A1 = 4, A2 = 6, A3 = 2, B1 = 200. Әр формуланың нәтижесін жазыңыз.",
+  "The formula =A2*(A1+A3) is in cell A4. You copy it to cell C4. What will the formula become?": "=A2*(A1+A3) формуласы A4 ұяшығында тұр. Оны C4 ұяшығына көшіресіз. Формула қандай болады?",
+  "The “Freeze” command keeps the header row on the screen when you scroll.": "«Freeze» (Бекіту) командасы айналдырған кезде тақырып жолын экранда ұстап тұрады.",
+  "Ergonomics is a type of computer virus.": "Эргономика — компьютерлік вирустың бір түрі.",
+  "A worksheet is a set of rows and columns that make one sheet.": "Жұмыс парағы — бір парақты құрайтын жолдар мен бағандар жиыны.",
+  "Conditional formatting colours all cells the same way, whatever their values are.": "Шартты пішімдеу мәндеріне қарамастан барлық ұяшықты бірдей түске бояйды.",
+  "Which of these is NOT an example of good ergonomics?": "Төмендегілердің қайсысы жақсы эргономикаға мысал ЕМЕС?",
+  "a chair that fits your height": "бойыңызға сай орындық",
+  "a screen at the level of your eyes": "көз деңгейіндегі экран",
+  "sitting very close to a bright screen for many hours": "жарық экранға өте жақын отырып, көп сағат жұмыс істеу",
+  "good light in the room": "бөлмедегі жақсы жарық",
+  "What is a user interface?": "Пайдаланушы интерфейсі дегеніміз не?",
+  "the way a user and a program communicate: buttons, menus and windows": "пайдаланушы мен бағдарламаның өзара әрекеттесу тәсілі: батырмалар, мәзірлер және терезелер",
+  "a type of computer virus": "компьютерлік вирустың бір түрі",
+  "a printer": "принтер",
+  "a file format": "файл пішімі",
+  "What is a horizontal set of cells in a spreadsheet called?": "Электрондық кестедегі ұяшықтардың көлденең жиыны қалай аталады?",
+  "Which command shows long text on several lines inside one cell?": "Қай команда ұзын мәтінді бір ұяшықтың ішінде бірнеше жолға бөліп көрсетеді?",
+  "Match the data format with its meaning (2 points). Choose the number for each format.": "Дерек пішімін оның мағынасымен сәйкестендіріңіз (2 балл). Әр пішімге нөмірді таңдаңыз.",
+  "Shows a number with the % sign": "Санды % белгісімен көрсетеді",
+  "Shows a number with a money sign": "Санды ақша белгісімен көрсетеді",
+  "Shows a day, a month and a year": "Күнді, айды және жылды көрсетеді",
+  "Shows hours and minutes": "Сағат пен минутты көрсетеді",
+  "Shows a plain number for calculations": "Есептеуге арналған қарапайым санды көрсетеді",
+  "Formulas (2 points). The cells contain: A1 = 9, A2 = 5, A3 = 3, B1 = 60. Write the result of each formula.": "Формулалар (2 балл). Ұяшықтарда: A1 = 9, A2 = 5, A3 = 3, B1 = 60. Әр формуланың нәтижесін жазыңыз.",
+  "The formula =A1*(A2-A3) is in cell A4. You copy it to cell B4. What will the formula become?": "=A1*(A2-A3) формуласы A4 ұяшығында тұр. Оны B4 ұяшығына көшіресіз. Формула қандай болады?",
+  "A spreadsheet can contain several worksheets.": "Электрондық кестеде бірнеше жұмыс парағы болуы мүмкін.",
+  "Text wrapping deletes the part of the text that does not fit in the cell.": "Мәтінді тасымалдау ұяшыққа сыймайтын мәтін бөлігін жояды.",
+  "To keep the header row on the screen when you scroll, you use the “Merge cells” command.": "Айналдырған кезде тақырып жолын экранда ұстау үшін «Merge cells» (Ұяшықтарды біріктіру) командасы қолданылады.",
+  "Ergonomics helps people work comfortably and safely.": "Эргономика адамдарға ыңғайлы әрі қауіпсіз жұмыс істеуге көмектеседі.",
+  "Which cell reference does NOT change at all when the formula is copied?": "Формуланы көшіргенде қай ұяшық сілтемесі мүлдем өзгермейді?",
+  "Which function returns the lowest number in a selected range?": "Қай функция таңдалған ауқымдағы ең кіші санды қайтарады?",
+  "What does the formula =COUNTIF(A1:A10;\">20\") return?": "=COUNTIF(A1:A10;\">20\") формуласы нені қайтарады?",
+  "the sum of all values bigger than 20": "20-дан үлкен барлық мәндердің қосындысын",
+  "the number of cells with a value bigger than 20": "мәні 20-дан үлкен ұяшықтардың санын",
+  "the average of values bigger than 20": "20-дан үлкен мәндердің орташасын",
+  "the biggest value in the range": "ауқымдағы ең үлкен мәнді",
+  "You get an email “from your bank” asking you to send your card number and password. What is this?": "Сізге «банктен» карта нөмірі мен құпиясөзді жіберуді сұраған хат келді. Бұл не?",
+  "a computer virus": "компьютерлік вирус",
+  "cyberbullying": "кибербуллинг",
+  "phishing": "фишинг",
+  "a firewall": "желіаралық экран (файрвол)",
+  "Match the reference with its description (2 points). Choose the number for each reference.": "Сілтемені оның сипаттамасымен сәйкестендіріңіз (2 балл). Әр сілтемеге нөмірді таңдаңыз.",
+  "The column and the row change when copied": "Көшіргенде баған да, жол да өзгереді",
+  "The column and the row do not change when copied": "Көшіргенде баған да, жол да өзгермейді",
+  "The row does not change when copied": "Көшіргенде жол өзгермейді",
+  "The column does not change when copied": "Көшіргенде баған өзгермейді",
+  "What will the formula become? (1 point)": "Формула қандай болады? (1 балл)",
+  "Cell D3 has the formula =B3*C3*$E$1. You copy it to cell D6.": "D3 ұяшығында =B3*C3*$E$1 формуласы бар. Оны D6 ұяшығына көшіресіз.",
+  "Cell E2 has the formula =C2-D2. You copy it to cell E5.": "E2 ұяшығында =C2-D2 формуласы бар. Оны E5 ұяшығына көшіресіз.",
+  "Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.": "Қауіпсіз бе, қауіпті ме? (1 балл) Әр әрекетке S (қауіпсіз) немесе U (қауіпті) таңдаңыз.",
+  "Keep your antivirus program updated": "Антивирустық бағдарламаны үнемі жаңартып отыру",
+  "Open an email attachment from an unfamiliar name": "Бейтаныс адамнан келген хаттың тіркемесін ашу",
+  "Use the password “12345” for all your accounts": "Барлық аккаунтқа «12345» құпиясөзін қолдану",
+  "Take a screenshot of a rude message and tell a trusted adult": "Дөрекі хаттың скриншотын жасап, сенімді ересек адамға айту",
+  "Click a pop-up ad on a site you don’t trust": "Сенімсіз сайттағы қалқымалы жарнаманы басу",
+  "Accept only close and “real” friends on social media": "Әлеуметтік желіде тек жақын әрі «шынайы» достарды қабылдау",
+  "Write the result of each formula (2 points).": "Әр формуланың нәтижесін жазыңыз (2 балл).",
+  "Which cell reference changes BOTH the column and the row when the formula is copied?": "Формуланы көшіргенде қай ұяшық сілтемесінде баған да, жол да өзгереді?",
+  "Which function returns the biggest number in a selected range?": "Қай функция таңдалған ауқымдағы ең үлкен санды қайтарады?",
+  "What does the formula =COUNTIF(B2:B20;\"<50\") return?": "=COUNTIF(B2:B20;\"<50\") формуласы нені қайтарады?",
+  "the sum of all values less than 50": "50-ден кіші барлық мәндердің қосындысын",
+  "the smallest value in the range": "ауқымдағы ең кіші мәнді",
+  "the average of values less than 50": "50-ден кіші мәндердің орташасын",
+  "the number of cells with a value less than 50": "мәні 50-ден кіші ұяшықтардың санын",
+  "Someone writes rude messages to a classmate in a group chat again and again. What is this?": "Біреу топтық чатта сыныптасына қайта-қайта дөрекі хабарлар жазады. Бұл не?",
+  "an antivirus": "антивирус",
+  "Cell C2 has the formula =A2*B2+$F$1. You copy it to cell C5.": "C2 ұяшығында =A2*B2+$F$1 формуласы бар. Оны C5 ұяшығына көшіресіз.",
+  "Cell F3 has the formula =D3/E3. You copy it to cell F7.": "F3 ұяшығында =D3/E3 формуласы бар. Оны F7 ұяшығына көшіресіз.",
+  "Use a long password with letters, numbers and symbols": "Әріптерден, сандардан және таңбалардан тұратын ұзын құпиясөз қолдану",
+  "Tell a stranger online your home address": "Интернеттегі бейтаныс адамға үй мекенжайыңызды айту",
+  "Download a game from an unknown website": "Белгісіз сайттан ойын жүктеп алу",
+  "Check the sender before you open a link in an email": "Хаттағы сілтемені ашпас бұрын жіберушіні тексеру",
+  "Block a person who sends you rude messages": "Дөрекі хабар жіберетін адамды бұғаттау",
+  "Give your password to a friend": "Құпиясөзіңізді досыңызға беру",
+  "Which cell reference keeps ONLY the row the same when the formula is copied?": "Формуланы көшіргенде қай ұяшық сілтемесінде ТЕК жол өзгермей қалады?",
+  "Which function counts how many cells contain numbers?": "Қай функция сан бар ұяшықтардың санын есептейді?",
+  "Cells B1:B4 contain 2, 4, 6 and 8. What does the formula =AVERAGE(B1:B4) return?": "B1:B4 ұяшықтарында 2, 4, 6 және 8 бар. =AVERAGE(B1:B4) формуласы нені қайтарады?",
+  "Which password is the safest?": "Қай құпиясөз ең қауіпсіз?",
+  "your first name": "сіздің атыңыз",
+  "Match the function with what it does (2 points). Choose the number for each function.": "Функцияны оның атқаратын жұмысымен сәйкестендіріңіз (2 балл). Әр функцияға нөмірді таңдаңыз.",
+  "Adds all the numbers in a range": "Ауқымдағы барлық сандарды қосады",
+  "Finds the mean value of a range": "Ауқымның орташа мәнін табады",
+  "Finds the smallest number in a range": "Ауқымдағы ең кіші санды табады",
+  "Counts the cells that meet a condition": "Шартқа сәйкес келетін ұяшықтарды санайды",
+  "Cell E4 has the formula =C4*D4-$B$1. You copy it to cell E8.": "E4 ұяшығында =C4*D4-$B$1 формуласы бар. Оны E8 ұяшығына көшіресіз.",
+  "Cell B6 has the formula =SUM(B2:B5). You copy it to cell C6.": "B6 ұяшығында =SUM(B2:B5) формуласы бар. Оны C6 ұяшығына көшіресіз.",
+  "Turn on two-step verification for your account": "Аккаунтыңызда екі қадамды растауды қосу",
+  "Post your phone number in a public comment": "Телефон нөміріңізді ашық пікірде жариялау",
+  "Ignore a message that says “You won a prize, click here!”": "«Сіз сыйлық ұтып алдыңыз, осында басыңыз!» деген хабарға мән бермеу",
+  "Use the same password for every website": "Барлық сайтқа бірдей құпиясөз қолдану",
+  "Install the updates for your computer": "Компьютеріңіздің жаңартуларын орнату",
+  "Meet someone you only know online without telling an adult": "Тек интернеттен танитын адаммен ересектерге айтпай кездесу",
+  "What is a field in a database?": "Дерекқордағы өріс дегеніміз не?",
+  "a row with information about one item": "бір нысан туралы ақпараты бар жол",
+  "a column that stores the same type of information": "бір түрдегі ақпаратты сақтайтын баған",
+  "a program for managing and protecting data": "деректерді басқаруға және қорғауға арналған бағдарлама",
+  "a document that shows the results of a query": "сұраныс нәтижелерін көрсететін құжат",
+  "Which of these is NOT a database management system (DBMS)?": "Төмендегілердің қайсысы дерекқорды басқару жүйесі (ДҚБЖ) ЕМЕС?",
+  "Which database component is used to find, sort, filter data and make calculations?": "Деректерді іздеу, сұрыптау, сүзу және есептеу үшін дерекқордың қай құрамдас бөлігі қолданылады?",
+  "Table": "Кесте",
+  "Query": "Сұраныс",
+  "Report": "Есеп",
+  "Record": "Жазба",
+  "A librarian wants to see ONLY the books with the genre “Classical” and hide all other rows. Which tool should she use?": "Кітапханашы ТЕК «Classical» жанрындағы кітаптарды көріп, қалған жолдарды жасырғысы келеді. Ол қай құралды қолдануы керек?",
+  "Sort A → Z": "A → Z сұрыптау",
+  "Sort Z → A": "Z → A сұрыптау",
+  "Filter": "Сүзгі",
+  "Chart": "Диаграмма",
+  "Match the data type with the example (2 points). Choose the number for each data type.": "Дерек түрін мысалмен сәйкестендіріңіз (2 балл). Әр дерек түріне нөмірді таңдаңыз.",
+  "Author: Abai Kunanbayev": "Автор: Абай Құнанбаев",
+  "Weight of a student: 52": "Оқушының салмағы: 52",
+  "Date of birth: 14.02.2011": "Туған күні: 14.02.2011",
+  "Selling price of a book: 2 500 ₸": "Кітаптың сату бағасы: 2 500 ₸",
+  "Put the steps in the correct order (1 point). You are building a library database in Google Forms. Number the steps from 1 to 6.": "Қадамдарды дұрыс ретке қойыңыз (1 балл). Сіз Google Forms-та кітапхана дерекқорын құрып жатырсыз. Қадамдарды 1-ден 6-ға дейін нөмірлеңіз.",
+  "Click “RESPONSES” → “Create spreadsheet”": "«RESPONSES» (Жауаптар) → «Create spreadsheet» (Кесте құру) басу",
+  "Open Google Drive": "Google Drive-ты ашу",
+  "Click “Untitled question”, type the questions and choose the answer types": "«Untitled question» басып, сұрақтарды жазу және жауап түрлерін таңдау",
+  "Click “New” → “Google Forms” → “Blank form”": "«New» → «Google Forms» → «Blank form» (Бос форма) басу",
+  "Fill in the form in “Preview” mode": "Форманы «Preview» (Алдын ала қарау) режимінде толтыру",
+  "Click “Untitled form” and type the name “Add new book”": "«Untitled form» басып, «Add new book» атауын жазу",
+  "Choose the best chart (1 point) for each situation.": "Әр жағдайға ең қолайлы диаграмманы таңдаңыз (1 балл).",
+  "The temperature in Almaty every day for 10 days": "Алматыдағы 10 күн бойғы күнделікті температура",
+  "What part of all library books each genre takes (the whole = 100%)": "Кітапхананың барлық кітаптарының қанша бөлігін әр жанр алады (тұтас = 100%)",
+  "Comparing the number of students in classes 8A, 8B, 8C and 8D": "8A, 8B, 8C және 8D сыныптарындағы оқушылар санын салыстыру",
+  "Read the pivot table (2 points). The table shows SUM of Quantity of books by Genre (rows) and Popularity rate (columns).": "Жиынтық кестені оқыңыз (2 балл). Кестеде кітаптар санының қосындысы (SUM of Quantity) жанр (жолдар) және танымалдылық бағасы (бағандар) бойынша көрсетілген.",
+  "How many Classical books have popularity rate 5?": "Танымалдылық бағасы 5 болатын Classical кітаптары қанша?",
+  "Which genre has the most books with popularity rate 3?": "Танымалдылық бағасы 3 болатын кітаптар қай жанрда ең көп?",
+  "What is a DBMS?": "ДҚБЖ (DBMS) дегеніміз не?",
+  "a column in a table": "кестедегі баған",
+  "a type of chart": "диаграмманың бір түрі",
+  "a program for creating, managing and protecting databases": "дерекқорды құруға, басқаруға және қорғауға арналған бағдарлама",
+  "Which data type is best for a phone number like +7 701 123 45 67?": "+7 701 123 45 67 сияқты телефон нөміріне қай дерек түрі ең қолайлы?",
+  "Number": "Сан",
+  "Text": "Мәтін",
+  "Currency": "Ақша (валюта)",
+  "Date/Time": "Күні/Уақыты",
+  "Which database component shows data as a ready document that you can print?": "Дерекқордың қай құрамдас бөлігі деректерді басып шығаруға болатын дайын құжат түрінде көрсетеді?",
+  "Form": "Форма",
+  "A shop wants to see ONLY the products that cost more than 5 000 ₸ and hide all other rows. Which tool should the shop use?": "Дүкен ТЕК бағасы 5 000 ₸-ден жоғары тауарларды көріп, қалған жолдарды жасырғысы келеді. Дүкен қай құралды қолдануы керек?",
+  "Pie chart": "Дөңгелек диаграмма",
+  "Name of a city: Turkistan": "Қала атауы: Түркістан",
+  "Number of students in a class: 28": "Сыныптағы оқушылар саны: 28",
+  "Start of the lesson: 10:15": "Сабақтың басталуы: 10:15",
+  "Price of a ticket: 3 000 ₸": "Билет бағасы: 3 000 ₸",
+  "Put the steps in the correct order (1 point). You want to see only the rows where “Quantity” is greater than 5 in Google Sheets. Number the steps from 1 to 6.": "Қадамдарды дұрыс ретке қойыңыз (1 балл). Google Sheets-те тек «Quantity» 5-тен үлкен жолдарды көргіңіз келеді. Қадамдарды 1-ден 6-ға дейін нөмірлеңіз.",
+  "Click “Data” → “Create a filter”": "«Data» → «Create a filter» (Сүзгі құру) басу",
+  "Click “OK”": "«OK» басу",
+  "Open the spreadsheet with the data": "Деректері бар кестені ашу",
+  "Choose “Filter by condition” → “Greater than” and type 5": "«Filter by condition» (Шарт бойынша сүзу) → «Greater than» (Үлкен) таңдап, 5 жазу",
+  "Select the data with the headings": "Деректерді тақырыптарымен бірге белгілеу",
+  "Click the filter icon in the column “Quantity”": "«Quantity» бағанындағы сүзгі белгішесін басу",
+  "The number of museum visitors every month for one year": "Бір жыл бойы әр айдағы мұражайға келушілер саны",
+  "Comparing the heights of five mountains": "Бес таудың биіктігін салыстыру",
+  "What part of the class chose each favourite sport (the whole = 100%)": "Сыныптың қанша бөлігі қай сүйікті спорт түрін таңдады (тұтас = 100%)",
+  "Read the pivot table (2 points). The table shows SUM of Students in school clubs by Club (rows) and Class (columns).": "Жиынтық кестені оқыңыз (2 балл). Кестеде мектеп үйірмелеріндегі оқушылар санының қосындысы үйірме (жолдар) және сынып (бағандар) бойынша көрсетілген.",
+  "How many students from 9B go to the Chess club?": "9B сыныбынан Chess (шахмат) үйірмесіне неше оқушы барады?",
+  "Which club has the most students from 9A?": "9A сыныбының оқушылары қай үйірмеде ең көп?",
+  "What is a database?": "Дерекқор дегеніміз не?",
+  "a single picture": "жалғыз сурет",
+  "an organised collection of data that is easy to search and update": "іздеуге және жаңартуға оңай, ретке келтірілген деректер жиыны",
+  "a type of keyboard": "пернетақтаның бір түрі",
+  "Which data type is best for the date 25.12.2025?": "25.12.2025 күніне қай дерек түрі ең қолайлы?",
+  "Hyperlink": "Гиперсілтеме",
+  "In which database component is all the data stored?": "Барлық деректер дерекқордың қай құрамдас бөлігінде сақталады?",
+  "Which tool summarises a big table, for example finds the SUM of Quantity for each Category?": "Қай құрал үлкен кестені қорытындылайды, мысалы, әр санат (Category) бойынша Quantity қосындысын табады?",
+  "Pivot table": "Жиынтық кесте",
+  "Name of a river: Ili": "Өзен атауы: Іле",
+  "Height of a building in metres: 120": "Ғимараттың биіктігі (метр): 120",
+  "Exam date: 05.06.2026": "Емтихан күні: 05.06.2026",
+  "Price of a book: 4 200 ₸": "Кітаптың бағасы: 4 200 ₸",
+  "Put the steps in the correct order (1 point). You are making a pie chart in Google Sheets. Number the steps from 1 to 6.": "Қадамдарды дұрыс ретке қойыңыз (1 балл). Сіз Google Sheets-те дөңгелек диаграмма жасап жатырсыз. Қадамдарды 1-ден 6-ға дейін нөмірлеңіз.",
+  "Click “Insert” → “Chart”": "«Insert» → «Chart» (Диаграмма) басу",
+  "Move the chart next to the table": "Диаграмманы кестенің жанына жылжыту",
+  "In “Chart type” choose “Pie chart”": "«Chart type» (Диаграмма түрі) ішінен «Pie chart» (Дөңгелек диаграмма) таңдау",
+  "Select the data for the chart with the headings": "Диаграммаға арналған деректерді тақырыптарымен бірге белгілеу",
+  "Type the chart title in “Customise”": "«Customise» (Баптау) ішінде диаграмма тақырыбын жазу",
+  "How the price of bread changed every year for 10 years": "10 жыл бойы нан бағасының жыл сайын өзгеруі",
+  "What part of the day you spend sleeping, studying and playing (the whole = 100%)": "Тәуліктің қанша бөлігін ұйқыға, оқуға және ойынға жұмсайсыз (тұтас = 100%)",
+  "Comparing the number of books in four school libraries": "Төрт мектеп кітапханасындағы кітаптар санын салыстыру",
+  "Read the pivot table (2 points). The table shows SUM of Bottles sold in the school cafe by Product (rows) and Month (columns).": "Жиынтық кестені оқыңыз (2 балл). Кестеде мектеп асханасында сатылған бөтелкелер санының қосындысы өнім (жолдар) және ай (бағандар) бойынша көрсетілген.",
+  "How many bottles of Water were sold in November?": "Қараша айында Water (су) неше бөтелке сатылды?",
+  "Which product sold the most bottles in September?": "Қыркүйек айында қай өнім ең көп бөтелке сатты?",
 };
 
 const card = html => `<div class="card">${html}</div>`;
 const xlsx = (grade, v) => `SOR_${grade}${v > 1 ? '_' + v : ''}.xlsx`;
-const A = '<h2>Part A. Test (4 points)</h2><p>Choose ONE correct answer. Each question = 1 point.</p>';
-const B = '<h2>Part B. Interactive tasks (6 points)</h2><p>Every correct answer counts: if a task has 5 answers and 3 are correct, you get 3/5 of its points.</p>';
-const C = '<h2>Part C. Practical work on the computer (5 points)</h2>';
+const A = `<h2>Part A. Test (4 points)${k('A бөлімі. Тест (4 балл)')}</h2><p>Choose ONE correct answer. Each question = 1 point.${k('БІР дұрыс жауапты таңдаңыз. Әр сұрақ = 1 балл.')}</p>`;
+const B = `<h2>Part B. Interactive tasks (6 points)${k('B бөлімі. Интерактивті тапсырмалар (6 балл)')}</h2><p>Every correct answer counts: if a task has 5 answers and 3 are correct, you get 3/5 of its points.${k('Әр дұрыс жауап есептеледі: тапсырмада 5 жауап болып, оның 3-еуі дұрыс болса, балдың 3/5 бөлігін аласыз.')}</p>`;
+const C = `<h2>Part C. Practical work on the computer (5 points)${k('C бөлімі. Компьютердегі практикалық жұмыс (5 балл)')}</h2>`;
 
 const SOR = {
   7: ['User interface and Spreadsheets', [() =>
@@ -182,16 +434,16 @@ const SOR = {
       ['To keep the header row on the screen when you scroll, you use the “Merge cells” command.'],
       ['Ergonomics helps people work comfortably and safely.']], ['T', 'F'])], v => {
     const c = [
-      { doc: 'My classmates', head: 'Name, Surname, Birthday', fill: '3 classmates', title: 'My exam results', limit: 75 },
-      { doc: 'My favourite books', head: 'Title, Author, Year', fill: '3 books', title: 'My test results', limit: 70 },
-      { doc: 'My hobbies', head: 'Hobby, Started (year), Hours per week', fill: '3 hobbies', title: 'My quiz results', limit: 80 }][v - 1];
+      { doc: 'My classmates', head: 'Name, Surname, Birthday', fill: '3 classmates', fillK: '3 сыныптасыңыз', title: 'My exam results', limit: 75 },
+      { doc: 'My favourite books', head: 'Title, Author, Year', fill: '3 books', fillK: '3 кітап', title: 'My test results', limit: 70 },
+      { doc: 'My hobbies', head: 'Hobby, Started (year), Hours per week', fill: '3 hobbies', fillK: '3 хоббиіңіз', title: 'My quiz results', limit: 80 }][v - 1];
     return C +
-    card(`<b>C1. Table in Google Docs or Word (1 point).</b> Create a document named “${c.doc}”. Insert a table with 3 columns and 4 rows. Type the headers ${c.head} and fill in ${c.fill}. Make the header row bold and give it a background colour.`) +
-    card(`<p><b>Google Sheets or Excel.</b> Download the file: the names and results are already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Do tasks C2–C5 in this file.</p><p><a href="${xlsx(7, v)}" download>Download ${xlsx(7, v)}</a></p>`) +
-    card(`<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title “${c.title}” and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.`) +
-    card('<b>C3. Formula (1 point).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.') +
-    card('<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.') +
-    card(`<p><b>C5. Conditional formatting (1 point).</b> Apply conditional formatting to D3:D7: an Average less than ${c.limit} is shown in red, an Average of ${c.limit} or more is shown in green. Write the names of the students in red:</p>` + field('C5_1', null, 'C5: names of the students in red'));
+    card(`<b>C1. Table in Google Docs or Word (1 point).</b> Create a document named “${c.doc}”. Insert a table with 3 columns and 4 rows. Type the headers ${c.head} and fill in ${c.fill}. Make the header row bold and give it a background colour.${k(`Google Docs немесе Word-та «${c.doc}» атты құжат жасаңыз. 3 бағаны және 4 жолы бар кесте кірістіріңіз. ${c.head} тақырыптарын жазып, ${c.fillK} туралы мәлімет енгізіңіз. Тақырып жолын қалың етіп, оған аялық түс беріңіз.`)}`) +
+    card(`<p><b>Google Sheets or Excel.</b> Download the file: the names and results are already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Do tasks C2–C5 in this file.${k(`Файлды жүктеп алыңыз: аттар мен нәтижелер онда бар. Оны Excel-де ашыңыз немесе Google Drive-қа жүктеп, Google Sheets арқылы ашыңыз. Атын «SOR_Surname» (SOR_Тегіңіз) деп өзгертіңіз. C2–C5 тапсырмаларын осы файлда орындаңыз.`)}</p><p><a href="${xlsx(7, v)}" download>Download ${xlsx(7, v)}</a></p>`) +
+    card(`<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title “${c.title}” and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.${k(`«${c.title}» тақырыбы үшін A1:E1 ұяшықтарын біріктіріп, қалың етіңіз. Кестеге жиектер, тақырып жолына құю түсін қосыңыз. 1–2 жолдарды бекітіңіз (Freeze).`)}`) +
+    card('<b>C3. Formula (1 point).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.' + k(`D3 ұяшығына Exam 1 мен Exam 2 орташасын есептейтін формула жазыңыз. Оны D4:D7-ге көшіріңіз.`) + '') +
+    card('<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.' + k(`E3 ұяшығына Average мәнін 100-ге бөлетін формула жазыңыз. Оны E4:E7-ге көшіріп, E бағанына пайыздық (Percent) пішім қолданыңыз.`) + '') +
+    card(`<p><b>C5. Conditional formatting (1 point).</b> Apply conditional formatting to D3:D7: an Average less than ${c.limit} is shown in red, an Average of ${c.limit} or more is shown in green. Write the names of the students in red:${k(`D3:D7-ге шартты пішімдеу қолданыңыз: Average ${c.limit} санынан кіші болса — қызыл, ${c.limit} немесе одан көп болса — жасыл. Қызыл түстегі оқушылардың аттарын (ағылшынша, файлдағыдай) жазыңыз:`)}</p>` + field('C5_1', null, 'C5: names of the students in red'));
   }],
 
   8: ['Spreadsheets and Internet safety', [() =>
@@ -263,13 +515,13 @@ const SOR = {
       { sheet: 'Book fair', more: 8, grade: 'B' },
       { sheet: 'Sports shop', more: 6, grade: 'D' }][v - 1];
     return C +
-    card(`<p>Download the file: the data is already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="${xlsx(8, v)}" download>Download ${xlsx(8, v)}</a></p><p><b>Sheet 1 — “${c.sheet}”</b> (tasks C1–C3). The discount is in cell E1.</p>`) +
-    card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.') +
-    card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.') +
-    card(`<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than ${c.more} (COUNTIF).</li></ul>`) +
-    card('<p><b>Sheet 2 — “Grades”</b> (tasks C4–C5).</p><p>Grading policy: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, less than 40 → F.</p>') +
-    card('<b>C4. Nested IF (1 point).</b> In C2 write a nested IF formula that converts the score into a letter grade. Copy it to C3:C9.') +
-    card(`<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “${c.grade}” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>`);
+    card(`<p>Download the file: the data is already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="${xlsx(8, v)}" download>Download ${xlsx(8, v)}</a></p><p><b>Sheet 1 — “${c.sheet}”</b> (tasks C1–C3). The discount is in cell E1.${k(`Файлды жүктеп алыңыз: деректер онда бар. Оны Excel-де ашыңыз немесе Google Drive-қа жүктеп, Google Sheets арқылы ашыңыз. Атын «SOR_Surname» (SOR_Тегіңіз) деп өзгертіңіз. Тек формулалар мен функцияларды қолданыңыз: жауаптарды қолмен жазбаңыз. 1-парақ — «${c.sheet}» (C1–C3 тапсырмалары). Жеңілдік E1 ұяшығында.`)}</p>`) +
+    card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.' + k(`D3 ұяшығына Total = Price × Quantity формуласын жазыңыз. Оны D4:D7-ге көшіріңіз.`) + '') +
+    card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.' + k(`E3 ұяшығына Discount = Total × E1-дегі жеңілдік формуласын жазыңыз. E1-ге абсолютті сілтеме қолданыңыз. Оны E4:E7-ге көшіріңіз.`) + '') +
+    card(`<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than ${c.more} (COUNTIF).</li></ul>${k(`Кестенің астында функциялар арқылы табыңыз: барлық Total қосындысын (SUM); орташа Price мәнін (AVERAGE); ең үлкен Quantity мәнін (MAX); Quantity мәні ${c.more} санынан үлкен тауарлар санын (COUNTIF).`)}`) +
+    card('<p><b>Sheet 2 — “Grades”</b> (tasks C4–C5).</p><p>Grading policy: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, less than 40 → F.</p>' + k(`2-парақ — «Grades» (C4–C5 тапсырмалары). Бағалау: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, 40-тан төмен → F.`) + '') +
+    card('<b>C4. Nested IF (1 point).</b> In C2 write a nested IF formula that converts the score into a letter grade. Copy it to C3:C9.' + k(`C2 ұяшығына балды әріптік бағаға айналдыратын кірістірілген IF формуласын жазыңыз. Оны C3:C9-ға көшіріңіз.`) + '') +
+    card(`<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “${c.grade}” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>${k(`Функциялар арқылы табыңыз: «${c.grade}» бағасын алған оқушылар санын (COUNTIF); сыныптың орташа балын 1 ондық таңбаға дейін дөңгелектеп (ROUND + AVERAGE бір формулада).`)}`);
   }],
 
   9: ['Databases', [() =>
@@ -353,20 +605,20 @@ const SOR = {
         ['Juice', 10, '', 6, 16], ['Water', '', 12, 9, 21], ['Tea', 8, 4, '', 12], ['Grand Total', 18, 16, 15, 49]]) + '<br>')], v => {
     const c = [
       { db: 'Computer Lab inventory', cats: 'Input device, Output device, Storage, Network', rec: [['Keyboard', 'Mouse'], ['Input device', 'Input device'], [15, 20], ['12.09.2023', '12.09.2023'], ['5 000', '3 000'], [4, 3]],
-        sort: 'sort the column “Item” from A to Z', more: 5, ask: 'which category has the most items?' },
+        sort: 'sort the column “Item” from A to Z', sortK: '«Item» бағанын A-дан Z-ке дейін сұрыптаңыз', more: 5, ask: 'which category has the most items?', askK: 'қай санатта заттар ең көп?' },
       { db: 'Science lab inventory', cats: 'Optics, Glassware, Measuring, Other', rec: [['Microscope', 'Beaker'], ['Optics', 'Glassware'], [6, 24], ['03.10.2022', '15.01.2024'], ['85 000', '1 500'], [5, 4]],
-        sort: 'sort the column “Item” from Z to A', more: 10, ask: 'which category has the most items?' },
+        sort: 'sort the column “Item” from Z to A', sortK: '«Item» бағанын Z-тен A-ға дейін сұрыптаңыз', more: 10, ask: 'which category has the most items?', askK: 'қай санатта заттар ең көп?' },
       { db: 'School cafe inventory', cats: 'Tableware, Cutlery, Appliances, Furniture', rec: [['Plate', 'Kettle'], ['Tableware', 'Appliances'], [40, 2], ['01.09.2023', '20.02.2024'], ['900', '12 000'], [4, 5]],
-        sort: 'sort the column “Price (₸)” from the smallest to the largest', more: 30, ask: 'which category has the fewest items?' }][v - 1];
+        sort: 'sort the column “Price (₸)” from the smallest to the largest', sortK: '«Price (₸)» бағанын ең кішісінен ең үлкеніне дейін сұрыптаңыз', more: 30, ask: 'which category has the fewest items?', askK: 'қай санатта заттар ең аз?' }][v - 1];
     return C +
-    card(`You will build a <b>${c.db}</b> database in Google Forms and Google Sheets.`) +
-    card(`<b>C1. Create a form (1 point).</b> Make a Google Form named “${c.db}” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (${c.cats})</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.`) +
-    card('<p><b>C2. Fill in the database (1 point).</b> Use “Preview” to enter these 2 records. Then open “RESPONSES” and click “Create spreadsheet”. Download this spreadsheet as .xlsx and upload it below too.</p>' +
+    card(`You will build a <b>${c.db}</b> database in Google Forms and Google Sheets.${k(`Google Forms және Google Sheets-те «${c.db}» дерекқорын құрасыз.`)}`) +
+    card(`<b>C1. Create a form (1 point).</b> Make a Google Form named “${c.db}” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (${c.cats})</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.${k(`«${c.db}» атты Google Form жасаңыз, онда 6 сұрақ болсын: «Item» — Short answer (қысқа жауап); «Category» — Dropdown (ашылмалы тізім: ${c.cats}); «Quantity» — Short answer; «Purchase date» — Date (күні); «Price» — Short answer; «Condition» — Linear scale (1-ден 5-ке дейінгі шкала). Форманың скриншотын жасап, төменге жүктеңіз.`)}`) +
+    card('<p><b>C2. Fill in the database (1 point).</b> Use “Preview” to enter these 2 records. Then open “RESPONSES” and click “Create spreadsheet”. Download this spreadsheet as .xlsx and upload it below too.' + k(`«Preview» арқылы осы 2 жазбаны енгізіңіз. Содан кейін «RESPONSES» ашып, «Create spreadsheet» басыңыз. Бұл кестені .xlsx етіп жүктеп алып, оны да төменге жүктеңіз.`) + '</p>' +
       grid(['Question', 'Record 1', 'Record 2'], ['Item', 'Category', 'Quantity', 'Purchase date', 'Price (₸)', 'Condition (1–5)'].map((q, i) => [q, ...c.rec[i]]))) +
-    card(`<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.</p><p><a href="${xlsx(9, v)}" download>Download ${xlsx(9, v)}</a></p>`) +
-    card(`<b>C3. Sort (1 point).</b> In the file, create a filter and ${c.sort}.`) +
-    card(`<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than ${c.more}. Write how many rows you see:</p>` + field('C4_1', null, 'C4: number of rows')) +
-    card(`<p><b>C5. Pivot table and chart (1 point).</b> Make a pivot table: Rows = “Category”, Values = “Quantity” (SUM). Insert a pie chart from the pivot table. Answer: ${c.ask}</p>` + field('C5_1', null, 'C5: category'));
+    card(`<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.${k(`Барлық 8 жазбасы бар файлды жүктеп алыңыз. Оны Google Drive-қа жүктеп, Google Sheets арқылы ашыңыз және атын «SOR_Surname» (SOR_Тегіңіз) деп өзгертіңіз. C3–C5 тапсырмаларын осы файлда орындаңыз.`)}</p><p><a href="${xlsx(9, v)}" download>Download ${xlsx(9, v)}</a></p>`) +
+    card(`<b>C3. Sort (1 point).</b> In the file, create a filter and ${c.sort}.${k(`Файлда сүзгі құрып, ${c.sortK}.`)}`) +
+    card(`<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than ${c.more}. Write how many rows you see:${k(`«Quantity» мәні ${c.more} санынан үлкен заттарды ғана көрсетіңіз. Қанша жол көріп тұрғаныңызды жазыңыз:`)}</p>` + field('C4_1', null, 'C4: number of rows')) +
+    card(`<p><b>C5. Pivot table and chart (1 point).</b> Make a pivot table: Rows = “Category”, Values = “Quantity” (SUM). Insert a pie chart from the pivot table. Answer: ${c.ask}${k(`Жиынтық кесте жасаңыз: Rows = «Category», Values = «Quantity» (SUM). Жиынтық кестеден дөңгелек диаграмма кірістіріңіз. Жауап беріңіз: ${c.askK} (санатты ағылшынша жазыңыз)`)}</p>` + field('C5_1', null, 'C5: category'));
   }],
 };
 
@@ -411,9 +663,12 @@ function begin(who, again) {
   submissionId = draft?.id || crypto.randomUUID();
   student.variant = variantOf(submissionId);
   seed(submissionId);
-  $('title').textContent = `СОР ${student.cls[0]} класс: ${title}`;
-  $('who').textContent = `${student.name}, ${student.cls}, вариант ${student.variant}. Если здесь ошибка, позовите учителя. ` +
-    'Не закрывайте и не обновляйте эту вкладку: работа сразу завершится, и сдать её заново будет нельзя.';
+  $('title').textContent = tr(`СОР ${student.cls[0]} класс: ${title}`, `БЖБ ${student.cls[0]}-сынып: ${title}`);
+  $('who').textContent = tr(`${student.name}, ${student.cls}, вариант ${student.variant}. Если здесь ошибка, позовите учителя. ` +
+    'Не закрывайте и не обновляйте эту вкладку: работа сразу завершится, и сдать её заново будет нельзя.',
+    `${student.name}, ${student.cls}, ${student.variant}-нұсқа. Қате болса, мұғалімді шақырыңыз. ` +
+    'Бұл қойындыны жаппаңыз және жаңартпаңыз: жұмыс бірден аяқталады, қайта тапсыру мүмкін болмайды.');
+  $('langs').hidden = true; // во время работы перезагрузка завершила бы работу
   $('questions').innerHTML = A + variants[student.variant - 1]() + partC(student.variant);
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
@@ -433,13 +688,13 @@ start.onsubmit = e => {
   const who = Object.fromEntries(new FormData(start));
   who.name = who.name.trim().replace(/\s+/g, ' ');
   student = who;
-  if (read(done())) return alert(`${who.name} уже сдавал(а) СОР на этом устройстве. Повторно сдать нельзя.`);
+  if (read(done())) return alert(tr(`${who.name} уже сдавал(а) СОР на этом устройстве. Повторно сдать нельзя.`, `${who.name} бұл құрылғыда БЖБ-ны тапсырып қойған. Қайта тапсыруға болмайды.`));
   begin(who, false);
 };
 
 function blocked(lock) {
   const until = new Date(lock.end).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
-  start.outerHTML = `<div class="card" role="status"><h2>На этом устройстве уже сдан СОР</h2><p>Работа: ${esc(lock.student.name)}, ${esc(lock.student.cls)}. Новую работу на этом устройстве можно начать после ${until}.</p></div>`;
+  start.outerHTML = `<div class="card" role="status"><h2>${tr('На этом устройстве уже сдан СОР', 'Бұл құрылғыда БЖБ тапсырылған')}</h2><p>${tr('Работа', 'Жұмыс')}: ${esc(lock.student.name)}, ${esc(lock.student.cls)}. ${tr(`Новую работу на этом устройстве можно начать после ${until}.`, `Бұл құрылғыда жаңа жұмысты ${until} кейін бастауға болады.`)}</p></div>`;
 }
 
 
@@ -449,13 +704,13 @@ function tick() {
   const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   const timer = $('timer');
   timer.classList.toggle('low', left <= 300);
-  timer.textContent = `Осталось ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
-    (left <= 300 ? '. Добавьте файлы части C и отправьте работу.' : '');
+  timer.textContent = `${tr('Осталось', 'Қалды')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
+    (left <= 300 ? tr('. Добавьте файлы части C и отправьте работу.', '. C бөлімінің файлдарын қосып, жұмысты жіберіңіз.') : '');
   if (!timeUp()) return;
   clearInterval(ticker);
   timer.textContent = reopened
-    ? 'Вкладка была закрыта, поэтому работа завершена. Ответы отправляются, не закрывайте страницу.'
-    : 'Время вышло. Работа отправляется сама, не закрывайте страницу.';
+    ? tr('Вкладка была закрыта, поэтому работа завершена. Ответы отправляются, не закрывайте страницу.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Жауаптар жіберілуде, бетті жаппаңыз.')
+    : tr('Время вышло. Работа отправляется сама, не закрывайте страницу.', 'Уақыт бітті. Жұмыс өздігінен жіберілуде, бетті жаппаңыз.');
   $('questions').inert = $('fileCard').inert = true;
   // Разброс: Apps Script принимает не больше 30 запросов одновременно, а класс заканчивает в одну секунду.
   retry = setTimeout(send, reopened ? 0 : Math.random() * 15000);
@@ -479,15 +734,15 @@ files.onchange = async () => {
   const list = [...files.files], problems = [];
   files.value = ''; // чтобы тот же файл можно было добавить ещё раз после правки
   for (const f of list) {
-    if (!fits(f)) { problems.push(`«${f.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`); continue; }
+    if (!fits(f)) { problems.push(tr(`«${f.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`, `«${f.name}» жарамайды: 5 МБ-қа дейінгі xlsx, docx, pdf, png немесе jpg керек.`)); continue; }
     try {
       const file = await readFile(f);
       const same = picked.findIndex(p => p.name === f.name);
       if (same >= 0) picked[same] = file;
       else if (picked.length < 5) picked.push(file);
-      else problems.push(`«${f.name}» не добавлен: можно не больше 5 файлов.`);
+      else problems.push(tr(`«${f.name}» не добавлен: можно не больше 5 файлов.`, `«${f.name}» қосылмады: 5 файлдан артық болмайды.`));
     } catch {
-      problems.push(`«${f.name}» не удалось прочитать, добавьте его ещё раз.`);
+      problems.push(tr(`«${f.name}» не удалось прочитать, добавьте его ещё раз.`, `«${f.name}» оқылмады, оны қайта қосыңыз.`));
     }
   }
   $('status').textContent = problems.join(' ');
@@ -498,8 +753,8 @@ function showPicked() {
   $('picked').replaceChildren(...picked.map(file => {
     const li = document.createElement('li'), remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = 'Убрать';
-    remove.setAttribute('aria-label', 'Убрать ' + file.name);
+    remove.textContent = tr('Убрать', 'Алып тастау');
+    remove.setAttribute('aria-label', remove.textContent + ' ' + file.name);
     remove.onclick = () => { picked = picked.filter(p => p !== file); showPicked(); };
     li.append('✓ ' + file.name, remove);
     return li;
@@ -514,8 +769,8 @@ test.onsubmit = e => {
   // У вопроса с вариантами подсвечиваем весь блок, у остальных само поле.
   const missed = empty.map(n => test.querySelector(`[name="${n}"]`)).map(el => el.type === 'radio' ? el.closest('fieldset') : el);
   missed.forEach(el => el.classList.add('miss'));
-  const warn = (empty.length ? `Без ответа: ${empty.length}. ` : '') + (picked.length ? '' : 'Файлы части C не добавлены. ');
-  if (confirm(warn + 'Отправить работу?')) send();
+  const warn = (empty.length ? `${tr('Без ответа', 'Жауапсыз')}: ${empty.length}. ` : '') + (picked.length ? '' : tr('Файлы части C не добавлены. ', 'C бөлімінің файлдары қосылмаған. '));
+  if (confirm(warn + tr('Отправить работу?', 'Жұмысты жіберу керек пе?'))) send();
   else missed[0]?.scrollIntoView({ block: 'center' });
 };
 
@@ -526,9 +781,9 @@ async function send() {
   const status = $('status'), button = $('sendButton');
   status.textContent = '';
   button.disabled = true;
-  button.textContent = 'Отправляем, не закрывайте страницу…';
+  button.textContent = tr('Отправляем, не закрывайте страницу…', 'Жіберілуде, бетті жаппаңыз…');
   const abort = new AbortController();
-  const limit = setTimeout(() => abort.abort(new Error('нет ответа больше 2 минут')), 120000);
+  const limit = setTimeout(() => abort.abort(new Error(tr('нет ответа больше 2 минут', '2 минуттан астам жауап жоқ'))), 120000);
   try {
     // Время вышло и три неудачи подряд: отправляем хотя бы ответы.
     const ready = timeUp() && failures >= 3 ? [] : [...picked];
@@ -543,19 +798,19 @@ async function send() {
     store(done(), true);
     store(LOCK, { ...read(LOCK), student, sent: true });
     const lost = picked.length - ready.length + (res.lost || 0);
-    test.innerHTML = '<div class="card" role="status"><h2>Отправлено ✓</h2><p>' + (reopened
-      ? 'Работа завершена, потому что вкладка была закрыта. Учитель получил ответы, файлы части C не отправлены. Сдать СОР заново нельзя.'
+    test.innerHTML = `<div class="card" role="status"><h2>${tr('Отправлено ✓', 'Жіберілді ✓')}</h2><p>` + (reopened
+      ? tr('Работа завершена, потому что вкладка была закрыта. Учитель получил ответы, файлы части C не отправлены. Сдать СОР заново нельзя.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Мұғалім жауаптарды алды, C бөлімінің файлдары жіберілмеді. БЖБ-ны қайта тапсыруға болмайды.')
       : lost
-      ? `Ответы у учителя, но файлы не сохранились (${lost}). Не закрывайте страницу и позовите учителя.`
-      : 'Учитель получил вашу работу. Страницу можно закрыть.') + '</p></div>';
+      ? tr(`Ответы у учителя, но файлы не сохранились (${lost}). Не закрывайте страницу и позовите учителя.`, `Жауаптар мұғалімде, бірақ файлдар сақталмады (${lost}). Бетті жаппай, мұғалімді шақырыңыз.`)
+      : tr('Учитель получил вашу работу. Страницу можно закрыть.', 'Мұғалім жұмысыңызды алды. Бетті жабуға болады.')) + '</p></div>';
     scrollTo(0, 0);
   } catch (err) {
     failures++;
-    const why = err instanceof TypeError || err instanceof SyntaxError ? 'нет связи с Google' : err.message;
-    const again = timeUp() ? 'Повторим сами через несколько секунд, не закрывайте страницу' : 'Нажмите кнопку ещё раз или позовите учителя';
-    status.textContent = `Не отправлено: ${why}. Ответы сохранены на этом компьютере. ${again}.`;
+    const why = err instanceof TypeError || err instanceof SyntaxError ? tr('нет связи с Google', 'Google-мен байланыс жоқ') : err.message;
+    const again = timeUp() ? tr('Повторим сами через несколько секунд, не закрывайте страницу', 'Бірнеше секундтан кейін өзіміз қайталаймыз, бетті жаппаңыз') : tr('Нажмите кнопку ещё раз или позовите учителя', 'Батырманы қайта басыңыз немесе мұғалімді шақырыңыз');
+    status.textContent = tr(`Не отправлено: ${why}. Ответы сохранены на этом компьютере. ${again}.`, `Жіберілмеді: ${why}. Жауаптар осы компьютерде сақталды. ${again}.`);
     button.disabled = false;
-    button.textContent = 'Отправить ответы';
+    button.textContent = tr('Отправить ответы', 'Жауаптарды жіберу');
     if (timeUp()) retry = setTimeout(send, 5000 + Math.random() * 10000);
   } finally {
     clearTimeout(limit);
@@ -575,6 +830,15 @@ onpagehide = () => {
   saveDraft();
   navigator.sendBeacon(SCRIPT_URL, JSON.stringify({ ...student, id: submissionId, answers: answers(), files: [] }));
 };
+// Язык: перезагрузка безопасна, пока работа не начата (кнопки прячутся в begin).
+document.body.classList.toggle('kz', kz);
+$('sendButton').textContent = tr('Отправить ответы', 'Жауаптарды жіберу');
+document.querySelector('[name=name]').title = tr('Введите фамилию и имя', 'Тегіңіз бен атыңызды жазыңыз');
+document.querySelector('[name=cls] option').textContent = tr('Выберите класс и группу', 'Сынып пен топты таңдаңыз');
+for (const b of document.querySelectorAll('#langs button')) {
+  b.setAttribute('aria-pressed', (b.dataset.lang === 'kk') === kz);
+  b.onclick = () => { localStorage.setItem('sorLang', b.dataset.lang); location.reload(); };
+}
 const lock = read(LOCK);
 if (lock && !lock.sent && Date.now() < lock.end + 3 * 3600000) begin(lock.student, true);
 else if (lock && Date.now() < lock.end) blocked(lock);
