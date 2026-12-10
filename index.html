@@ -38,27 +38,32 @@
   #status { color: #b00020; font-weight: 600; }
   .kk { display: block; margin-top: 2px; color: #4a5568; font-size: 15px; font-weight: 400; }
   .opt .kk { margin-left: 24px; }
+  body.en [lang=kk], body:not(.en) [lang=en] { display: none; }
+  #langs:not([hidden]) { display: flex; gap: 8px; }
+  #langs button { width: auto; padding: 8px 14px; background: #5b6676; }
+  #langs button[aria-pressed=true] { background: #1d5fbf; }
 </style>
 </head>
 <body>
 <main>
-  <h1 id="title">БЖБ · Информатика</h1>
+  <h1 id="title"><span lang="kk">БЖБ · Информатика</span><span lang="en">Summative assessment · Computer Science</span></h1>
+  <p id="langs"><button type="button" data-lang="kk">Қазақша</button><button type="button" data-lang="en">English</button></p>
 
   <form id="start" class="card">
-    <label>Аты-жөні
-      <input name="name" required maxlength="100" autocomplete="off" pattern="\s*\S+\s+\S.*" title="Введите фамилию и имя">
+    <label><span lang="kk">Аты-жөні</span><span lang="en">Full name</span>
+      <input name="name" required maxlength="100" autocomplete="off" pattern="\s*\S+\s+\S.*" title="">
     </label>
-    <label>Сынып және топ
+    <label><span lang="kk">Сынып және топ</span><span lang="en">Class and group</span>
       <select name="cls" required>
-        <option value="">Выберите класс и группу</option>
+        <option value=""></option>
         <option>7A group 1</option><option>7A group 2</option><option>7B group 1</option><option>7B group 2</option><option>7C group 1</option><option>7C group 2</option>
         <option>8A group 1</option><option>8A group 2</option><option>8B group 1</option><option>8B group 2</option><option>8C group 1</option><option>8C group 2</option>
         <option>9A group 1</option><option>9A group 2</option><option>9B group 1</option><option>9B group 2</option><option>9C</option>
       </select>
     </label>
-    <p>Жұмысқа 40 минут беріледі. Уақыт «Бастау» батырмасын басқанда басталады. Уақыт біткенде жауаптар өздігінен жіберіледі.</p>
-    <p><b>«Жіберілді» деген жазу шыққанша қойындыны жаппаңыз және жаңартпаңыз. Жапсаңыз, жұмыс бірден аяқталып, файлдарсыз жіберіледі, ал БЖБ-ны қайта тапсыру мүмкін болмайды.</b></p>
-    <button>Бастау</button>
+    <p><span lang="kk">Жұмысқа 40 минут беріледі. Уақыт «Бастау» батырмасын басқанда басталады. Уақыт біткенде жауаптар өздігінен жіберіледі.</span><span lang="en">You have 40 minutes. The time starts when you click “Start”. When the time is over, your answers are sent automatically.</span></p>
+    <p><b><span lang="kk">«Жіберілді» деген жазу шыққанша қойындыны жаппаңыз және жаңартпаңыз. Жапсаңыз, жұмыс бірден аяқталып, файлдарсыз жіберіледі, ал БЖБ-ны қайта тапсыру мүмкін болмайды.</span><span lang="en">Do not close or reload this tab until you see “Sent”. If you close it, your work ends at once and is sent without files, and you cannot take the test again.</span></b></p>
+    <button><span lang="kk">Бастау</span><span lang="en">Start</span></button>
   </form>
 
   <form id="test" hidden>
@@ -66,8 +71,8 @@
     <p id="who"></p>
     <div id="questions"></div>
     <div class="card" id="fileCard">
-      <label for="files"><b>C бөлімінің файлдары</b></label>
-      <p>Word немесе Excel: файлды сақтаңыз. Google Docs немесе Sheets: File → Download → .docx немесе .xlsx. Содан кейін файлдарды осында қосыңыз, бәрін бірден немесе бір-бірлеп. 5 файлға дейін, әрқайсысы 5 МБ-қа дейін: xlsx, docx, pdf, png, jpg. Файлды кейін өзгертсеңіз, оны қайта қосыңыз.</p>
+      <label for="files"><b><span lang="kk">C бөлімінің файлдары</span><span lang="en">Part C files</span></b></label>
+      <p><span lang="kk">Word немесе Excel: файлды сақтаңыз. Google Docs немесе Sheets: File → Download → .docx немесе .xlsx. Содан кейін файлдарды осында қосыңыз, бәрін бірден немесе бір-бірлеп. 5 файлға дейін, әрқайсысы 5 МБ-қа дейін: xlsx, docx, pdf, png, jpg. Файлды кейін өзгертсеңіз, оны қайта қосыңыз.</span><span lang="en">Word or Excel: save the file. Google Docs or Sheets: File → Download → .docx or .xlsx. Then add the files here, all at once or one by one. Up to 5 files, each up to 5 MB: xlsx, docx, pdf, png, jpg. If you change a file later, add it again.</span></p>
       <input id="files" type="file" multiple accept=".xlsx,.docx,.pdf,.png,.jpg,.jpeg">
       <ul id="picked" aria-live="polite"></ul>
     </div>
@@ -81,9 +86,9 @@
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbzcPbANA27lLkalAqSnaFOW7o8AumDC0zYBHreyIhhdry7e0UmoxTza9-Q-PXVLpz/exec';
 const MINUTES = 40; // если меняете, исправьте и текст над кнопкой «Начать»
 
-// Сайт только на казахском; вопросы на английском, казахский перевод под ними.
-// shortcut: русский текст остался первым аргументом tr() как пояснение для учителя, на экран не выводится.
-const tr = (ru, kk) => kk;
+// Язык выбирают до начала работы: Қазақша (по умолчанию, перевод под английскими вопросами) или English (без перевода).
+const en = localStorage.getItem('sorLang') === 'en';
+const tr = (english, kazakh) => en ? english : kazakh;
 const k = html => `<span lang="kk" class="kk">${html}</span>`;
 const kk = s => KK[s] ? k(esc(KK[s])) : '';
 
@@ -658,9 +663,10 @@ function begin(who, again) {
   submissionId = draft?.id || crypto.randomUUID();
   student.variant = variantOf(submissionId);
   seed(submissionId);
-  $('title').textContent = tr(`СОР ${student.cls[0]} класс: ${title}`, `БЖБ ${student.cls[0]}-сынып: ${title}`);
-  $('who').textContent = tr(`${student.name}, ${student.cls}, вариант ${student.variant}. Если здесь ошибка, позовите учителя. ` +
-    'Не закрывайте и не обновляйте эту вкладку: работа сразу завершится, и сдать её заново будет нельзя.',
+  $('langs').hidden = true; // во время работы перезагрузка завершила бы работу
+  $('title').textContent = tr(`Grade ${student.cls[0]} summative assessment: ${title}`, `БЖБ ${student.cls[0]}-сынып: ${title}`);
+  $('who').textContent = tr(`${student.name}, ${student.cls}, variant ${student.variant}. If this is wrong, call the teacher. ` +
+    'Do not close or reload this tab: your work will end at once and you cannot take the test again.',
     `${student.name}, ${student.cls}, ${student.variant}-нұсқа. Қате болса, мұғалімді шақырыңыз. ` +
     'Бұл қойындыны жаппаңыз және жаңартпаңыз: жұмыс бірден аяқталады, қайта тапсыру мүмкін болмайды.');
   $('questions').innerHTML = A + variants[student.variant - 1]() + partC(student.variant);
@@ -682,13 +688,13 @@ start.onsubmit = e => {
   const who = Object.fromEntries(new FormData(start));
   who.name = who.name.trim().replace(/\s+/g, ' ');
   student = who;
-  if (read(done())) return alert(tr(`${who.name} уже сдавал(а) СОР на этом устройстве. Повторно сдать нельзя.`, `${who.name} бұл құрылғыда БЖБ-ны тапсырып қойған. Қайта тапсыруға болмайды.`));
+  if (read(done())) return alert(tr(`${who.name} has already taken the test on this device. You cannot take it again.`, `${who.name} бұл құрылғыда БЖБ-ны тапсырып қойған. Қайта тапсыруға болмайды.`));
   begin(who, false);
 };
 
 function blocked(lock) {
   const until = new Date(lock.end).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
-  start.outerHTML = `<div class="card" role="status"><h2>${tr('На этом устройстве уже сдан СОР', 'Бұл құрылғыда БЖБ тапсырылған')}</h2><p>${tr('Работа', 'Жұмыс')}: ${esc(lock.student.name)}, ${esc(lock.student.cls)}. ${tr(`Новую работу на этом устройстве можно начать после ${until}.`, `Бұл құрылғыда жаңа жұмысты ${until} кейін бастауға болады.`)}</p></div>`;
+  start.outerHTML = `<div class="card" role="status"><h2>${tr('The test has already been taken on this device', 'Бұл құрылғыда БЖБ тапсырылған')}</h2><p>${tr('Work', 'Жұмыс')}: ${esc(lock.student.name)}, ${esc(lock.student.cls)}. ${tr(`A new test can start on this device after ${until}.`, `Бұл құрылғыда жаңа жұмысты ${until} кейін бастауға болады.`)}</p></div>`;
 }
 
 
@@ -698,13 +704,13 @@ function tick() {
   const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   const timer = $('timer');
   timer.classList.toggle('low', left <= 300);
-  timer.textContent = `${tr('Осталось', 'Қалды')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
-    (left <= 300 ? tr('. Добавьте файлы части C и отправьте работу.', '. C бөлімінің файлдарын қосып, жұмысты жіберіңіз.') : '');
+  timer.textContent = `${tr('Time left', 'Қалды')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
+    (left <= 300 ? tr('. Add your Part C files and send your work.', '. C бөлімінің файлдарын қосып, жұмысты жіберіңіз.') : '');
   if (!timeUp()) return;
   clearInterval(ticker);
   timer.textContent = reopened
-    ? tr('Вкладка была закрыта, поэтому работа завершена. Ответы отправляются, не закрывайте страницу.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Жауаптар жіберілуде, бетті жаппаңыз.')
-    : tr('Время вышло. Работа отправляется сама, не закрывайте страницу.', 'Уақыт бітті. Жұмыс өздігінен жіберілуде, бетті жаппаңыз.');
+    ? tr('The tab was closed, so your work has ended. Your answers are being sent, do not close the page.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Жауаптар жіберілуде, бетті жаппаңыз.')
+    : tr('Time is up. Your work is being sent, do not close the page.', 'Уақыт бітті. Жұмыс өздігінен жіберілуде, бетті жаппаңыз.');
   $('questions').inert = $('fileCard').inert = true;
   // Разброс: Apps Script принимает не больше 30 запросов одновременно, а класс заканчивает в одну секунду.
   retry = setTimeout(send, reopened ? 0 : Math.random() * 15000);
@@ -728,15 +734,15 @@ files.onchange = async () => {
   const list = [...files.files], problems = [];
   files.value = ''; // чтобы тот же файл можно было добавить ещё раз после правки
   for (const f of list) {
-    if (!fits(f)) { problems.push(tr(`«${f.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`, `«${f.name}» жарамайды: 5 МБ-қа дейінгі xlsx, docx, pdf, png немесе jpg керек.`)); continue; }
+    if (!fits(f)) { problems.push(tr(`“${f.name}” cannot be added: use xlsx, docx, pdf, png or jpg up to 5 MB.`, `«${f.name}» жарамайды: 5 МБ-қа дейінгі xlsx, docx, pdf, png немесе jpg керек.`)); continue; }
     try {
       const file = await readFile(f);
       const same = picked.findIndex(p => p.name === f.name);
       if (same >= 0) picked[same] = file;
       else if (picked.length < 5) picked.push(file);
-      else problems.push(tr(`«${f.name}» не добавлен: можно не больше 5 файлов.`, `«${f.name}» қосылмады: 5 файлдан артық болмайды.`));
+      else problems.push(tr(`“${f.name}” was not added: 5 files at most.`, `«${f.name}» қосылмады: 5 файлдан артық болмайды.`));
     } catch {
-      problems.push(tr(`«${f.name}» не удалось прочитать, добавьте его ещё раз.`, `«${f.name}» оқылмады, оны қайта қосыңыз.`));
+      problems.push(tr(`“${f.name}” could not be read, add it again.`, `«${f.name}» оқылмады, оны қайта қосыңыз.`));
     }
   }
   $('status').textContent = problems.join(' ');
@@ -747,7 +753,7 @@ function showPicked() {
   $('picked').replaceChildren(...picked.map(file => {
     const li = document.createElement('li'), remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = tr('Убрать', 'Алып тастау');
+    remove.textContent = tr('Remove', 'Алып тастау');
     remove.setAttribute('aria-label', remove.textContent + ' ' + file.name);
     remove.onclick = () => { picked = picked.filter(p => p !== file); showPicked(); };
     li.append('✓ ' + file.name, remove);
@@ -763,8 +769,8 @@ test.onsubmit = e => {
   // У вопроса с вариантами подсвечиваем весь блок, у остальных само поле.
   const missed = empty.map(n => test.querySelector(`[name="${n}"]`)).map(el => el.type === 'radio' ? el.closest('fieldset') : el);
   missed.forEach(el => el.classList.add('miss'));
-  const warn = (empty.length ? `${tr('Без ответа', 'Жауапсыз')}: ${empty.length}. ` : '') + (picked.length ? '' : tr('Файлы части C не добавлены. ', 'C бөлімінің файлдары қосылмаған. '));
-  if (confirm(warn + tr('Отправить работу?', 'Жұмысты жіберу керек пе?'))) send();
+  const warn = (empty.length ? `${tr('Not answered', 'Жауапсыз')}: ${empty.length}. ` : '') + (picked.length ? '' : tr('No Part C files added. ', 'C бөлімінің файлдары қосылмаған. '));
+  if (confirm(warn + tr('Send your work?', 'Жұмысты жіберу керек пе?'))) send();
   else missed[0]?.scrollIntoView({ block: 'center' });
 };
 
@@ -775,9 +781,9 @@ async function send() {
   const status = $('status'), button = $('sendButton');
   status.textContent = '';
   button.disabled = true;
-  button.textContent = tr('Отправляем, не закрывайте страницу…', 'Жіберілуде, бетті жаппаңыз…');
+  button.textContent = tr('Sending, do not close the page…', 'Жіберілуде, бетті жаппаңыз…');
   const abort = new AbortController();
-  const limit = setTimeout(() => abort.abort(new Error(tr('нет ответа больше 2 минут', '2 минуттан астам жауап жоқ'))), 120000);
+  const limit = setTimeout(() => abort.abort(new Error(tr('no answer for more than 2 minutes', '2 минуттан астам жауап жоқ'))), 120000);
   try {
     // Время вышло и три неудачи подряд: отправляем хотя бы ответы.
     const ready = timeUp() && failures >= 3 ? [] : [...picked];
@@ -792,19 +798,19 @@ async function send() {
     store(done(), true);
     store(LOCK, { ...read(LOCK), student, sent: true });
     const lost = picked.length - ready.length + (res.lost || 0);
-    test.innerHTML = `<div class="card" role="status"><h2>${tr('Отправлено ✓', 'Жіберілді ✓')}</h2><p>` + (reopened
-      ? tr('Работа завершена, потому что вкладка была закрыта. Учитель получил ответы, файлы части C не отправлены. Сдать СОР заново нельзя.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Мұғалім жауаптарды алды, C бөлімінің файлдары жіберілмеді. БЖБ-ны қайта тапсыруға болмайды.')
+    test.innerHTML = `<div class="card" role="status"><h2>${tr('Sent ✓', 'Жіберілді ✓')}</h2><p>` + (reopened
+      ? tr('Your work ended because the tab was closed. The teacher has your answers; Part C files were not sent. You cannot take the test again.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Мұғалім жауаптарды алды, C бөлімінің файлдары жіберілмеді. БЖБ-ны қайта тапсыруға болмайды.')
       : lost
-      ? tr(`Ответы у учителя, но файлы не сохранились (${lost}). Не закрывайте страницу и позовите учителя.`, `Жауаптар мұғалімде, бірақ файлдар сақталмады (${lost}). Бетті жаппай, мұғалімді шақырыңыз.`)
-      : tr('Учитель получил вашу работу. Страницу можно закрыть.', 'Мұғалім жұмысыңызды алды. Бетті жабуға болады.')) + '</p></div>';
+      ? tr(`The teacher has your answers, but the files were not saved (${lost}). Do not close the page and call the teacher.`, `Жауаптар мұғалімде, бірақ файлдар сақталмады (${lost}). Бетті жаппай, мұғалімді шақырыңыз.`)
+      : tr('The teacher has received your work. You can close the page.', 'Мұғалім жұмысыңызды алды. Бетті жабуға болады.')) + '</p></div>';
     scrollTo(0, 0);
   } catch (err) {
     failures++;
-    const why = err instanceof TypeError || err instanceof SyntaxError ? tr('нет связи с Google', 'Google-мен байланыс жоқ') : err.message;
-    const again = timeUp() ? tr('Повторим сами через несколько секунд, не закрывайте страницу', 'Бірнеше секундтан кейін өзіміз қайталаймыз, бетті жаппаңыз') : tr('Нажмите кнопку ещё раз или позовите учителя', 'Батырманы қайта басыңыз немесе мұғалімді шақырыңыз');
-    status.textContent = tr(`Не отправлено: ${why}. Ответы сохранены на этом компьютере. ${again}.`, `Жіберілмеді: ${why}. Жауаптар осы компьютерде сақталды. ${again}.`);
+    const why = err instanceof TypeError || err instanceof SyntaxError ? tr('no connection to Google', 'Google-мен байланыс жоқ') : err.message;
+    const again = timeUp() ? tr('We will try again in a few seconds, do not close the page', 'Бірнеше секундтан кейін өзіміз қайталаймыз, бетті жаппаңыз') : tr('Click the button again or call the teacher', 'Батырманы қайта басыңыз немесе мұғалімді шақырыңыз');
+    status.textContent = tr(`Not sent: ${why}. Your answers are saved on this computer. ${again}.`, `Жіберілмеді: ${why}. Жауаптар осы компьютерде сақталды. ${again}.`);
     button.disabled = false;
-    button.textContent = tr('Отправить ответы', 'Жауаптарды жіберу');
+    button.textContent = tr('Send answers', 'Жауаптарды жіберу');
     if (timeUp()) retry = setTimeout(send, 5000 + Math.random() * 10000);
   } finally {
     clearTimeout(limit);
@@ -824,9 +830,15 @@ onpagehide = () => {
   saveDraft();
   navigator.sendBeacon(SCRIPT_URL, JSON.stringify({ ...student, id: submissionId, answers: answers(), files: [] }));
 };
-$('sendButton').textContent = tr('Отправить ответы', 'Жауаптарды жіберу');
-document.querySelector('[name=name]').title = tr('Введите фамилию и имя', 'Тегіңіз бен атыңызды жазыңыз');
-document.querySelector('[name=cls] option').textContent = tr('Выберите класс и группу', 'Сынып пен топты таңдаңыз');
+// Перезагрузка безопасна, пока работа не начата (кнопки прячутся в begin).
+document.body.classList.toggle('en', en);
+for (const b of document.querySelectorAll('#langs button')) {
+  b.setAttribute('aria-pressed', (b.dataset.lang === 'en') === en);
+  b.onclick = () => { localStorage.setItem('sorLang', b.dataset.lang); location.reload(); };
+}
+$('sendButton').textContent = tr('Send answers', 'Жауаптарды жіберу');
+document.querySelector('[name=name]').title = tr('Type your surname and name', 'Тегіңіз бен атыңызды жазыңыз');
+document.querySelector('[name=cls] option').textContent = tr('Choose your class and group', 'Сынып пен топты таңдаңыз');
 const lock = read(LOCK);
 if (lock && !lock.sent && Date.now() < lock.end + 3 * 3600000) begin(lock.student, true);
 else if (lock && Date.now() < lock.end) blocked(lock);
