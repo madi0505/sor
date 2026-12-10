@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="kk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>СОР · Информатика</title>
+<title>БЖБ · Информатика</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #f3f5f8; color: #1c2430; font: 17px/1.5 system-ui, sans-serif; }
@@ -36,24 +36,19 @@
   #picked li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; overflow-wrap: anywhere; }
   #picked button { width: auto; padding: 8px 12px; background: #5b6676; }
   #status { color: #b00020; font-weight: 600; }
-  body:not(.kz) [lang=kk], body.kz [lang=ru] { display: none; }
   .kk { display: block; margin-top: 2px; color: #4a5568; font-size: 15px; font-weight: 400; }
   .opt .kk { margin-left: 24px; }
-  #langs:not([hidden]) { display: flex; gap: 8px; }
-  #langs button { width: auto; padding: 8px 14px; background: #5b6676; }
-  #langs button[aria-pressed=true] { background: #1d5fbf; }
 </style>
 </head>
 <body>
 <main>
-  <h1 id="title"><span lang="ru">СОР · Информатика</span><span lang="kk">БЖБ · Информатика</span></h1>
-  <p id="langs"><button type="button" data-lang="ru">Русский</button><button type="button" data-lang="kk">Қазақша</button></p>
+  <h1 id="title">БЖБ · Информатика</h1>
 
   <form id="start" class="card">
-    <label><span lang="ru">ФИО</span><span lang="kk">Аты-жөні</span>
+    <label>Аты-жөні
       <input name="name" required maxlength="100" autocomplete="off" pattern="\s*\S+\s+\S.*" title="Введите фамилию и имя">
     </label>
-    <label><span lang="ru">Класс и группа</span><span lang="kk">Сынып және топ</span>
+    <label>Сынып және топ
       <select name="cls" required>
         <option value="">Выберите класс и группу</option>
         <option>7A group 1</option><option>7A group 2</option><option>7B group 1</option><option>7B group 2</option><option>7C group 1</option><option>7C group 2</option>
@@ -61,9 +56,9 @@
         <option>9A group 1</option><option>9A group 2</option><option>9B group 1</option><option>9B group 2</option><option>9C</option>
       </select>
     </label>
-    <p><span lang="ru">На работу даётся 40 минут. Время пойдёт, когда вы нажмёте «Начать». Когда оно закончится, ответы отправятся сами.</span><span lang="kk">Жұмысқа 40 минут беріледі. Уақыт «Бастау» батырмасын басқанда басталады. Уақыт біткенде жауаптар өздігінен жіберіледі.</span></p>
-    <p><b><span lang="ru">Не закрывайте и не обновляйте вкладку до надписи «Отправлено». Если закроете, работа сразу завершится и отправится без файлов, а сдать СОР заново будет нельзя.</span><span lang="kk">«Жіберілді» деген жазу шыққанша қойындыны жаппаңыз және жаңартпаңыз. Жапсаңыз, жұмыс бірден аяқталып, файлдарсыз жіберіледі, ал БЖБ-ны қайта тапсыру мүмкін болмайды.</span></b></p>
-    <button><span lang="ru">Начать</span><span lang="kk">Бастау</span></button>
+    <p>Жұмысқа 40 минут беріледі. Уақыт «Бастау» батырмасын басқанда басталады. Уақыт біткенде жауаптар өздігінен жіберіледі.</p>
+    <p><b>«Жіберілді» деген жазу шыққанша қойындыны жаппаңыз және жаңартпаңыз. Жапсаңыз, жұмыс бірден аяқталып, файлдарсыз жіберіледі, ал БЖБ-ны қайта тапсыру мүмкін болмайды.</b></p>
+    <button>Бастау</button>
   </form>
 
   <form id="test" hidden>
@@ -71,8 +66,8 @@
     <p id="who"></p>
     <div id="questions"></div>
     <div class="card" id="fileCard">
-      <label for="files"><b><span lang="ru">Файлы части C</span><span lang="kk">C бөлімінің файлдары</span></b></label>
-      <p><span lang="ru">Word или Excel: сохраните файл. Google Docs или Sheets: File → Download → .docx или .xlsx. Затем добавьте файлы здесь, сразу все или по одному. До 5 файлов, каждый до 5 МБ: xlsx, docx, pdf, png, jpg. Если потом измените файл, добавьте его ещё раз.</span><span lang="kk">Word немесе Excel: файлды сақтаңыз. Google Docs немесе Sheets: File → Download → .docx немесе .xlsx. Содан кейін файлдарды осында қосыңыз, бәрін бірден немесе бір-бірлеп. 5 файлға дейін, әрқайсысы 5 МБ-қа дейін: xlsx, docx, pdf, png, jpg. Файлды кейін өзгертсеңіз, оны қайта қосыңыз.</span></p>
+      <label for="files"><b>C бөлімінің файлдары</b></label>
+      <p>Word немесе Excel: файлды сақтаңыз. Google Docs немесе Sheets: File → Download → .docx немесе .xlsx. Содан кейін файлдарды осында қосыңыз, бәрін бірден немесе бір-бірлеп. 5 файлға дейін, әрқайсысы 5 МБ-қа дейін: xlsx, docx, pdf, png, jpg. Файлды кейін өзгертсеңіз, оны қайта қосыңыз.</p>
       <input id="files" type="file" multiple accept=".xlsx,.docx,.pdf,.png,.jpg,.jpeg">
       <ul id="picked" aria-live="polite"></ul>
     </div>
@@ -86,9 +81,9 @@
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbzcPbANA27lLkalAqSnaFOW7o8AumDC0zYBHreyIhhdry7e0UmoxTza9-Q-PXVLpz/exec';
 const MINUTES = 40; // если меняете, исправьте и текст над кнопкой «Начать»
 
-// Язык интерфейса выбирают до начала работы; вопросы остаются на английском, казахский перевод под ними.
-const kz = localStorage.getItem('sorLang') === 'kk';
-const tr = (ru, kk) => kz ? kk : ru;
+// Сайт только на казахском; вопросы на английском, казахский перевод под ними.
+// shortcut: русский текст остался первым аргументом tr() как пояснение для учителя, на экран не выводится.
+const tr = (ru, kk) => kk;
 const k = html => `<span lang="kk" class="kk">${html}</span>`;
 const kk = s => KK[s] ? k(esc(KK[s])) : '';
 
@@ -668,7 +663,6 @@ function begin(who, again) {
     'Не закрывайте и не обновляйте эту вкладку: работа сразу завершится, и сдать её заново будет нельзя.',
     `${student.name}, ${student.cls}, ${student.variant}-нұсқа. Қате болса, мұғалімді шақырыңыз. ` +
     'Бұл қойындыны жаппаңыз және жаңартпаңыз: жұмыс бірден аяқталады, қайта тапсыру мүмкін болмайды.');
-  $('langs').hidden = true; // во время работы перезагрузка завершила бы работу
   $('questions').innerHTML = A + variants[student.variant - 1]() + partC(student.variant);
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
@@ -830,15 +824,9 @@ onpagehide = () => {
   saveDraft();
   navigator.sendBeacon(SCRIPT_URL, JSON.stringify({ ...student, id: submissionId, answers: answers(), files: [] }));
 };
-// Язык: перезагрузка безопасна, пока работа не начата (кнопки прячутся в begin).
-document.body.classList.toggle('kz', kz);
 $('sendButton').textContent = tr('Отправить ответы', 'Жауаптарды жіберу');
 document.querySelector('[name=name]').title = tr('Введите фамилию и имя', 'Тегіңіз бен атыңызды жазыңыз');
 document.querySelector('[name=cls] option').textContent = tr('Выберите класс и группу', 'Сынып пен топты таңдаңыз');
-for (const b of document.querySelectorAll('#langs button')) {
-  b.setAttribute('aria-pressed', (b.dataset.lang === 'kk') === kz);
-  b.onclick = () => { localStorage.setItem('sorLang', b.dataset.lang); location.reload(); };
-}
 const lock = read(LOCK);
 if (lock && !lock.sent && Date.now() < lock.end + 3 * 3600000) begin(lock.student, true);
 else if (lock && Date.now() < lock.end) blocked(lock);
