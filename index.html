@@ -699,7 +699,10 @@ function begin(who, again) {
     if (test.elements[name]) test.elements[name].value = value;
   }
   deadline = again ? Date.now() : Date.now() + MINUTES * 60000;
-  if (!again) store(LOCK, { student, end: deadline, sent: false });
+  if (!again) {
+    student.started = Date.now(); // уходит в таблицу как «Начало»; при повторном открытии берётся из сохранённой блокировки
+    store(LOCK, { student, end: deadline, sent: false });
+  }
   saveDraft();
   start.hidden = true;
   test.hidden = false;
