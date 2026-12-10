@@ -6,42 +6,57 @@
 <meta name="robots" content="noindex">
 <title>БЖБ · Информатика</title>
 <style>
+  /* Стиль по макету «Online Exam System UI» из Figma: белые карточки, синий акцент, ответы рамками. */
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f3f5f8; color: #1c2430; font: 17px/1.5 system-ui, sans-serif; }
-  main { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { font-size: 26px; line-height: 1.25; }
-  h2 { margin: 36px 0 12px; font-size: 21px; }
-  form > label { display: block; margin-bottom: 16px; font-weight: 600; }
-  fieldset, .card { margin: 0 0 16px; padding: 18px; border: 1px solid #d5dbe4; border-radius: 10px; background: #fff; min-width: 0; }
-  legend { float: left; width: 100%; padding: 0; margin-bottom: 10px; font-weight: 600; }
+  body { margin: 0; background: #f6f8fb; color: #111827; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 72px; }
+  h1 { margin: 0 0 20px; font-size: 28px; line-height: 1.25; }
+  h2 { margin: 40px 0 14px; font-size: 22px; }
+  form > label { display: block; margin-bottom: 18px; font-weight: 600; }
+  fieldset, .card { margin: 0 0 20px; padding: 24px; border: 1px solid #e6eaf0; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); min-width: 0; }
+  .card > :first-child { margin-top: 0; } .card > :last-child { margin-bottom: 0; }
+  legend { float: left; width: 100%; padding: 0; margin-bottom: 16px; font-size: 18px; font-weight: 600; }
   legend + * { clear: both; }
-  .opt { display: block; padding: 6px 0; cursor: pointer; }
+  .q { display: inline-block; margin: 0 8px 2px 0; padding: 3px 12px; border-radius: 8px; background: #e8f0fe; color: #1a5fd8; font-size: 15px; font-weight: 600; }
+  .opt { display: block; position: relative; margin: 10px 0; padding: 14px 16px 14px 50px; border: 1px solid #e3e7ee; border-radius: 12px; cursor: pointer; }
+  .opt:hover { border-color: #b9cdf5; }
+  .opt:has(input:checked) { border-color: #1a6ef5; background: #f2f7ff; box-shadow: 0 0 0 1px #1a6ef5; }
+  .opt input { position: absolute; left: 18px; top: 17px; width: 20px; height: 20px; margin: 0; accent-color: #1a6ef5; }
   .scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 8px; border: 1px solid #d5dbe4; text-align: left; }
-  th { background: #eef2f7; }
-  input:not([type=radio]), select { width: 100%; min-width: 68px; padding: 9px; border: 1px solid #8793a5; border-radius: 6px; background: #fff; font: inherit; }
-  button { width: 100%; padding: 14px; border: 0; border-radius: 8px; background: #1d5fbf; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  a[download] { display: block; padding: 14px; border: 2px solid #1d5fbf; border-radius: 8px; color: #1d5fbf; font-weight: 600; text-align: center; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e7ee; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #eef1f5; text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  th { background: #f4f7fb; color: #4b5563; font-size: 15px; }
+  input:not([type=radio]), select { width: 100%; min-width: 68px; padding: 11px 12px; border: 1px solid #d0d6e0; border-radius: 10px; background: #fff; font: inherit; }
+  input:not([type=radio]):focus, select:focus { border-color: #1a6ef5; }
+  button { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #1a6ef5; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: #155fd6; }
+  a[download] { display: block; padding: 14px; border: 1px solid #1a6ef5; border-radius: 12px; background: #f2f7ff; color: #1a5fd8; font-weight: 600; text-align: center; text-decoration: none; }
   button:disabled { opacity: .6; cursor: wait; }
   main { -webkit-user-select: none; user-select: none; }
   input, select { -webkit-user-select: text; user-select: text; }
   :focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
-  #timer { position: sticky; top: 0; z-index: 1; padding: 10px 14px; border-radius: 8px; background: #1c2430; color: #fff; font-weight: 600; }
-  #timer.low { background: #b00020; }
-  .miss { outline: 3px solid #b00020; outline-offset: 2px; }
+  #bar { position: sticky; top: 8px; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 20px; padding: 16px 20px; border: 1px solid #e6eaf0; border-radius: 16px; background: #fff; box-shadow: 0 4px 12px rgba(16, 24, 40, .08); }
+  #progress { color: #4b5563; font-size: 15px; }
+  #timer { margin: 0; padding: 8px 16px; border-radius: 10px; background: #e8f0fe; color: #1a5fd8; font-weight: 600; }
+  #timer::before { content: "⏱ "; }
+  #timer.low { background: #fdecec; color: #c0262d; }
+  .track { flex-basis: 100%; height: 8px; border-radius: 8px; background: #e9edf3; overflow: hidden; }
+  @media (max-width: 500px) { #bar { padding: 12px 14px; } #progress { font-size: 13px; } #timer { padding: 6px 10px; font-size: 15px; } }
+  #fill { width: 0; height: 100%; background: #1a6ef5; transition: width .3s; }
+  .miss { outline: 3px solid #d92d20; outline-offset: 2px; }
   #files { color: transparent; } /* прячет «Файл не выбран»: список добавленных ниже */
-  #files::file-selector-button { color: #1c2430; font: inherit; }
+  #files::file-selector-button { padding: 10px 16px; border: 1px solid #d0d6e0; border-radius: 10px; background: #fff; color: #111827; font: inherit; cursor: pointer; }
   #picked { padding: 0; list-style: none; }
   #picked li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; overflow-wrap: anywhere; }
-  #picked button { width: auto; padding: 8px 12px; background: #5b6676; }
-  #status { color: #b00020; font-weight: 600; }
-  .kk { display: block; margin-top: 2px; color: #4a5568; font-size: 15px; font-weight: 400; }
-  .opt .kk { margin-left: 24px; }
+  #picked button { width: auto; padding: 8px 14px; background: #eef1f5; color: #374151; }
+  #status { color: #c0262d; font-weight: 600; }
+  .kk { display: block; margin-top: 3px; color: #6b7280; font-size: 15px; font-weight: 400; }
+  legend .kk { font-size: 15px; }
   body.en [lang=kk], body:not(.en) [lang=en] { display: none; }
-  #langs:not([hidden]) { display: flex; gap: 8px; }
-  #langs button { width: auto; padding: 8px 14px; background: #5b6676; }
-  #langs button[aria-pressed=true] { background: #1d5fbf; }
+  #langs:not([hidden]) { display: flex; gap: 8px; margin: 0 0 20px; }
+  #langs button { width: auto; padding: 8px 16px; border: 1px solid #d0d6e0; background: #fff; color: #374151; }
+  #langs button[aria-pressed=true] { border-color: #1a6ef5; background: #1a6ef5; color: #fff; }
 </style>
 </head>
 <body>
@@ -67,7 +82,7 @@
   </form>
 
   <form id="test" hidden>
-    <p id="timer" role="timer"></p>
+    <div id="bar"><span id="progress"></span><p id="timer" role="timer"></p><div class="track"><div id="fill"></div></div></div>
     <p id="who"></p>
     <div id="questions"></div>
     <div class="card" id="fileCard">
@@ -104,7 +119,7 @@ const shuffle = list => list.map(x => [rand(), x]).sort((p, q) => p[0] - q[0]).m
 const variantOf = id => parseInt(id.slice(-4), 16) % 3 + 1;
 
 // Вопрос с одним ответом. Буквы на экране идут по порядку, а value — буква из ключа.
-const radio = (id, text, ...opts) => `<fieldset><legend>${id}. ${esc(text)}${kk(text)}</legend>` +
+const radio = (id, text, ...opts) => `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>` +
   shuffle(opts.map((o, i) => ['abcd'[i], o])).map(([value, o], j) =>
     `<label class="opt"><input type="radio" name="${id}_1" value="${value}"> ${'abcd'[j]}) ${esc(o)}${kk(o)}</label>`).join('') + '</fieldset>';
 
@@ -117,7 +132,7 @@ const grid = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<t
   rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 
 // Таблица, где последний столбец заполняет ученик: список opts или свободный ввод. Строки перемешаны, имя поля — исходный номер строки.
-const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend>${id}. ${esc(text)}${kk(text)}</legend>${before}` +
+const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>${before}` +
   grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(c => esc(c) + kk(c)), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
 
 // Сопоставление: pairs[i] = [термин, его значение]. Значения получают номера в случайном порядке,
@@ -125,7 +140,7 @@ const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend>${
 const match = (id, text, head, pairs) => {
   const letters = shuffle(pairs.map((_, i) => i)), terms = shuffle(pairs.map((_, i) => i));
   const opts = letters.map((m, j) => [m + 1, j + 1]);
-  return `<fieldset><legend>${id}. ${esc(text)}${kk(text)}</legend>` + grid(head, terms.map((t, j) =>
+  return `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>` + grid(head, terms.map((t, j) =>
     [esc(pairs[t][0]), `${j + 1}) ${esc(pairs[letters[j]][1])}${kk(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
 };
 
@@ -701,6 +716,10 @@ function blocked(lock) {
 const timeUp = () => Date.now() >= deadline;
 
 function tick() {
+  const given = answers(), names = [...new Set([...test.elements].map(el => el.name).filter(Boolean))];
+  const filled = names.filter(n => given[n]?.trim()).length;
+  $('progress').textContent = `${tr('Answered', 'Жауап берілді')}: ${filled} / ${names.length}`;
+  $('fill').style.width = 100 * filled / names.length + '%';
   const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   const timer = $('timer');
   timer.classList.toggle('low', left <= 300);
