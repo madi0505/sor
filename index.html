@@ -27,14 +27,14 @@
   th, td { padding: 10px 12px; border-bottom: 1px solid #eef1f5; text-align: left; }
   tr:last-child td { border-bottom: 0; }
   th { background: #f4f7fb; color: #4b5563; font-size: 15px; }
-  input:not([type=radio]), select { width: 100%; min-width: 68px; padding: 11px 12px; border: 1px solid #d0d6e0; border-radius: 10px; background: #fff; font: inherit; }
+  input:not([type=radio]), select, textarea { width: 100%; min-width: 68px; padding: 11px 12px; border: 1px solid #d0d6e0; border-radius: 10px; background: #fff; font: inherit; }
   input:not([type=radio]):focus, select:focus { border-color: #1a6ef5; }
   button { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #1a6ef5; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   button:hover { background: #155fd6; }
   a[download] { display: block; padding: 14px; border: 1px solid #1a6ef5; border-radius: 12px; background: #f2f7ff; color: #1a5fd8; font-weight: 600; text-align: center; text-decoration: none; }
   button:disabled { opacity: .6; cursor: wait; }
   main { -webkit-user-select: none; user-select: none; }
-  input, select { -webkit-user-select: text; user-select: text; }
+  input, select, textarea { -webkit-user-select: text; user-select: text; }
   :focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
   #head { display: flex; gap: 12px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px; }
   #head h1 { margin: 0; }
@@ -56,6 +56,15 @@
   #picked { padding: 0; list-style: none; }
   #picked li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; overflow-wrap: anywhere; }
   #picked button { width: auto; padding: 8px 14px; background: #eef1f5; color: #374151; }
+  .gform { margin-bottom: 14px; padding: 16px; border: 1px solid #e3e7ee; border-left: 5px solid #1a6ef5; border-radius: 12px; }
+  .gform > b { display: block; margin-bottom: 8px; }
+  .gform [data-view] { margin-top: 12px; }
+  .brief { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: #fff8e6; }
+  .brief ul { margin: 8px 0 0; padding-left: 22px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .picks input[type] { width: 20px; min-width: 0; height: 20px; margin: 0 4px 0 0; vertical-align: -4px; accent-color: #1a6ef5; }
+  .hint { color: #6b7280; }
+  #formMsg { color: #c0262d; font-weight: 600; }
   #status { color: #c0262d; font-weight: 600; }
   .kk { display: block; margin-top: 3px; color: #6b7280; font-size: 15px; font-weight: 400; }
   legend .kk { font-size: 15px; }
@@ -149,6 +158,10 @@ const match = (id, text, head, pairs) => {
   return `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>` + grid(head, terms.map((t, j) =>
     [esc(pairs[t][0]), `${j + 1}) ${esc(pairs[letters[j]][1])}${kk(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
 };
+
+// Типы вопросов — как в меню Google Forms.
+const FORM_TYPES = ['Short answer', 'Paragraph', 'Multiple choice', 'Checkboxes', 'Dropdown', 'Linear scale', 'Date', 'Time'];
+const FORM_Q = ['Item', 'Category', 'Quantity', 'Purchase date', 'Price', 'Condition'];
 
 // Казахский перевод вопросов частей A и B: английский текст → перевод.
 const KK = {
@@ -629,17 +642,30 @@ const SOR = {
       grid(['SUM of Bottles', 'September', 'October', 'November', 'Grand Total'], [
         ['Juice', 10, '', 6, 16], ['Water', '', 12, 9, 21], ['Tea', 8, 4, '', 12], ['Grand Total', 18, 16, 15, 49]]) + '<br>')], v => {
     const c = [
-      { db: 'Computer Lab inventory', cats: 'Input device, Output device, Storage, Network', rec: [['Keyboard', 'Mouse'], ['Input device', 'Input device'], [15, 20], ['12.09.2023', '12.09.2023'], ['5 000', '3 000'], [4, 3]],
+      { db: 'Computer Lab inventory', who: 'I am the head of the computer lab', whoK: 'Мен компьютер сыныбының меңгерушісімін', cats: 'Input device, Output device, Storage, Network', rec: [['Keyboard', 'Mouse'], ['Input device', 'Input device'], [15, 20], ['12.09.2023', '12.09.2023'], ['5 000', '3 000'], [4, 3]],
         sort: 'sort the column “Item” from A to Z', sortK: '«Item» бағанын A-дан Z-ке дейін сұрыптаңыз', more: 5, ask: 'which category has the most items?', askK: 'қай санатта заттар ең көп?' },
-      { db: 'Science lab inventory', cats: 'Optics, Glassware, Measuring, Other', rec: [['Microscope', 'Beaker'], ['Optics', 'Glassware'], [6, 24], ['03.10.2022', '15.01.2024'], ['85 000', '1 500'], [5, 4]],
+      { db: 'Science lab inventory', who: 'I am the head of the science lab', whoK: 'Мен ғылыми зертхананың меңгерушісімін', cats: 'Optics, Glassware, Measuring, Other', rec: [['Microscope', 'Beaker'], ['Optics', 'Glassware'], [6, 24], ['03.10.2022', '15.01.2024'], ['85 000', '1 500'], [5, 4]],
         sort: 'sort the column “Item” from Z to A', sortK: '«Item» бағанын Z-тен A-ға дейін сұрыптаңыз', more: 10, ask: 'which category has the most items?', askK: 'қай санатта заттар ең көп?' },
-      { db: 'School cafe inventory', cats: 'Tableware, Cutlery, Appliances, Furniture', rec: [['Plate', 'Kettle'], ['Tableware', 'Appliances'], [40, 2], ['01.09.2023', '20.02.2024'], ['900', '12 000'], [4, 5]],
+      { db: 'School cafe inventory', who: 'I am the manager of the school cafe', whoK: 'Мен мектеп асханасының меңгерушісімін', cats: 'Tableware, Cutlery, Appliances, Furniture', rec: [['Plate', 'Kettle'], ['Tableware', 'Appliances'], [40, 2], ['01.09.2023', '20.02.2024'], ['900', '12 000'], [4, 5]],
         sort: 'sort the column “Price (₸)” from the smallest to the largest', sortK: '«Price (₸)» бағанын ең кішісінен ең үлкеніне дейін сұрыптаңыз', more: 30, ask: 'which category has the fewest items?', askK: 'қай санатта заттар ең аз?' }][v - 1];
     return C +
-    card(`You will build a <b>${c.db}</b> database in Google Forms and Google Sheets.${k(`Google Forms және Google Sheets-те «${c.db}» дерекқорын құрасыз.`)}`) +
-    card(`<b>C1. Create a form (1 point).</b> Make a Google Form named “${c.db}” with 6 questions:<ul><li>“Item” — Short answer</li><li>“Category” — Dropdown (${c.cats})</li><li>“Quantity” — Short answer</li><li>“Purchase date” — Date</li><li>“Price” — Short answer</li><li>“Condition” — Linear scale from 1 to 5</li></ul>Take a screenshot of the form and upload it below.${k(`«${c.db}» атты Google Form жасаңыз, онда 6 сұрақ болсын: «Item» — Short answer (қысқа жауап); «Category» — Dropdown (ашылмалы тізім: ${c.cats}); «Quantity» — Short answer; «Purchase date» — Date (күні); «Price» — Short answer; «Condition» — Linear scale (1-ден 5-ке дейінгі шкала). Форманың скриншотын жасап, төменге жүктеңіз.`)}`) +
-    card('<p><b>C2. Fill in the database (1 point).</b> Use “Preview” to enter these 2 records. Then open “RESPONSES” and click “Create spreadsheet”. Download this spreadsheet as .xlsx and upload it below too.' + k(`«Preview» арқылы осы 2 жазбаны енгізіңіз. Содан кейін «RESPONSES» ашып, «Create spreadsheet» басыңыз. Бұл кестені .xlsx етіп жүктеп алып, оны да төменге жүктеңіз.`) + '</p>' +
-      grid(['Question', 'Record 1', 'Record 2'], ['Item', 'Category', 'Quantity', 'Purchase date', 'Price (₸)', 'Condition (1–5)'].map((q, i) => [q, ...c.rec[i]]))) +
+    `<fieldset><legend><span class="q">C1</span>Build a form (1 point). Read the message and make the form for this person.${k('Форма құрастырыңыз (1 балл). Хабарламаны оқып, осы адамға форма жасаңыз.')}</legend>
+      <div class="brief">💬 “Hello! ${c.who}. I need a form with the name <b>${c.db}</b>. It must have 6 questions:
+        <ul><li><b>Item</b>: people type a name in one line.</li>
+        <li><b>Category</b>: people click, a list opens, and they choose one category.</li>
+        <li><b>Quantity</b>: people type one number.</li>
+        <li><b>Purchase date</b>: people choose a day in a calendar.</li>
+        <li><b>Price</b>: people type one number.</li>
+        <li><b>Condition</b>: people give a mark from 1 (bad) to 5 (like new).</li></ul>Thank you!”
+        ${k(`«Сәлеметсіз бе! ${c.whoK}. Маған <b>${c.db}</b> атты форма керек. Онда 6 сұрақ болсын. Item: атауын бір жолға жазады. Category: басқанда тізім ашылады, одан бір санатты таңдайды. Quantity: бір сан жазады. Purchase date: күнді күнтізбеден таңдайды. Price: бір сан жазады. Condition: 1-ден (нашар) 5-ке (жаңадай) дейін баға береді. Рақмет!»`)}</div>
+      <div class="gform"><b>Form name${k('Форманың атауы')}</b>${field('C1_1', null, 'C1: form name').replace('<input', '<input placeholder="Untitled form"')}</div>` +
+      FORM_Q.map((q, i) => `<div class="gform"><b>${i + 1}. ${q}</b>${field('C1_' + (i + 2), FORM_TYPES, `C1: question type for ${q}`).replace('<select', `<select data-type="${i}"`).replace('—', tr('Choose the question type', 'Сұрақ түрін таңдаңыз'))}<div data-view="${i}" inert></div></div>`).join('') + `</fieldset>
+    <fieldset><legend><span class="q">C2</span>Fill in the database (1 point). Use your form to enter these 2 records.${k('Дерекқорды толтырыңыз (1 балл). Өз формаңыз арқылы осы 2 жазбаны енгізіңіз.')}</legend>` +
+      grid(['Question', 'Record 1', 'Record 2'], ['Item', 'Category', 'Quantity', 'Purchase date (day.month.year)', 'Price (₸)', 'Condition (1–5)'].map((q, i) => [q, ...c.rec[i]])) +
+      `<br><div id="formFill" data-cats="${c.cats}">${FORM_Q.map((q, i) => `<div class="gform"><b>${q}</b><div data-view="${i}"><span class="hint">${tr('Choose the question type in C1', 'C1-де сұрақ түрін таңдаңыз')}</span></div></div>`).join('')}</div>
+      <p id="formMsg" role="alert"></p><button type="button" id="addRecord">${tr('Submit the record', 'Жазбаны жіберу')}</button>
+      <p><b>RESPONSES</b>${k('Жіберілген жазбалар осында шығады. Қате болса, «Жою» басып, қайта енгізіңіз.')}<span lang="en"> Your records appear here. If there is a mistake, click “Delete” and enter the record again.</span></p>
+      <div id="responses">${grid([...FORM_Q, ''], [])}</div><input type="hidden" name="C2_1"><input type="hidden" name="C2_2"></fieldset>` +
     card(`<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.${k(`Барлық 8 жазбасы бар файлды жүктеп алыңыз. Оны Google Drive-қа жүктеп, Google Sheets арқылы ашыңыз және атын «SOR_Surname» (SOR_Тегіңіз) деп өзгертіңіз. C3–C5 тапсырмаларын осы файлда орындаңыз.`)}</p><p><a href="${xlsx(9, v)}" download>Download ${xlsx(9, v)}</a></p>`) +
     card(`<b>C3. Sort (1 point).</b> In the file, create a filter and ${c.sort}.${k(`Файлда сүзгі құрып, ${c.sortK}.`)}`) +
     card(`<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than ${c.more}. Write how many rows you see:${k(`«Quantity» мәні ${c.more} санынан үлкен заттарды ғана көрсетіңіз. Қанша жол көріп тұрғаныңызды жазыңыз:`)}</p>` + field('C4_1', null, 'C4: number of rows')) +
@@ -648,6 +674,54 @@ const SOR = {
 };
 
 const $ = id => document.getElementById(id);
+
+// 9 класс, C1–C2: конструктор формы на сайте. C1_1 — название, C1_2…C1_7 — типы вопросов, C2_1 и C2_2 — записи.
+// form="none" у полей просмотра: они не входят в работу, не считаются в «Жауап берілді», и Enter в них её не отправляет.
+function control(type, group, q, cats) {
+  const attrs = `form="none" aria-label="${q}" autocomplete="off"`;
+  const picks = (kind, list) => `<div class="picks">${list.map(o => `<label><input type="${kind}" name="${group}" value="${o}" form="none"> ${o}</label>`).join('')}</div>`;
+  return {
+    'Short answer': `<input ${attrs} maxlength="40" placeholder="Short answer text">`,
+    'Paragraph': `<textarea ${attrs} maxlength="40" rows="3" placeholder="Long answer text"></textarea>`,
+    'Multiple choice': picks('radio', cats),
+    'Checkboxes': picks('checkbox', cats),
+    'Dropdown': `<select ${attrs}><option value="">Choose</option>${cats.map(o => `<option>${o}</option>`).join('')}</select>`,
+    'Linear scale': picks('radio', [1, 2, 3, 4, 5]),
+    'Date': `<input type="date" ${attrs}>`,
+    'Time': `<input type="time" ${attrs}>`,
+  }[type] || `<span class="hint">${tr('Choose the question type in C1', 'C1-де сұрақ түрін таңдаңыз')}</span>`;
+}
+
+function drawQuestion(i) {
+  const type = test.elements['C1_' + (i + 2)].value, cats = $('formFill').dataset.cats.split(', ');
+  document.querySelectorAll(`[data-view="${i}"]`).forEach((el, j) => { el.innerHTML = control(type, `view${j}_${i}`, FORM_Q[i], cats); });
+}
+
+const records = () => [1, 2].map(n => test.elements['C2_' + n].value).filter(Boolean);
+function setRecords(list) {
+  [1, 2].forEach(n => { test.elements['C2_' + n].value = list[n - 1] || ''; });
+  $('responses').innerHTML = grid([...FORM_Q, ''], list.map((r, i) => [...r.split('; ').map(esc), `<button type="button" data-del="${i}">${tr('Delete', 'Жою')}</button>`]));
+  $('addRecord').disabled = list.length === 2;
+  saveDraft();
+}
+
+function addRecord() {
+  const row = FORM_Q.map((_, i) => [...$('formFill').querySelector(`[data-view="${i}"]`).querySelectorAll('input, select, textarea')]
+    .filter(el => !/radio|checkbox/.test(el.type) || el.checked)
+    .map(el => el.type === 'date' ? el.value.split('-').reverse().join('.') : el.value.replace(/[;|\s]+/g, ' ').trim()).join(', '));
+  const empty = FORM_Q.filter((_, i) => !row[i]);
+  $('formMsg').textContent = empty.length ? tr('Fill in: ', 'Толтырыңыз: ') + empty.join(', ') : '';
+  if (empty.length) return;
+  setRecords([...records(), row.join('; ')]);
+  $('formFill').closest('.miss')?.classList.remove('miss');
+  FORM_Q.forEach((_, i) => drawQuestion(i));
+}
+
+$('questions').onchange = e => { if (e.target.dataset.type) drawQuestion(+e.target.dataset.type); };
+$('questions').onclick = e => {
+  if (e.target.id === 'addRecord') addRecord();
+  if (e.target.dataset.del) setRecords(records().filter((_, i) => i !== +e.target.dataset.del));
+};
 const start = $('start'), test = $('test'), files = $('files');
 let student, submissionId, sent = false, deadline, ticker, retry, busy = false, failures = 0;
 let picked = []; // файлы читаем сразу при выборе: { name, type, data }
@@ -803,7 +877,7 @@ test.onsubmit = e => {
   const given = answers();
   const empty = [...new Set([...test.elements].map(el => el.name).filter(Boolean))].filter(n => !given[n]?.trim());
   // У вопроса с вариантами подсвечиваем весь блок, у остальных само поле.
-  const missed = empty.map(n => test.querySelector(`[name="${n}"]`)).map(el => el.type === 'radio' ? el.closest('fieldset') : el);
+  const missed = empty.map(n => test.querySelector(`[name="${n}"]`)).map(el => /radio|hidden/.test(el.type) ? el.closest('fieldset') : el);
   missed.forEach(el => el.classList.add('miss'));
   const warn = (empty.length ? `${tr('Not answered', 'Жауапсыз')}: ${empty.length}. ` : '') + (picked.length ? '' : tr('No Part C files added. ', 'C бөлімінің файлдары қосылмаған. '));
   if (confirm(warn + tr('Send your work?', 'Жұмысты жіберу керек пе?'))) send();
