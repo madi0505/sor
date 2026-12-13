@@ -28,6 +28,7 @@
   tr:last-child td { border-bottom: 0; }
   th { background: #f4f7fb; color: #4b5563; font-size: 15px; }
   input:not([type=radio]), select, textarea { width: 100%; min-width: 68px; padding: 11px 12px; border: 1px solid #d0d6e0; border-radius: 10px; background: #fff; font: inherit; }
+  select { appearance: none; -webkit-appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235f6368' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 13px center; }
   input:not([type=radio]):focus, select:focus { border-color: #1a6ef5; }
   button { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #1a6ef5; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   button:hover { background: #155fd6; }
@@ -56,15 +57,39 @@
   #picked { padding: 0; list-style: none; }
   #picked li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; overflow-wrap: anywhere; }
   #picked button { width: auto; padding: 8px 14px; background: #eef1f5; color: #374151; }
-  .gform { margin-bottom: 14px; padding: 16px; border: 1px solid #e3e7ee; border-left: 5px solid #1a6ef5; border-radius: 12px; }
-  .gform > b { display: block; margin-bottom: 8px; }
-  .gform [data-view] { margin-top: 12px; }
   .brief { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: #fff8e6; }
   .brief ul { margin: 8px 0 0; padding-left: 22px; }
-  .picks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-  .picks input[type] { width: 20px; min-width: 0; height: 20px; margin: 0 4px 0 0; vertical-align: -4px; accent-color: #1a6ef5; }
-  .hint { color: #6b7280; }
-  #formMsg { color: #c0262d; font-weight: 600; }
+  /* Конструктор формы (9 класс): вид как в Google Forms */
+  .gf { padding: 14px; border-radius: 12px; background: #f0ebf8; }
+  #builder { display: grid; grid-template-columns: 1fr 48px; gap: 12px; align-items: start; }
+  .gf .gcard { margin-bottom: 12px; padding: 20px 22px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; }
+  .gf .gcard.top { border-top: 10px solid #673ab7; }
+  #builder .gcard.active { border-left: 6px solid #4285f4; padding-left: 17px; box-shadow: 0 2px 6px rgba(60, 64, 67, .25); }
+  .gf input:not([type=radio]):not([type=checkbox]), .gf textarea { padding: 8px 2px; border: 0; border-bottom: 1px solid #dadce0; border-radius: 0; background-color: transparent; }
+  .gf input:not([type=radio]):not([type=checkbox]):focus, .gf textarea:focus { outline: 0; border-bottom: 2px solid #673ab7; }
+  .gf input.gtitle { font-size: 28px; }
+  .gf .grow input.gname:not([type=radio]) { padding: 14px 12px; background-color: #f1f3f4; }
+  .gf .grow input.gname:not(:focus):not([type=radio]) { border-bottom-color: #80868b; }
+  .grow { display: grid; grid-template-columns: 1fr 210px; gap: 16px; align-items: center; margin-bottom: 14px; }
+  .gopt { display: grid; grid-template-columns: 22px 1fr 40px; gap: 8px; align-items: center; color: #5f6368; }
+  .gstub { width: 60%; padding: 8px 0; border-bottom: 1px dotted #9aa0a6; color: #70757a; }
+  .gscale { display: flex; gap: 8px; justify-content: space-around; text-align: center; }
+  .gscale label, .gscale span { display: grid; gap: 8px; justify-items: center; }
+  .gfoot { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 18px; padding-top: 12px; border-top: 1px solid #dadce0; }
+  .gf button { width: auto; padding: 10px 22px; border-radius: 4px; background: #673ab7; }
+  .gf button.gicon { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: transparent; color: #5f6368; font-size: 20px; }
+  .gf button.gicon:hover { background: #f1f3f4; }
+  .gf button.glink { padding: 8px 0; background: transparent; color: #673ab7; font-weight: 500; }
+  #gtools { position: sticky; top: 120px; padding: 4px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; box-shadow: 0 1px 4px rgba(60, 64, 67, .25); }
+  .gf input[type=radio], .gf input[type=checkbox] { width: 20px; min-width: 0; height: 20px; margin: 0; accent-color: #673ab7; }
+  #responses button { width: 36px; padding: 6px; background: #eef1f5; color: #374151; }
+  .gline { display: flex; gap: 12px; align-items: center; padding: 7px 0; }
+  .gq { display: block; margin-bottom: 12px; font-size: 18px; }
+  .gq i, #formMsg { color: #d93025; font-style: normal; }
+  .gswitch { display: flex; gap: 10px; align-items: center; margin-left: 10px; padding-left: 16px; border-left: 1px solid #dadce0; }
+  .gswitch input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 36px; height: 16px; border-radius: 8px; background: radial-gradient(circle at 8px, #fff 7px, #bdc1c6 8px); border: 1px solid #bdc1c6; cursor: pointer; }
+  .gswitch input[type=checkbox]:checked { background: radial-gradient(circle at 26px, #673ab7 7px, #d1c4e9 8px); border-color: #d1c4e9; }
+  @media (max-width: 640px) { .grow { grid-template-columns: 1fr; } .gf .gcard { padding: 16px 12px; } }
   #status { color: #c0262d; font-weight: 600; }
   .kk { display: block; margin-top: 3px; color: #6b7280; font-size: 15px; font-weight: 400; }
   legend .kk { font-size: 15px; }
@@ -160,7 +185,7 @@ const match = (id, text, head, pairs) => {
 };
 
 // Типы вопросов — как в меню Google Forms.
-const FORM_TYPES = ['Short answer', 'Paragraph', 'Multiple choice', 'Checkboxes', 'Dropdown', 'Linear scale', 'Date', 'Time'];
+const FORM_TYPES = { 'Short answer': '═', 'Paragraph': '≡', 'Multiple choice': '◉', 'Checkboxes': '☑', 'Dropdown': '▾', 'Linear scale': '⋯', 'Date': '▦', 'Time': '◷' };
 const FORM_Q = ['Item', 'Category', 'Quantity', 'Purchase date', 'Price', 'Condition'];
 
 // Казахский перевод вопросов частей A и B: английский текст → перевод.
@@ -652,20 +677,22 @@ const SOR = {
     `<fieldset><legend><span class="q">C1</span>Build a form (1 point). Read the message and make the form for this person.${k('Форма құрастырыңыз (1 балл). Хабарламаны оқып, осы адамға форма жасаңыз.')}</legend>
       <div class="brief">💬 “Hello! ${c.who}. I need a form with the name <b>${c.db}</b>. It must have 6 questions:
         <ul><li><b>Item</b>: people type a name in one line.</li>
-        <li><b>Category</b>: people click, a list opens, and they choose one category.</li>
+        <li><b>Category</b>: people click, a list opens, and they choose one category: ${c.cats}.</li>
         <li><b>Quantity</b>: people type one number.</li>
         <li><b>Purchase date</b>: people choose a day in a calendar.</li>
         <li><b>Price</b>: people type one number.</li>
         <li><b>Condition</b>: people give a mark from 1 (bad) to 5 (like new).</li></ul>Thank you!”
-        ${k(`«Сәлеметсіз бе! ${c.whoK}. Маған <b>${c.db}</b> атты форма керек. Онда 6 сұрақ болсын. Item: атауын бір жолға жазады. Category: басқанда тізім ашылады, одан бір санатты таңдайды. Quantity: бір сан жазады. Purchase date: күнді күнтізбеден таңдайды. Price: бір сан жазады. Condition: 1-ден (нашар) 5-ке (жаңадай) дейін баға береді. Рақмет!»`)}</div>
-      <div class="gform"><b>Form name${k('Форманың атауы')}</b>${field('C1_1', null, 'C1: form name').replace('<input', '<input placeholder="Untitled form"')}</div>` +
-      FORM_Q.map((q, i) => `<div class="gform"><b>${i + 1}. ${q}</b>${field('C1_' + (i + 2), FORM_TYPES, `C1: question type for ${q}`).replace('<select', `<select data-type="${i}"`).replace('—', tr('Choose the question type', 'Сұрақ түрін таңдаңыз'))}<div data-view="${i}" inert></div></div>`).join('') + `</fieldset>
-    <fieldset><legend><span class="q">C2</span>Fill in the database (1 point). Use your form to enter these 2 records.${k('Дерекқорды толтырыңыз (1 балл). Өз формаңыз арқылы осы 2 жазбаны енгізіңіз.')}</legend>` +
-      grid(['Question', 'Record 1', 'Record 2'], ['Item', 'Category', 'Quantity', 'Purchase date (day.month.year)', 'Price (₸)', 'Condition (1–5)'].map((q, i) => [q, ...c.rec[i]])) +
-      `<br><div id="formFill" data-cats="${c.cats}">${FORM_Q.map((q, i) => `<div class="gform"><b>${q}</b><div data-view="${i}"><span class="hint">${tr('Choose the question type in C1', 'C1-де сұрақ түрін таңдаңыз')}</span></div></div>`).join('')}</div>
-      <p id="formMsg" role="alert"></p><button type="button" id="addRecord">${tr('Submit the record', 'Жазбаны жіберу')}</button>
-      <p><b>RESPONSES</b>${k('Жіберілген жазбалар осында шығады. Қате болса, «Жою» басып, қайта енгізіңіз.')}<span lang="en"> Your records appear here. If there is a mistake, click “Delete” and enter the record again.</span></p>
-      <div id="responses">${grid([...FORM_Q, ''], [])}</div><input type="hidden" name="C2_1"><input type="hidden" name="C2_2"></fieldset>` +
+        ${k(`«Сәлеметсіз бе! ${c.whoK}. Маған <b>${c.db}</b> атты форма керек. Онда 6 сұрақ болсын. Item: атауын бір жолға жазады. Category: басқанда тізім ашылады, одан бір санатты таңдайды (${c.cats}). Quantity: бір сан жазады. Purchase date: күнді күнтізбеден таңдайды. Price: бір сан жазады. Condition: 1-ден (нашар) 5-ке (жаңадай) дейін баға береді. Рақмет!»`)}</div>
+      <p>Click ⊕ to add a question. Type the names exactly as in the message.${k('Сұрақ қосу үшін ⊕ басыңыз. Атауларды хабарламадағыдай дәл жазыңыз.')}</p>
+      <div class="gf" id="builder"><div>
+        <div class="gcard top"><input id="gtitle" class="gtitle" ${FREE} maxlength="60" placeholder="Untitled form" aria-label="Form name"><input ${FREE} maxlength="60" placeholder="Form description" aria-label="Form description"></div>
+        <div id="gquestions"></div></div>
+        <div id="gtools"><button type="button" class="gicon" data-do="add" aria-label="Add question" title="Add question" style="font-size:26px">⊕</button></div></div>
+      <input type="hidden" name="C1_1"></fieldset>
+    <fieldset><legend><span class="q">C2</span>Fill in the database (1 point). Use your form to enter these 2 records (dates are day.month.year).${k('Дерекқорды толтырыңыз (1 балл). Өз формаңыз арқылы осы 2 жазбаны енгізіңіз (күндер: күн.ай.жыл).')}</legend>` +
+      grid(['Question', 'Record 1', 'Record 2'], FORM_Q.map((q, i) => [q, ...c.rec[i]])) +
+      `<br><div class="gf"><div id="gpreview"></div><p id="formMsg" role="alert"></p><button type="button" id="gsubmit" data-do="submit">Submit</button></div>
+      <div id="responses" aria-live="polite"></div><input type="hidden" name="C2_1"><input type="hidden" name="C2_2"></fieldset>` +
     card(`<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.${k(`Барлық 8 жазбасы бар файлды жүктеп алыңыз. Оны Google Drive-қа жүктеп, Google Sheets арқылы ашыңыз және атын «SOR_Surname» (SOR_Тегіңіз) деп өзгертіңіз. C3–C5 тапсырмаларын осы файлда орындаңыз.`)}</p><p><a href="${xlsx(9, v)}" download>Download ${xlsx(9, v)}</a></p>`) +
     card(`<b>C3. Sort (1 point).</b> In the file, create a filter and ${c.sort}.${k(`Файлда сүзгі құрып, ${c.sortK}.`)}`) +
     card(`<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than ${c.more}. Write how many rows you see:${k(`«Quantity» мәні ${c.more} санынан үлкен заттарды ғана көрсетіңіз. Қанша жол көріп тұрғаныңызды жазыңыз:`)}</p>` + field('C4_1', null, 'C4: number of rows')) +
@@ -675,53 +702,127 @@ const SOR = {
 
 const $ = id => document.getElementById(id);
 
-// 9 класс, C1–C2: конструктор формы на сайте. C1_1 — название, C1_2…C1_7 — типы вопросов, C2_1 и C2_2 — записи.
-// form="none" у полей просмотра: они не входят в работу, не считаются в «Жауап берілді», и Enter в них её не отправляет.
-function control(type, group, q, cats) {
-  const attrs = `form="none" aria-label="${q}" autocomplete="off"`;
-  const picks = (kind, list) => `<div class="picks">${list.map(o => `<label><input type="${kind}" name="${group}" value="${o}" form="none"> ${o}</label>`).join('')}</div>`;
-  return {
-    'Short answer': `<input ${attrs} maxlength="40" placeholder="Short answer text">`,
-    'Paragraph': `<textarea ${attrs} maxlength="40" rows="3" placeholder="Long answer text"></textarea>`,
-    'Multiple choice': picks('radio', cats),
-    'Checkboxes': picks('checkbox', cats),
-    'Dropdown': `<select ${attrs}><option value="">Choose</option>${cats.map(o => `<option>${o}</option>`).join('')}</select>`,
-    'Linear scale': picks('radio', [1, 2, 3, 4, 5]),
-    'Date': `<input type="date" ${attrs}>`,
-    'Time': `<input type="time" ${attrs}>`,
-  }[type] || `<span class="hint">${tr('Choose the question type in C1', 'C1-де сұрақ түрін таңдаңыз')}</span>`;
+// 9 класс, C1–C2: конструктор формы в стиле Google Forms. Состояние живёт в gf, а в работу уходят скрытые поля:
+// C1_1 = «название | вопрос: тип (варианты) | …», C2_1 и C2_2 = записи. Всё внутри формы — только на английском.
+// form="none" у видимых полей: они не считаются в «Жауап берілді», и Enter в них не отправляет работу.
+const gf = { title: '', active: 0, next: 2, rows: [], qs: [{ id: 1, title: '', type: 'Multiple choice', opts: ['Option 1'], req: false }] };
+const hasOpts = q => /Multiple choice|Checkboxes|Dropdown/.test(q.type);
+const FREE = 'form="none" autocomplete="off" autocapitalize="off" spellcheck="false"';
+
+function drawBuilder() {
+  const body = (q, i) => hasOpts(q)
+    ? q.opts.map((o, j) => `<div class="gopt"><span>${{ Dropdown: j + 1 + '.', Checkboxes: '☐' }[q.type] || '○'}</span>` +
+        `<input ${FREE} maxlength="40" data-q="${i}" data-opt="${j}" value="${esc(o)}" aria-label="Option ${j + 1}">` +
+        (q.opts.length > 1 ? `<button type="button" class="gicon" data-do="delOpt" data-q="${i}" data-opt="${j}" aria-label="Remove option ${j + 1}" title="Remove">✕</button>` : '') + '</div>').join('') +
+      `<button type="button" class="glink" data-do="addOpt" data-q="${i}">Add option</button>`
+    : q.type === 'Linear scale' ? `<div class="gscale">${[1, 2, 3, 4, 5].map(n => `<span>${n}<span>○</span></span>`).join('')}</div>`
+    : `<div class="gstub">${{ 'Short answer': 'Short answer text', Paragraph: 'Long answer text', Date: 'Day, month, year 📅', Time: 'Time 🕒' }[q.type]}</div>`;
+  $('gquestions').innerHTML = gf.qs.map((q, i) => `<div class="gcard${i === gf.active ? ' active' : ''}" data-card="${i}">
+    <div class="grow"><input class="gname" ${FREE} maxlength="40" data-q="${i}" data-name value="${esc(q.title)}" placeholder="Untitled Question" aria-label="Question ${i + 1}">
+      <select form="none" data-q="${i}" data-type aria-label="Type of question ${i + 1}">${Object.entries(FORM_TYPES).map(([t, icon]) => `<option value="${t}"${t === q.type ? ' selected' : ''}>${icon}  ${t}</option>`).join('')}</select></div>
+    ${body(q, i)}
+    <div class="gfoot"><button type="button" class="gicon" data-do="copy" data-q="${i}" aria-label="Duplicate question ${i + 1}" title="Duplicate">⧉</button>
+      <button type="button" class="gicon" data-do="del" data-q="${i}" aria-label="Delete question ${i + 1}" title="Delete"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4h16M6 4V1h6v3M3 4l1 15h10l1-15M7 8v7M11 8v7"/></svg></button>
+      <label class="gswitch">Required <input type="checkbox" form="none" data-q="${i}" data-req${q.req ? ' checked' : ''}></label></div></div>`).join('');
+  drawPreview();
 }
 
-function drawQuestion(i) {
-  const type = test.elements['C1_' + (i + 2)].value, cats = $('formFill').dataset.cats.split(', ');
-  document.querySelectorAll(`[data-view="${i}"]`).forEach((el, j) => { el.innerHTML = control(type, `view${j}_${i}`, FORM_Q[i], cats); });
+// C2: та же форма глазами того, кто её заполняет.
+function drawPreview() {
+  const answer = q => {
+    const opts = q.opts.filter(o => o.trim()).map(esc), name = `name="gf${q.id}" form="none"`, label = `aria-label="${esc(q.title)}"`;
+    const line = kind => opts.map(o => `<label class="gline"><input type="${kind}" ${name} value="${o}"> ${o}</label>`).join('');
+    return {
+      'Short answer': () => `<input ${FREE} ${label} maxlength="40" placeholder="Your answer">`,
+      'Paragraph': () => `<textarea ${FREE} ${label} maxlength="40" rows="2" placeholder="Your answer"></textarea>`,
+      'Multiple choice': () => line('radio'),
+      'Checkboxes': () => line('checkbox'),
+      'Dropdown': () => `<select form="none" ${label}><option value="">Choose</option>${opts.map(o => `<option>${o}</option>`).join('')}</select>`,
+      'Linear scale': () => `<div class="gscale">${[1, 2, 3, 4, 5].map(n => `<label>${n}<input type="radio" ${name} value="${n}"></label>`).join('')}</div>`,
+      'Date': () => `<input type="date" form="none" ${label}>`,
+      'Time': () => `<input type="time" form="none" ${label}>`,
+    }[q.type]();
+  };
+  $('gpreview').innerHTML = `<div class="gcard top"><span class="gq" style="font-size:28px;margin:0">${esc(gf.title.trim() || 'Untitled form')}</span></div>` +
+    gf.qs.map(q => `<div class="gcard" data-answer="${q.id}"><span class="gq">${esc(q.title.trim() || 'Untitled Question')}${q.req ? ' <i>*</i>' : ''}</span>${answer(q)}</div>`).join('');
+  syncForm();
 }
 
-const records = () => [1, 2].map(n => test.elements['C2_' + n].value).filter(Boolean);
-function setRecords(list) {
-  [1, 2].forEach(n => { test.elements['C2_' + n].value = list[n - 1] || ''; });
-  $('responses').innerHTML = grid([...FORM_Q, ''], list.map((r, i) => [...r.split('; ').map(esc), `<button type="button" data-del="${i}">${tr('Delete', 'Жою')}</button>`]));
-  $('addRecord').disabled = list.length === 2;
+// Переносит форму и записи в скрытые поля работы.
+function syncForm() {
+  const clean = t => t.replace(/[|;:()]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const touched = gf.title.trim() || gf.qs.length !== 1 || gf.qs[0].title.trim();
+  test.elements.C1_1.value = touched ? [clean(gf.title), ...gf.qs.map(q => `${clean(q.title)}: ${q.type}` +
+    (hasOpts(q) ? ` (${q.opts.map(o => clean(o).replace(/,/g, ' ')).filter(Boolean).join(', ')})` : ''))].join(' | ') : '';
+  // Порядок ответов в записи — как в задании: вопрос ищем по названию, вопросы с опечаткой берём по очереди.
+  const same = (q, name) => q.title.trim().toLowerCase().startsWith(name.toLowerCase());
+  const spare = gf.qs.filter(q => !FORM_Q.some(name => same(q, name)));
+  const order = FORM_Q.map(name => gf.qs.find(q => same(q, name)) || spare.shift());
+  [0, 1].forEach(n => { test.elements['C2_' + (n + 1)].value = gf.rows[n] ? order.map(q => q ? clean(gf.rows[n][q.id] || '') : '').join('; ') : ''; });
+  $('responses').innerHTML = `<h3>Responses (${gf.rows.length})</h3>` + (gf.rows.length ? grid([...gf.qs.map(q => esc(q.title.trim() || 'Untitled Question')), ''],
+    gf.rows.map((r, i) => [...gf.qs.map(q => esc(r[q.id] || '')), `<button type="button" class="gicon" data-do="delRow" data-row="${i}" aria-label="Delete response ${i + 1}" title="Delete">✕</button>`])) : '<p>Waiting for responses</p>');
+  $('gsubmit').disabled = gf.rows.length === 2;
   saveDraft();
 }
 
-function addRecord() {
-  const row = FORM_Q.map((_, i) => [...$('formFill').querySelector(`[data-view="${i}"]`).querySelectorAll('input, select, textarea')]
-    .filter(el => !/radio|checkbox/.test(el.type) || el.checked)
-    .map(el => el.type === 'date' ? el.value.split('-').reverse().join('.') : el.value.replace(/[;|\s]+/g, ' ').trim()).join(', '));
-  const empty = FORM_Q.filter((_, i) => !row[i]);
-  $('formMsg').textContent = empty.length ? tr('Fill in: ', 'Толтырыңыз: ') + empty.join(', ') : '';
-  if (empty.length) return;
-  setRecords([...records(), row.join('; ')]);
-  $('formFill').closest('.miss')?.classList.remove('miss');
-  FORM_Q.forEach((_, i) => drawQuestion(i));
+function submitResponse() {
+  const row = {};
+  for (const q of gf.qs) {
+    row[q.id] = [...$('gpreview').querySelector(`[data-answer="${q.id}"]`).querySelectorAll('input, select, textarea')]
+      .filter(el => !/radio|checkbox/.test(el.type) || el.checked)
+      .map(el => el.type === 'date' ? el.value.split('-').reverse().join('.') : el.value.trim()).join(', ');
+  }
+  const missed = gf.qs.filter(q => q.req && !row[q.id]);
+  $('formMsg').textContent = missed.length ? 'This is a required question: ' + missed.map(q => q.title.trim() || 'Untitled Question').join(', ')
+    : Object.values(row).some(Boolean) ? '' : 'Fill in the form first.';
+  if ($('formMsg').textContent) return;
+  gf.rows.push(row);
+  $('gpreview').closest('.miss')?.classList.remove('miss');
+  drawPreview();
 }
 
-$('questions').onchange = e => { if (e.target.dataset.type) drawQuestion(+e.target.dataset.type); };
-$('questions').onclick = e => {
-  if (e.target.id === 'addRecord') addRecord();
-  if (e.target.dataset.del) setRecords(records().filter((_, i) => i !== +e.target.dataset.del));
+const ACTIONS = {
+  add: () => { gf.qs.splice(gf.active + 1, 0, { id: gf.next++, title: '', type: 'Multiple choice', opts: ['Option 1'], req: false }); gf.active = Math.min(gf.active + 1, gf.qs.length - 1); },
+  copy: i => { gf.qs.splice(i + 1, 0, { ...gf.qs[i], id: gf.next++, opts: [...gf.qs[i].opts] }); gf.active = i + 1; },
+  del: i => { gf.qs.splice(i, 1); gf.active = Math.max(0, Math.min(i, gf.qs.length - 1)); },
+  addOpt: i => gf.qs[i].opts.push('Option ' + (gf.qs[i].opts.length + 1)),
+  delOpt: (i, j) => gf.qs[i].opts.splice(j, 1),
 };
+$('questions').addEventListener('click', e => {
+  const b = e.target.closest('[data-do]');
+  if (!b) return;
+  const { do: what, q, opt, row } = b.dataset;
+  if (what === 'submit') return submitResponse();
+  if (what === 'delRow') { gf.rows.splice(+row, 1); return syncForm(); }
+  if (/add$|copy/.test(what) && gf.qs.length >= 12 || what === 'addOpt' && gf.qs[q].opts.length >= 10) return;
+  ACTIONS[what](+q, +opt);
+  drawBuilder();
+  if (what === 'add' || what === 'copy') $('gquestions').querySelector('.active .gname').focus();
+  if (what === 'addOpt') [...$('gquestions').querySelectorAll(`[data-q="${q}"][data-opt]:not(button)`)].at(-1).select();
+});
+$('questions').addEventListener('input', e => {
+  const { q, opt, name, type, req } = e.target.dataset;
+  if (e.target.id === 'gtitle') gf.title = e.target.value;
+  else if (q === undefined || type !== undefined) return;
+  else if (opt !== undefined) gf.qs[q].opts[opt] = e.target.value;
+  else if (name !== undefined) gf.qs[q].title = e.target.value;
+  else if (req !== undefined) gf.qs[q].req = e.target.checked;
+  drawPreview();
+});
+$('questions').addEventListener('change', e => {
+  const { q, type } = e.target.dataset;
+  if (type === undefined) return;
+  gf.qs[q].type = e.target.value;
+  drawBuilder();
+  $('gquestions').querySelector(`select[data-q="${q}"]`).focus();
+});
+// Активная карточка — та, с которой работают: новый вопрос встаёт сразу после неё.
+$('questions').addEventListener('focusin', e => {
+  const card = e.target.closest('[data-card]');
+  if (!card) return;
+  gf.active = +card.dataset.card;
+  for (const c of $('gquestions').children) c.classList.toggle('active', c === card);
+});
 const start = $('start'), test = $('test'), files = $('files');
 let student, submissionId, sent = false, deadline, ticker, retry, busy = false, failures = 0;
 let picked = []; // файлы читаем сразу при выборе: { name, type, data }
@@ -773,6 +874,7 @@ function begin(who, again) {
     `${student.name}, ${student.cls}, ${student.variant}-нұсқа. Қате болса, мұғалімді шақырыңыз. ` +
     'Бұл қойындыны жаппаңыз және жаңартпаңыз: жұмыс бірден аяқталады, қайта тапсыру мүмкін болмайды.');
   $('questions').innerHTML = A + variants[student.variant - 1]() + partC(student.variant);
+  if ($('gquestions')) drawBuilder();
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
   }
