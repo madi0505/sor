@@ -46,7 +46,14 @@
   #progress { color: #4b5563; font-size: 15px; }
   #timer { margin: 0; padding: 8px 16px; border-radius: 10px; background: #e8f0fe; color: #1a5fd8; font-weight: 600; }
   #timer::before { content: "⏱ "; }
-  #timer.low { background: #fdecec; color: #c0262d; }
+  /* Предупреждение висит под полосой поверх страницы: вопросы не сдвигаются, клики проходят сквозь него. */
+  #warn { position: absolute; top: calc(100% + 8px); left: 0; right: 0; padding: 14px 20px; border-radius: 14px; background: #ffe08a; color: #3d2c00; font-size: 20px; font-weight: 700; text-align: center; box-shadow: 0 8px 24px rgba(16, 24, 40, .25); pointer-events: none; }
+  #warn:empty { display: none; }
+  .alarm #bar { border-color: #b3141c; background: #c0262d; } .alarm #progress { color: #fff; } .alarm #warn { background: #c0262d; color: #fff; font-size: 24px; }
+  .alarm #timer { padding-block: 4px; background: #fff; color: #c0262d; font-size: 22px; font-weight: 800; } .alarm #timer::before { content: "🚨 "; }
+  #test.alarm::before { content: ""; position: fixed; inset: 0; z-index: 5; border: 8px solid #e0202a; pointer-events: none; animation: alarm 2s ease-in-out infinite; }
+  @keyframes alarm { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { #test.alarm::before { animation: none; } }
   .track { flex-basis: 100%; height: 8px; border-radius: 8px; background: #e9edf3; overflow: hidden; }
   @media (max-width: 500px) { #bar { padding: 12px 14px; } #progress { font-size: 13px; } #timer { padding: 6px 10px; font-size: 15px; } }
   #fill { width: 0; height: 100%; background: #1a6ef5; transition: width .3s; }
@@ -62,6 +69,7 @@
   .demo g { transition: transform .8s ease-in-out; }
   .demo [data-on]:not(.ln) { opacity: 0; transition: opacity .3s, transform .8s ease-in-out; } .demo [data-on].on { opacity: 1; }
   .demo .big text { font-size: 24px; } .demo .huge text { font-size: 30px; } .demo .small text { font-size: 11px; }
+  .demo .mid text { font-size: 19px; } .demo .soft rect { stroke: #e5e7eb; } .demo .lines rect { fill: none; stroke: #202124; stroke-width: 1.5; } .demo .sun rect { fill: #ffe58a; } .demo .fat text { font-size: 16px; font-weight: 900; }
   .demo .cell rect { rx: 0; } .demo .head rect { fill: #eef1f5; } .demo .dim text { fill: #9aa0a6; } .demo .ic text { font-size: 10px; fill: #188038; }
   .demo .hi rect { fill: #ffd54a; fill-opacity: .35; stroke: #f0a020; stroke-width: 2; }
   .demo .win rect { fill: #ffe58a; stroke: #f0a020; stroke-width: 3; }
@@ -80,9 +88,17 @@
   .link { position: relative; display: grid; grid-template-columns: 2fr 3fr; gap: clamp(44px, 12vw, 110px); }
   .link > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .link > div > b { color: #4b5563; font-size: 15px; }
-  .link button { flex: 1 0 auto; padding: 12px 14px; border: 2px solid #d0d6e0; background: #fff; color: #111827; font-weight: 500; text-align: left; overflow-wrap: anywhere; touch-action: pan-y; }
+  .link button { position: relative; flex: 1 0 auto; padding: 12px 14px; border: 2px solid #d0d6e0; background: #fff; color: #111827; font-weight: 500; text-align: left; overflow-wrap: anywhere; touch-action: pan-y; }
   .link button:hover { background: #f2f7ff; }
   .link button[aria-pressed=true] { border-color: #1a6ef5; background: #e8f0fe; }
+  /* Отверстие на краю карточки: отсюда и сюда ведут линию. Цвет кольца — как у рамки карточки. */
+  .link button::after { content: ""; position: absolute; top: 50%; box-sizing: border-box; width: 30px; height: 30px; border: 3px solid; border-color: inherit; border-radius: 50%; background: radial-gradient(circle, #6b7280 0 5px, #fff 5.5px); transform: translateY(-50%); transition: scale .15s; }
+  .link button[data-side="0"] { padding-right: 24px; } .link button[data-side="0"]::after { right: -17px; }
+  .link button[data-side="1"] { padding-left: 26px; } .link button[data-side="1"]::after { left: -17px; }
+  .link button:hover::after, .link button[aria-pressed=true]::after { border-color: #1a6ef5; background: radial-gradient(circle, #1a6ef5 0 6px, #fff 6.5px); scale: 1.2; }
+  .link:has([data-side="0"][aria-pressed=true]) [data-side="1"]::after, .link:has([data-side="1"][aria-pressed=true]) [data-side="0"]::after { border-color: #1a6ef5; animation: hole 1s ease-in-out infinite; }
+  @keyframes hole { 50% { scale: 1.3; } }
+  .lhint { margin: 0 0 12px; color: #4b5563; font-size: 16px; }
   .link svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; stroke-width: 3; }
   .spic { max-width: 520px; margin-bottom: 18px; border: 1px solid #c7cdd6; border-radius: 12px; overflow: hidden; background: #f9fbfd; }
   .spic > div:first-child { display: flex; gap: 10px; align-items: center; padding: 8px 12px; font-size: 16px; } .spic svg { width: 20px; height: 25px; }
@@ -116,8 +132,18 @@
   .tf label:has(:checked) { border-color: #1a6ef5; background: #1a6ef5; color: #fff; }
   .tf label:has(:checked) .kk { color: #fff; }
   .tf label:has(:focus-visible) { outline: 3px solid #f0a020; outline-offset: 2px; }
-  @media (max-width: 560px) { .tf { flex-direction: column; } .link { grid-template-columns: 1fr 1fr; gap: 36px; } .link button { padding: 10px 8px; font-size: 15px; } }
+  @media (max-width: 560px) { .tf { flex-direction: column; } .link { grid-template-columns: 5fr 7fr; gap: 42px; } .link button { padding: 10px 8px; font-size: 15px; } .link button::after { width: 26px; height: 26px; } .link button[data-side="0"] { padding-right: 16px; } .link button[data-side="0"]::after { right: -15px; } .link button[data-side="1"] { padding-left: 18px; } .link button[data-side="1"]::after { left: -15px; } }
   /* Порядок шагов: блоки с номерами */
+  .charts > p { margin: 0 0 12px; color: #4b5563; font-size: 16px; }
+  .ctray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 156px; margin-bottom: 18px; padding: 12px; border-radius: 14px; background: #f4f7fb; }
+  .crows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .crow { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e3e7ee; border-radius: 14px; text-align: center; }
+  .cslot { display: grid; min-height: 132px; } .cslot > * { grid-area: 1 / 1; }
+  .chole { border: 2px dashed #9aa3af; background: #fff; color: #9aa3af; font-size: 28px; } .chole:hover { background: #f2f7ff; } .cslot:has(.chart) .chole { visibility: hidden; }
+  .chart { position: relative; padding: 8px 6px; border: 2px solid #d0d6e0; background: #fff; color: #111827; font-size: 15px; line-height: 1.3; cursor: grab; touch-action: none; } .chart svg { display: block; width: 100%; height: 64px; margin-bottom: 4px; pointer-events: none; }
+  .chart:hover { background: #f2f7ff; } .chart[aria-pressed=true] { border-color: #1a6ef5; background: #e8f0fe; } .cslot .chart { border-color: #1a6ef5; }
+  @media (max-width: 560px) { .crows { grid-template-columns: none; } .crow { display: grid; grid-template-columns: minmax(0, 1fr) 130px; align-items: center; text-align: left; } .ctray { gap: 6px; padding: 6px; } .chart { padding: 8px 2px; font-size: 14px; } .chart span { font-size: 13px; } }
+  .chart.lift { z-index: 2; box-shadow: 0 10px 24px rgba(16, 24, 40, .28); cursor: grabbing; pointer-events: none; }
   .order { margin: 0; padding: 0; list-style: none; counter-reset: step; }
   .order li { --c: #1a6ef5; position: relative; display: flex; gap: 14px; align-items: center; margin-bottom: 26px; padding: 12px 14px; border: 2px solid var(--c); border-radius: 14px; background: color-mix(in srgb, var(--c) 8%, #fff); cursor: grab; counter-increment: step; }
   .order li:nth-child(2) { --c: #0f766e; } .order li:nth-child(3) { --c: #188038; } .order li:nth-child(4) { --c: #a16207; } .order li:nth-child(5) { --c: #d9480f; } .order li:nth-child(6) { --c: #9c36b5; }
@@ -170,6 +196,18 @@
   #xtabs button[aria-pressed=true] { border-color: #188038; background: #188038; color: #fff; }
   #xtask { margin-bottom: 14px; padding: 16px 18px; border-radius: 12px; background: #eef7f0; }
   .help { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: #eef7f0; } #xtask .help { margin-bottom: 0; background: #fff; }
+  .vid summary { display: flex; justify-content: space-between; list-style: none; } .vid summary::-webkit-details-marker { display: none; }
+  .vid summary::after { content: "▶"; } .vid[open] summary::after { content: "✕"; } .vid summary span[lang] { margin-right: 8px; }
+  legend + .vid + * { clear: both; }
+  .duo .vid { width: min(280px, 100%); margin-bottom: 0; }
+  /* Широкий экран: подсказка стоит справа от карточки с вопросом, в части C — справа внутри задания. */
+  @media (min-width: 1240px) {
+    fieldset:has(> .vid) { position: relative; }
+    fieldset > .vid { position: absolute; top: 0; left: calc(100% + 14px); width: min(260px, (100vw - 788px) / 2 - 36px); margin: 0; padding: 8px 10px; border: 1px solid #cfe5d5; font-size: 14px; }
+    fieldset > .vid .demo { margin-top: 6px; font-size: 16px; }
+    #xtask [data-task]:has(> .vid) { position: relative; padding-right: 350px; } #xtask [data-task]:has(> .vid[open]) { min-height: 190px; }
+    #xtask .vid { position: absolute; top: 0; right: 0; width: 330px; margin: 0; padding: 8px 10px; font-size: 14px; } #xtask .vid .demo { margin-top: 6px; }
+  }
   .help summary { cursor: pointer; font-weight: 600; color: #188038; }
   .help ul { margin: 8px 0 0; padding-left: 24px; } .help li { margin-bottom: 8px; }
   .xs { position: relative; isolation: isolate; border: 1px solid #c7cdd6; border-radius: 12px; background: #f9fbfd; color: #1f1f1f; font: 14px/1.4 "Google Sans", Roboto, Arial, sans-serif; }
@@ -248,7 +286,7 @@
   </form>
 
   <form id="test" hidden>
-    <div id="bar"><span id="progress"></span><p id="timer" role="timer"></p><div class="track"><div id="fill"></div></div></div>
+    <div id="bar"><span id="progress"></span><p id="timer" role="timer"></p><div class="track"><div id="fill"></div></div><div id="warn" role="alert"></div></div>
     <p id="who"></p>
     <div id="questions"></div>
     <p id="status" role="alert"></p>
@@ -310,8 +348,8 @@ const grid = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<t
 
 // Таблица, где последний столбец заполняет ученик: список opts или свободный ввод. Строки перемешаны, имя поля — исходный номер строки.
 // side — то, что стоит справа от вопросов.
-const table = (id, text, head, rows, opts, before = '', side = '') => `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>${side && '<div class="duo"><div>'}${before}` +
-  grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(c => esc(c) + kk(c)), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + (side && `</div>${side}</div>`) + '</fieldset>';
+const table = (id, text, head, rows, opts, before = '', side = '') => `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>${side ? '<div class="duo"><div>' : before.includes('help vid') ? '' : opts === TF ? DEMO.tf : opts === SU ? DEMO.su : DEMO.type}${before}` +
+  grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(c => esc(c) + kk(c)), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + (side && `</div><div>${side}${DEMO.sheet}</div></div>`) + '</fieldset>';
 
 // Сопоставление линиями: pairs[i] = [термин, его значение]. Ответ лежит в скрытом поле термина:
 // номер верной пары, поэтому в ключе всегда 1, 2, 3… С opts ответ — само слово из opts (B2 7 класса).
@@ -320,6 +358,7 @@ const match = (id, text, head, pairs, opts) => {
   const column = (side, list) => `<div><b>${head[side]}</b>${list.map(n => [n, pairs[n - 1]?.[side] ?? n]).map(([n, t]) => `<button type="button" data-side="${side}" data-n="${n}"><span>${esc(t)}${side ? kk(t) : ''}</span></button>`).join('')}</div>`;
   return `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>
     ${DEMO.lines}
+    <p class="lhint">🔗 ${all3('Ведите линию от кружка к кружку.', 'Дөңгелекшеден дөңгелекшеге сызық жүргізіңіз.', 'Draw a line from circle to circle.')}</p>
     <div class="link">${column(0, left)}${column(1, right)}<svg aria-hidden="true"></svg>${pairs.map((_, i) => `<input type="hidden" name="${id}_${i + 1}">`).join('')}</div></fieldset>`;
 };
 
@@ -329,6 +368,17 @@ const order = (id, text, rows) => `<fieldset><legend><span class="q">${id}</span
   ${DEMO.order}
   <ol class="order">${shuffle(rows.map(([t], i) => `<li data-n="${i + 1}"><span class="otext">${esc(t)}${kk(t)}</span><span class="omove"><button type="button" data-move="up" aria-label="Move up">▲</button><button type="button" data-move="down" aria-label="Move down">▼</button></span><span class="ogrip" aria-hidden="true">⠿</span></li>`)).join('')}</ol>
   ${rows.map((_, i) => `<input type="hidden" name="${id}_${i + 1}">`).join('')}</fieldset>`;
+
+// Диаграммы-картинки: каждую ставят в клетку рядом с ситуацией — перетащить или нажать картинку, потом клетку.
+// Ответ (line, bar, pie) лежит в скрытом поле клетки.
+const CHARTS = {
+  line: ['Line chart', 'Сызықтық диаграмма', 'Линейный график', '<path d="M14 6v58h92" fill="none" stroke="#9aa3af" stroke-width="2"/><path d="M18 52l20-16 18 8 20-24 24-8" fill="none" stroke="#1a6ef5" stroke-width="4" stroke-linejoin="round"/><g fill="#1a6ef5"><circle cx="18" cy="52" r="4"/><circle cx="38" cy="36" r="4"/><circle cx="56" cy="44" r="4"/><circle cx="76" cy="20" r="4"/><circle cx="100" cy="12" r="4"/></g>'],
+  bar: ['Bar chart', 'Бағанды диаграмма', 'Столбчатая диаграмма', '<path d="M14 6v58h92" fill="none" stroke="#9aa3af" stroke-width="2"/><path d="M22 34h14v29H22z" fill="#1a6ef5"/><path d="M43 14h14v49H43z" fill="#188038"/><path d="M64 44h14v19H64z" fill="#f0a020"/><path d="M85 24h14v39H85z" fill="#9c36b5"/>'],
+  pie: ['Pie chart', 'Дөңгелек диаграмма', 'Круговая диаграмма', '<circle cx="60" cy="35" r="30" fill="#1a6ef5"/><path d="M60 35V5a30 30 0 0 1 26 45z" fill="#f0a020"/><path d="M60 35l26 15a30 30 0 0 1-41 11z" fill="#188038"/>'] };
+const charts = (id, text, rows) => `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>${DEMO.charts}<div class="charts">
+  <p>👆 ${all3('Перетащите картинку в пустую клетку. Или нажмите на картинку, потом на клетку.', 'Суретті бос ұяшыққа сүйреңіз. Немесе суретті, содан кейін ұяшықты басыңыз.', 'Drag a picture into an empty box. Or click the picture, then the box.')}</p>
+  <div class="ctray">${shuffle(Object.entries(CHARTS)).map(([v, [en, kz, ru, pic]]) => `<button type="button" class="chart" data-v="${v}" aria-pressed="false"><svg viewBox="0 0 120 70" aria-hidden="true">${pic}</svg>${en}${k(kz, ru)}</button>`).join('')}</div>
+  <div class="crows">${shuffle(rows.map(([t], i) => `<div class="crow"><span>${esc(t)}${kk(t)}</span><div class="cslot"><button type="button" class="chole" aria-label="${esc('Empty box: ' + t)}">?</button><input type="hidden" name="${id}_${i + 1}"></div></div>`)).join('')}</div></div></fieldset>`;
 
 // Типы вопросов — как в меню Google Forms.
 const FORM_TYPES = { 'Short answer': '═', 'Paragraph': '≡', 'Multiple choice': '◉', 'Checkboxes': '☑', 'Dropdown': '▾', 'Linear scale': '⋯', 'Date': '▦', 'Time': '◷' };
@@ -516,7 +566,7 @@ const WORDS = {
   "Click “New” → “Google Forms” → “Blank form”": ["«New» → «Google Forms» → «Blank form» (Бос форма) басу", "Нажать «New» → «Google Forms» → «Blank form» (Пустая форма)"],
   "Fill in the form in “Preview” mode": ["Форманы «Preview» (Алдын ала қарау) режимінде толтыру", "Заполнить форму в режиме «Preview» (Предпросмотр)"],
   "Click “Untitled form” and type the name “Add new book”": ["«Untitled form» басып, «Add new book» атауын жазу", "Нажать «Untitled form» и ввести название «Add new book»"],
-  "Choose the best chart (1 point) for each situation.": ["Әр жағдайға ең қолайлы диаграмманы таңдаңыз (1 балл).", "Выберите лучшую диаграмму для каждой ситуации (1 балл)."],
+  "Put the best chart (1 point) next to each situation.": ["Әр жағдайдың жанына ең қолайлы диаграмманы қойыңыз (1 балл).", "Поставьте рядом с каждой ситуацией подходящую диаграмму (1 балл)."],
   "The temperature in Almaty every day for 10 days": ["Алматыдағы 10 күн бойғы күнделікті температура", "Температура в Алматы каждый день в течение 10 дней"],
   "What part of all library books each genre takes (the whole = 100%)": ["Кітапхананың барлық кітаптарының қанша бөлігін әр жанр алады (тұтас = 100%)", "Какую часть всех книг библиотеки занимает каждый жанр (целое = 100%)"],
   "Comparing the number of students in classes 8A, 8B, 8C and 8D": ["8A, 8B, 8C және 8D сыныптарындағы оқушылар санын салыстыру", "Сравнение числа учеников в классах 8A, 8B, 8C и 8D"],
@@ -614,20 +664,44 @@ const all3 = (ru, kz, en) => `<span lang="kk">${kz}</span><span lang="ru">${ru}<
 const tabs = (first, ...names) => `<p class="xask">👇 ${all3(...['Часть C, задания', 'C бөлімі, тапсырмалар', 'Part C, tasks'].map(t => `${t} C${first}–C${first + names.length - 1}`))}. ${all3('Откройте и выполните каждое', 'Әрқайсысын ашып, орындаңыз', 'Open and do each one')}:</p>
       <div id="xtabs">${names.map((name, i) => `<button type="button" data-tab="${first + i}"><b>${all3('Задание C' + (first + i), `C${first + i} тапсырмасы`, 'Task C' + (first + i))}</b><small>${all3(...name)}</small></button>`).join('')}</div>`;
 const task = (n, html) => `<div data-task="${n}" hidden>${html}</div>`;
-const task7 = (n, text, kazakh, russian, ...help) => `<div data-task="${n}" hidden>${text}${k(kazakh, russian)}
+const task7 = (n, text, kazakh, russian, ...help) => `<div data-task="${n}" hidden>${text}${k(kazakh, russian)}${n === 1 ? DEMO.formula : DEMO.format}
   <details class="help"><summary>${HELP}</summary><ul>${help.map(([e, ...q]) => `<li>${e}${k(...q)}</li>`).join('')}</ul></details></div>`;
 
 // Подсказки-мультики без текста. Кадры сменяет play(): курсор идёт по точкам «x,y» («*» — кнопка мышки нажата),
 // data-on="2-5" — элемент виден в кадрах 2–5, data-at="3:0,50" — с кадра 3 сдвинут на (0, 50).
-const demo = (height, cursor, svg, ...note) => `<details class="help" open><summary><span lang="kk">Мысал: қалай жасау керек</span><span lang="ru">Пример: как делать</span><span lang="en">Example: how to do it</span></summary>
+const demo = (height, cursor, svg, ...note) => `<details class="help vid" open><summary><span lang="kk">🎬 Видео-көмек</span><span lang="ru">🎬 Видео-подсказка</span><span lang="en">🎬 Video hint</span></summary>
   <svg class="demo" viewBox="0 0 360 ${height}" data-cursor="${cursor}" aria-hidden="true">${svg}<g class="cur"><circle r="13"/><path d="M0 0v19l5-4 3 7 4-2-3-7h6z"/></g></svg>${note.length ? `<p>${note[0]}${k(note[1], note[2])}</p>` : ''}</details>`;
 const part = (inner, on, at, css = '') => `<g class="${css}"${on ? ` data-on="${on}"` : ''}${at ? ` data-at="${at}"` : ''}>${inner}</g>`;
 const box = (x, y, w, h, text = '', css = '', on = '', at = '') => part(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text x="${x + w / 2}" y="${y + h / 2}">${text}</text>`, on, at, css);
 const rows3 = (list, y = 62) => list.map(([a, b, on, at], i) => box(10, y + 28 * i, 110, 28, a, 'cell', on, at) + box(120, y + 28 * i, 90, 28, b, 'cell', on, at)).join('');
+// Простые подсказки: на узком экране, где они стоят над вопросом, сначала закрыты.
+const easy = html => html.replace('help vid', 'help vid easy');
+const choose = (q, yes, no) => easy(demo(96, '330,70 195,46* 330,70 330,70', box(10, 24, 120, 44, q, 'big') + box(150, 24, 90, 44, yes, 'mid') + box(250, 24, 90, 44, no, 'mid') + box(150, 24, 90, 44, yes, 'mid btn', '1-')));
 const DEMO = {
-  lines: demo(130, '180,118 88,36* 262,96* 262,96 88,96* 262,36* 262,36 300,118',
+  type: easy(demo(96, '335,70 250,46* 335,70 335,70 335,70', box(10, 24, 130, 44, '2 + 3', 'big') + box(180, 24, 150, 44) + box(180, 24, 150, 44, '|', 'big new', '1') + box(180, 24, 150, 44, '5', 'big new', '2-'))),
+  tf: choose('2 > 1', 'True', 'False'),
+  su: choose('🚲 + ⛑️', 'Safe', 'Unsafe'),
+  charts: demo(168, '180,150 85,31* 275,135* 275,135 275,31* 85,135* 85,135 180,150',
+    box(40, 68, 90, 40, '🐝', 'big') + box(230, 68, 90, 40, '🐰', 'big') + box(40, 110, 90, 50, '?', 'big dim') + box(230, 110, 90, 50, '?', 'big dim') +
+    box(40, 6, 90, 50, '🥕', 'big up', '', '2:190,104') + box(230, 6, 90, 50, '🍯', 'big up', '', '5:-190,104')),
+  sheet: demo(118, '340,90 65,23* 65,23 300,60 300,60 300,60',
+    Array.from({ length: 9 }, (_, i) => box(10 + 110 * (i % 3), 6 + 34 * Math.floor(i / 3), 110, 34, '', 'cell')).join('') +
+    box(10, 6, 110, 34, '', 'cell new', '1') + box(10, 6, 110, 34, '=2+2', 'cell mid new', '2-3') + box(10, 6, 110, 34, '4', 'cell mid ok', '4-') + box(150, 44, 120, 40, 'Enter ↵', 'mid ask', '3')),
+  func: demo(132, '340,104 85,110* 55,20* 55,76* 300,110 300,110 300,110',
+    [4, 2, 9].map((n, i) => box(10, 6 + 28 * i, 90, 28, n, 'cell')).join('') + box(10, 94, 150, 30, '', 'cell') +
+    box(10, 6, 90, 84, '', 'hi', '3-4') + box(10, 94, 150, 30, '=MIN(', 'cell new', '1') + box(10, 94, 150, 30, '=MIN(A1', 'cell new', '2') + box(10, 94, 150, 30, '=MIN(A1:A3)', 'cell new', '3-4') +
+    box(10, 94, 150, 30, '2', 'cell ok', '5-') + box(190, 94, 90, 30, 'Enter ↵', 'ask', '4')),
+  format: demo(136, '330,108 47,60* 195,60* 141,20* 27,20* 47,60* 195,116* 103,20* 47,88* 195,88* 65,20* 330,108 330,108',
+    ['B', '🎨', '⊞', '⇥⇤'].map((t, i) => box(10 + 38 * i, 6, 34, 28, t)).join('') +
+    ['Toys', '', '', 'Name', 'Price', 'Sum', 'Ball', 5, 9].map((t, i) => box(10 + 74 * (i % 3), 46 + 28 * Math.floor(i / 3), 74, 28, t, 'cell soft')).join('') +
+    box(10, 46, 222, 28, 'Toys', 'cell soft', '3') + box(10, 46, 222, 28, 'Toys', 'cell soft fat', '4-') +
+    part(['Name', 'Price', 'Sum'].map((t, i) => box(10 + 74 * i, 74, 74, 28, t, 'cell sun')).join(''), '10-') +
+    part(box(10, 46, 222, 28, '', 'cell lines') + [0, 1, 2, 3, 4, 5].map(i => box(10 + 74 * (i % 3), 74 + 28 * Math.floor(i / 3), 74, 28, '', 'cell lines')).join(''), '7-') +
+    box(10, 46, 222, 28, '', 'hi', '2-4') + box(10, 46, 222, 84, '', 'hi', '6-7') + box(10, 74, 222, 28, '', 'hi', '9-10')),
+  lines: demo(130, '180,118 100,36* 260,96* 260,96 100,96* 260,36* 260,36 300,118',
     box(10, 14, 90, 44, '🐝', 'big') + box(10, 74, 90, 44, '🐰', 'big') + box(260, 14, 90, 44, '🥕', 'big') + box(260, 74, 90, 44, '🍯', 'big') +
-    '<path class="ln" pathLength="1" d="M100 36L260 96" data-on="2-"/><path class="ln two" pathLength="1" d="M100 96L260 36" data-on="5-"/>'),
+    '<path class="ln" pathLength="1" d="M100 36L260 96" data-on="2-"/><path class="ln two" pathLength="1" d="M100 96L260 36" data-on="5-"/>' +
+    [[100, 36], [100, 96], [260, 36], [260, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" style="fill:#fff;stroke:#1a6ef5;stroke-width:2.5"/><circle cx="${x}" cy="${y}" r="3" style="fill:#1a6ef5"/>`).join('')),
   order: demo(168, '325,90 230,30* 230,138* 230,138 325,150 325,150 325,150',
     [1, 2, 3].map(n => `<circle class="c${n}" cx="28" cy="${30 + 54 * (n - 1)}" r="17"/><text class="num" x="28" y="${30 + 54 * (n - 1)}">${n}</text>`).join('') +
     box(60, 62, 240, 44, '🌱', 'big', '', '2:0,-54') + box(60, 116, 240, 44, '🌿', 'big', '', '2:0,-54') + box(60, 8, 240, 44, '🌳', 'big up', '', '2:0,108') +
@@ -825,7 +899,7 @@ const SOR = {
     `<fieldset class="wide"><legend><span class="q">C1–C2</span>Online spreadsheet. Do 2 tasks in this table. Everything is saved automatically.${k('Онлайн кесте. Осы кестеде 2 тапсырма орындаңыз. Бәрі өзі сақталады.', 'Онлайн-таблица. Выполните в ней 2 задания. Всё сохраняется само.')}</legend>
       ${tabs(1, ['Формула', 'Формула', 'Formula'], ['Функции', 'Функциялар', 'Functions'])}<div id="xtask">` +
     task(1, '<b>C1. Formula (2 points).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.' + k(`D3 ұяшығына Total = Price × Quantity формуласын жазыңыз. Оны D4:D7-ге көшіріңіз.`, 'В ячейке D3 напишите формулу Total = Price × Quantity. Скопируйте её в D4:D7.') + DEMO.formula) +
-    task(2, `<b>C2. Functions (3 points).</b> Under the table, use functions to find:<ul><li>the sum of Quantity (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX).</li></ul>${k('Кестенің астында функциялар арқылы табыңыз: Quantity қосындысын (SUM); орташа Price мәнін (AVERAGE); ең үлкен Quantity мәнін (MAX).', 'Под таблицей с помощью функций найдите: сумму Quantity (SUM); среднее Price (AVERAGE); наибольшее Quantity (MAX).')}<p>${all3('Пример', 'Мысал', 'Example')}: <b>=MIN(B3:B7)</b></p>`) + `</div>${sheetUI(8)}</fieldset>`;
+    task(2, `<b>C2. Functions (3 points).</b> Under the table, use functions to find:<ul><li>the sum of Quantity (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX).</li></ul>${k('Кестенің астында функциялар арқылы табыңыз: Quantity қосындысын (SUM); орташа Price мәнін (AVERAGE); ең үлкен Quantity мәнін (MAX).', 'Под таблицей с помощью функций найдите: сумму Quantity (SUM); среднее Price (AVERAGE); наибольшее Quantity (MAX).')}<p>${all3('Пример', 'Мысал', 'Example')}: <b>=MIN(B3:B7)</b></p>${DEMO.func}`) + `</div>${sheetUI(8)}</fieldset>`;
   }],
 
   9: ['Databases', [() =>
@@ -846,10 +920,10 @@ const SOR = {
       ['Click “New” → “Google Forms” → “Blank form”'],
       ['Fill in the form in “Preview” mode'],
       ['Click “Untitled form” and type the name “Add new book”']]) +
-    table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
+    charts('B3', 'Put the best chart (1 point) next to each situation.', [
       ['The temperature in Almaty every day for 10 days'],
       ['What part of all library books each genre takes (the whole = 100%)'],
-      ['Comparing the number of students in classes 8A, 8B, 8C and 8D']], ['line', 'bar', 'pie']) +
+      ['Comparing the number of students in classes 8A, 8B, 8C and 8D']]) +
     table('B4', 'Read the pivot table (2 points). The table shows SUM of Quantity of books by Genre (rows) and Popularity rate (columns).', ['Question', 'Answer'], [
       ['How many Classical books have popularity rate 5?'],
       ['Which genre has the most books with popularity rate 3?']], null,
@@ -872,10 +946,10 @@ const SOR = {
       ['Choose “Filter by condition” → “Greater than” and type 5'],
       ['Select the data with the headings'],
       ['Click the filter icon in the column “Quantity”']]) +
-    table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
+    charts('B3', 'Put the best chart (1 point) next to each situation.', [
       ['The number of museum visitors every month for one year'],
       ['Comparing the heights of five mountains'],
-      ['What part of the class chose each favourite sport (the whole = 100%)']], ['line', 'bar', 'pie']) +
+      ['What part of the class chose each favourite sport (the whole = 100%)']]) +
     table('B4', 'Read the pivot table (2 points). The table shows SUM of Students in school clubs by Club (rows) and Class (columns).', ['Question', 'Answer'], [
       ['How many students from 9B go to the Chess club?'],
       ['Which club has the most students from 9A?']], null,
@@ -898,10 +972,10 @@ const SOR = {
       ['In “Chart type” choose “Pie chart”'],
       ['Select the data for the chart with the headings'],
       ['Type the chart title in “Customise”']]) +
-    table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
+    charts('B3', 'Put the best chart (1 point) next to each situation.', [
       ['How the price of bread changed every year for 10 years'],
       ['What part of the day you spend sleeping, studying and playing (the whole = 100%)'],
-      ['Comparing the number of books in four school libraries']], ['line', 'bar', 'pie']) +
+      ['Comparing the number of books in four school libraries']]) +
     table('B4', 'Read the pivot table (2 points). The table shows SUM of Bottles sold in the school cafe by Product (rows) and Month (columns).', ['Question', 'Answer'], [
       ['How many bottles of Water were sold in November?'],
       ['Which product sold the most bottles in September?']], null,
@@ -948,7 +1022,7 @@ const opposite = (a, b) => a && b && a.parentNode.parentNode === b.parentNode.pa
 function drawLinks(box, pointer) {
   const o = box.getBoundingClientRect();
   const end = b => { const r = b.getBoundingClientRect(); return [(b.dataset.side === '0' ? r.right : r.left) - o.left, r.top + r.height / 2 - o.top]; };
-  const line = ([x1, y1], [x2, y2], color) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}"/><circle cx="${x1}" cy="${y1}" r="5" fill="${color}"/><circle cx="${x2}" cy="${y2}" r="5" fill="${color}"/>`;
+  const line = ([x1, y1], [x2, y2], color) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}"/><circle cx="${x1}" cy="${y1}" r="7" fill="${color}"/><circle cx="${x2}" cy="${y2}" r="7" fill="${color}"/>`;
   const find = (side, n) => box.querySelector(`[data-side="${side}"][data-n="${n}"]`);
   for (const b of box.querySelectorAll('button')) { b.style.borderColor = ''; b.ariaDescription = ''; b.setAttribute('aria-pressed', b === held); }
   box.querySelector('svg').innerHTML = [...box.querySelectorAll('input')].map((input, i) => {
@@ -1001,6 +1075,52 @@ $('questions').addEventListener('click', e => {
   if (opposite(held, b)) connect(held, b);
   else hold(held === b ? null : b);
 });
+// ----- Диаграммы B3 9 класса: картинка переезжает в клетку, прежняя картинка клетки — на её место.
+let chartDrag = null; // { card, x, y, moved }
+const chartPick = card => $('questions').querySelectorAll('.chart').forEach(x => x.setAttribute('aria-pressed', x === card));
+function chartPut(card, to) {
+  const old = to.matches('.cslot') && to.querySelector('.chart');
+  if (old && old !== card) card.parentNode.append(old);
+  to.append(card);
+  chartPick(null);
+  const box = to.closest('.charts');
+  for (const slot of box.querySelectorAll('.cslot')) slot.querySelector('input').value = slot.querySelector('.chart')?.dataset.v || '';
+  box.closest('.miss')?.classList.remove('miss');
+  saveDraft();
+}
+$('questions').addEventListener('pointerdown', e => {
+  const card = e.target.closest('.chart');
+  if (card && !e.button) chartDrag = { card, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (!chartDrag) return;
+  const { card, x, y } = chartDrag, dx = e.clientX - x, dy = e.clientY - y;
+  if (!chartDrag.moved && Math.hypot(dx, dy) < 6) return;
+  chartDrag.moved = true;
+  card.classList.add('lift');
+  card.style.transform = `translate(${dx}px, ${dy}px)`;
+});
+function chartDrop(e) {
+  if (!chartDrag) return;
+  const { card, moved } = chartDrag;
+  chartDrag = null;
+  if (!moved) return; // простое нажатие обработает click
+  const to = e.type === 'pointerup' && document.elementFromPoint(e.clientX, e.clientY)?.closest('.cslot, .crow, .ctray');
+  card.classList.remove('lift');
+  card.style.transform = '';
+  if (to) chartPut(card, to.querySelector('.cslot') || to);
+  card.dataset.dragged = 1; // click сразу после перетаскивания не считается
+  setTimeout(() => delete card.dataset.dragged);
+}
+addEventListener('pointerup', chartDrop);
+addEventListener('pointercancel', chartDrop);
+$('questions').addEventListener('click', e => {
+  const card = e.target.closest('.chart'), slot = e.target.closest('.cslot'), picked = $('questions').querySelector('.chart[aria-pressed=true]');
+  if (card?.dataset.dragged || !card && !slot) return;
+  if (picked && slot && picked !== card) return chartPut(picked, slot);
+  if (card) chartPick(picked === card ? null : card);
+});
+
 const linkSizes = new ResizeObserver(list => { for (const box of new Set(list.map(x => x.target.closest('.link')))) if (box) drawLinks(box); });
 
 // Перестановка блоков в заданиях на порядок. lifted = { li, grab } — блок в руке и место, за которое его взяли.
@@ -1907,6 +2027,7 @@ function begin(who, again) {
   $('timer').before($('langs')); // полоса с таймером всегда на виду
   setLang();
   $('questions').innerHTML = A + variants[student.variant - 1]() + partC(student.variant);
+  if (!matchMedia('(min-width: 1240px)').matches) for (const d of document.querySelectorAll('.easy')) d.open = false;
   if ($('gquestions')) drawBuilder();
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
@@ -1942,6 +2063,22 @@ function blocked(lock) {
 }
 
 
+// Предупреждения о времени: на 30-й и 20-й минуте жёлтое, на 10-й, 5-й и 1-й — аварийное. Каждое видно 20 секунд.
+const WARN_AT = [1, 5, 10, 20, 30];
+let warned, warnEnd = 0;
+function warnTime(left, done) {
+  const mark = left > 0 ? WARN_AT.find(m => left <= m * 60) : undefined;
+  test.classList.toggle('alarm', mark <= 10);
+  if (mark !== warned) {
+    warned = mark;
+    warnEnd = Date.now() + 20000;
+    const min = Math.ceil(left / 60);
+    $('warn').innerHTML = !mark ? '' : mark > 10
+      ? '⏰ ' + all3(`Осталось ${min} мин. Отвечено: ${done}.`, `${min} минут қалды. Жауап берілді: ${done}.`, `${min} min left. Answered: ${done}.`)
+      : '🚨 ' + all3(`ВНИМАНИЕ! Осталось ${min} мин! Проверьте ответы и отправьте работу!`, `НАЗАР АУДАРЫҢЫЗ! ${min} минут қалды! Жауаптарды тексеріп, жұмысты жіберіңіз!`, `ATTENTION! ${min} min left! Check your answers and send your work!`);
+  } else if (Date.now() > warnEnd) $('warn').textContent = '';
+}
+
 const timeUp = () => Date.now() >= deadline;
 
 function tick() {
@@ -1951,9 +2088,8 @@ function tick() {
   $('fill').style.width = 100 * filled / names.length + '%';
   const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   const timer = $('timer');
-  timer.classList.toggle('low', left <= 300);
-  timer.textContent = `${tr('Time left', 'Қалды', 'Осталось')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
-    (left > 300 ? '' : tr('. Check your answers and send your work.', '. Жауаптарды тексеріп, жұмысты жіберіңіз.', '. Проверьте ответы и отправьте работу.'));
+  timer.textContent = `${tr('Time left', 'Қалды', 'Осталось')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  warnTime(left, `${filled} / ${names.length}`);
   if (!timeUp()) return;
   clearInterval(ticker);
   timer.textContent = reopened
@@ -1999,6 +2135,7 @@ async function send() {
     const res = await (await fetch(SCRIPT_URL, { method: 'POST', body, signal: abort.signal })).json();
     if (!res.ok) throw new Error(res.error);
     sent = $('calc').hidden = true;
+    test.classList.remove('alarm');
     clearInterval(ticker);
     clearTimeout(retry);
     try { localStorage.removeItem(draftKey()); } catch { /* черновика и не было */ }
