@@ -32,7 +32,6 @@
   input:not([type=radio]):focus, select:focus { border-color: #1a6ef5; }
   button { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #1a6ef5; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   button:hover { background: #155fd6; }
-  a[download] { display: block; padding: 14px; border: 1px solid #1a6ef5; border-radius: 12px; background: #f2f7ff; color: #1a5fd8; font-weight: 600; text-align: center; text-decoration: none; }
   button:disabled { opacity: .6; cursor: wait; }
   main { -webkit-user-select: none; user-select: none; }
   input, select, textarea { -webkit-user-select: text; user-select: text; }
@@ -52,16 +51,78 @@
   @media (max-width: 500px) { #bar { padding: 12px 14px; } #progress { font-size: 13px; } #timer { padding: 6px 10px; font-size: 15px; } }
   #fill { width: 0; height: 100%; background: #1a6ef5; transition: width .3s; }
   .miss { outline: 3px solid #d92d20; outline-offset: 2px; }
-  #files { color: transparent; } /* прячет «Файл не выбран»: список добавленных ниже */
-  #files::file-selector-button { padding: 10px 16px; border: 1px solid #d0d6e0; border-radius: 10px; background: #fff; color: #111827; font: inherit; cursor: pointer; }
-  #picked { padding: 0; list-style: none; }
-  #picked li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 0; overflow-wrap: anywhere; }
-  #picked button { width: auto; padding: 8px 14px; background: #eef1f5; color: #374151; }
   .brief { margin: 0 0 18px; padding: 14px 18px; border-radius: 12px; background: #fff8e6; }
   .brief ul { margin: 8px 0 0; padding-left: 22px; }
+  .help > p { margin: 8px 0 0; font-weight: 600; text-align: center; }
+  /* Мультики-подсказки */
+  .demo { display: block; width: 100%; max-width: 480px; margin: 10px auto 0; overflow: hidden; pointer-events: none; font-size: 13px; font-weight: 600; }
+  .demo text { text-anchor: middle; dominant-baseline: central; fill: #374151; }
+  .demo rect { fill: #fff; stroke: #c7cdd6; }
+  .demo:not([data-f]) .cur { opacity: 0; }
+  .demo g { transition: transform .8s ease-in-out; }
+  .demo [data-on]:not(.ln) { opacity: 0; transition: opacity .3s, transform .8s ease-in-out; } .demo [data-on].on { opacity: 1; }
+  .demo .big text { font-size: 24px; } .demo .huge text { font-size: 30px; } .demo .small text { font-size: 11px; }
+  .demo .cell rect { rx: 0; } .demo .head rect { fill: #eef1f5; } .demo .dim text { fill: #9aa0a6; } .demo .ic text { font-size: 10px; fill: #188038; }
+  .demo .hi rect { fill: #ffd54a; fill-opacity: .35; stroke: #f0a020; stroke-width: 2; }
+  .demo .win rect { fill: #ffe58a; stroke: #f0a020; stroke-width: 3; }
+  .demo .ask rect, .demo .new rect, .demo .menu rect { fill: #e8f0fe; stroke: #1a6ef5; stroke-width: 2; }
+  .demo .ok rect { fill: #cdebd0; stroke: #188038; stroke-width: 2; } .demo text.ok { font-size: 34px; fill: #188038; } .demo .no { font-size: 24px; fill: #d92d20; }
+  .demo .btn rect { fill: #1a6ef5; stroke: none; } .demo .btn text, .demo .num { fill: #fff; } .demo .num { font-size: 18px; } .demo .num.s { font-size: 12px; }
+  .demo .top rect { stroke: #673ab7; stroke-width: 2; } .demo .fly rect { fill: #ffe58a; stroke: #f0a020; } .demo .up rect { stroke: #1a6ef5; stroke-width: 2; }
+  .demo .c1 { fill: #1a6ef5; } .demo .c2 { fill: #0f766e; } .demo .c3 { fill: #188038; }
+  .demo .ln { fill: none; stroke: #1a6ef5; stroke-width: 4; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; } .demo .ln.two { stroke: #d9480f; }
+  .demo .ln.on { stroke-dashoffset: 0; transition: stroke-dashoffset .8s ease-in-out; }
+  .demo .cur path { fill: #111827; stroke: #fff; stroke-width: 1.5; } .demo .cur circle { fill: #f0a020; opacity: 0; transition: opacity .2s .6s; } .demo .cur.press circle { opacity: .55; }
+  .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 16px; }
+  .types span { display: grid; gap: 6px; justify-items: center; padding: 10px 6px; border: 1px solid #d1c4e9; border-radius: 10px; background: #faf8fe; font-size: 14px; text-align: center; }
+  .types b { display: grid; place-items: center; min-height: 52px; color: #673ab7; font-size: 16px; }
+  /* Соединение линиями */
+  .link { position: relative; display: grid; grid-template-columns: 2fr 3fr; gap: clamp(44px, 12vw, 110px); }
+  .link > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .link > div > b { color: #4b5563; font-size: 15px; }
+  .link button { flex: 1 0 auto; padding: 12px 14px; border: 2px solid #d0d6e0; background: #fff; color: #111827; font-weight: 500; text-align: left; overflow-wrap: anywhere; touch-action: pan-y; }
+  .link button:hover { background: #f2f7ff; }
+  .link button[aria-pressed=true] { border-color: #1a6ef5; background: #e8f0fe; }
+  .link svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; stroke-width: 3; }
+  .spic { max-width: 520px; margin-bottom: 18px; border: 1px solid #c7cdd6; border-radius: 12px; overflow: hidden; background: #f9fbfd; }
+  .spic > div:first-child { display: flex; gap: 10px; align-items: center; padding: 8px 12px; font-size: 16px; } .spic svg { width: 20px; height: 25px; }
+  .spic table { table-layout: fixed; border: 0; border-collapse: collapse; border-radius: 0; background: #fff; }
+  .spic th, .spic td, .spic tr:last-child td { padding: 6px 8px; border: 1px solid #d5d8dd; text-align: right; white-space: nowrap; }
+  .spic th, .spic tr td:first-child { background: #f0f3f7; color: #444746; font-size: 14px; font-weight: 600; text-align: center; } .spic th:first-child { width: 44px; } .spic th:nth-child(2) { width: 40%; }
+  .spic td b { display: block; color: #1a6ef5; text-align: center; }
+  /* Калькулятор справа: вне формы, поэтому в ответы не попадает */
+  #calc { position: fixed; right: 16px; bottom: 16px; z-index: 6; border: 1px solid #c7d7f5; border-radius: 14px; background: #fff; box-shadow: 0 6px 24px rgba(16, 24, 40, .22); user-select: none; -webkit-user-select: none; }
+  #calc summary { padding: 12px 18px; color: #1a5fd8; font-weight: 600; cursor: pointer; }
+  #calcOut { display: block; width: 252px; min-height: 48px; margin: 0 14px 10px; padding: 8px 12px; border-radius: 10px; background: #f1f5fb; font-size: 22px; text-align: right; overflow-wrap: anywhere; }
+  #calcKeys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 14px 14px; }
+  #calcKeys button { padding: 9px 0; background: #eef1f6; color: #111827; font-size: 19px; } #calcKeys button:not(.eq):hover { background: #dfe5ee; }
+  #calcKeys .op { background: #e1ebfd; color: #1a5fd8; } #calcKeys .eq { grid-column: span 2; background: #1a6ef5; color: #fff; }
+  #test { padding-bottom: 72px; } /* кнопка калькулятора не закрывает «Отправить» */
+  .tf { display: flex; gap: 8px; }
+  .tf label { position: relative; min-width: 92px; padding: 10px 12px; border: 2px solid #d0d6e0; border-radius: 12px; background: #fff; font-weight: 600; text-align: center; cursor: pointer; }
+  .tf .kk { margin: 0; font-size: 13px; }
+  .tf input { position: absolute; opacity: 0; }
+  .tf label:hover { background: #f2f7ff; }
+  .tf label:has(:checked) { border-color: #1a6ef5; background: #1a6ef5; color: #fff; }
+  .tf label:has(:checked) .kk { color: #fff; }
+  .tf label:has(:focus-visible) { outline: 3px solid #f0a020; outline-offset: 2px; }
+  @media (max-width: 560px) { .tf { flex-direction: column; } .link { grid-template-columns: 1fr 1fr; gap: 36px; } .link button { padding: 10px 8px; font-size: 15px; } }
+  /* Порядок шагов: блоки с номерами */
+  .order { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .order li { --c: #1a6ef5; position: relative; display: flex; gap: 14px; align-items: center; margin-bottom: 26px; padding: 12px 14px; border: 2px solid var(--c); border-radius: 14px; background: color-mix(in srgb, var(--c) 8%, #fff); cursor: grab; counter-increment: step; }
+  .order li:nth-child(2) { --c: #0f766e; } .order li:nth-child(3) { --c: #188038; } .order li:nth-child(4) { --c: #a16207; } .order li:nth-child(5) { --c: #d9480f; } .order li:nth-child(6) { --c: #9c36b5; }
+  .order li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff; font-size: 22px; font-weight: 700; }
+  .order li:not(:last-child)::after { content: "↓"; position: absolute; left: 24px; bottom: -28px; width: 24px; color: var(--c); font-size: 20px; font-weight: 700; line-height: 26px; text-align: center; }
+  .order li:last-child { margin-bottom: 0; }
+  .order li.lift { z-index: 1; box-shadow: 0 10px 24px rgba(16, 24, 40, .28); cursor: grabbing; } .order li.lift::after { content: none; }
+  .otext { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .omove { flex: none; display: grid; gap: 4px; }
+  .omove button { width: 38px; padding: 4px 0; border-radius: 8px; background: var(--c); font-size: 14px; } .omove button:hover { background: var(--c); filter: brightness(.88); }
+  .order li:first-child [data-move=up], .order li:last-child [data-move=down] { visibility: hidden; }
+  .ogrip { flex: none; padding: 8px 2px; color: var(--c); font-size: 24px; touch-action: none; } /* на телефоне тянут за этот значок, остальное прокручивает страницу */
   /* Конструктор формы (9 класс): вид как в Google Forms */
   .gf { padding: 14px; border-radius: 12px; background: #f0ebf8; }
-  #builder { display: grid; grid-template-columns: 1fr 48px; gap: 12px; align-items: start; }
+  #builder { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 12px; align-items: start; }
   .gf .gcard { margin-bottom: 12px; padding: 20px 22px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; }
   .gf .gcard.top { border-top: 10px solid #673ab7; }
   #builder .gcard.active { border-left: 6px solid #4285f4; padding-left: 17px; box-shadow: 0 2px 6px rgba(60, 64, 67, .25); }
@@ -90,43 +151,59 @@
   .gswitch input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 36px; height: 16px; border-radius: 8px; background: radial-gradient(circle at 8px, #fff 7px, #bdc1c6 8px); border: 1px solid #bdc1c6; cursor: pointer; }
   .gswitch input[type=checkbox]:checked { background: radial-gradient(circle at 26px, #673ab7 7px, #d1c4e9 8px); border-color: #d1c4e9; }
   @media (max-width: 640px) { .grow { grid-template-columns: 1fr; } .gf .gcard { padding: 16px 12px; } }
-  /* Онлайн-таблица (7 класс): вид как в Google Sheets */
-  #xtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 12px; }
+  /* Онлайн-таблица: вид как в Google Sheets */
+  .wide { margin-inline: calc((100% - max(100%, min(1240px, 100vw - 48px))) / 2); }
+  .xask { margin: 0 0 8px; font-weight: 600; }
+  #xtabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  #xtabs small { display: block; margin-top: 2px; font-weight: 400; }
   #xtabs button { padding: 10px; border: 1px solid #d0d6e0; background: #fff; color: #374151; }
   #xtabs button[aria-pressed=true] { border-color: #188038; background: #188038; color: #fff; }
   #xtask { margin-bottom: 14px; padding: 16px 18px; border-radius: 12px; background: #eef7f0; }
-  #xtask details { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: #fff; }
-  #xtask summary { cursor: pointer; font-weight: 600; color: #188038; }
-  #xtask ul { margin: 8px 0 0; padding-left: 20px; } #xtask li { margin-bottom: 8px; }
-  .xs { border: 1px solid #c7cdd6; border-radius: 10px; overflow: hidden; background: #fff; }
-  .xbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; background: #f1f4f9; border-bottom: 1px solid #dadce0; font-size: 15px; }
-  .xbar[hidden] { display: none; }
-  .xs button { width: auto; padding: 7px 11px; border: 1px solid #d0d6e0; border-radius: 6px; background: #fff; color: #202124; font-size: 15px; font-weight: 500; }
-  .xs button:hover { background: #e6f4ea; }
-  .xs button.xhue { width: 30px; height: 30px; padding: 0; }
-  .xs select, .xs .xbar input#xnum { width: auto; padding-top: 6px; padding-bottom: 6px; border-radius: 6px; font-size: 15px; }
-  .xs .xbar input#xnum { width: 80px; }
-  .xbar label { display: flex; gap: 6px; align-items: center; }
+  .help { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: #eef7f0; } #xtask .help { margin-bottom: 0; background: #fff; }
+  .help summary { cursor: pointer; font-weight: 600; color: #188038; }
+  .help ul { margin: 8px 0 0; padding-left: 24px; } .help li { margin-bottom: 8px; }
+  .xs { position: relative; isolation: isolate; border: 1px solid #c7cdd6; border-radius: 12px; background: #f9fbfd; color: #1f1f1f; font: 14px/1.4 "Google Sans", Roboto, Arial, sans-serif; }
+  .xs button { width: auto; padding: 5px 9px; border-radius: 6px; background: transparent; color: #1f1f1f; font: inherit; }
+  .xs button:hover, .xs button[aria-pressed=true] { background: #e3e8ef; }
+  .xtop { display: flex; gap: 12px; align-items: center; padding: 10px 14px 4px; } .xtop b { padding-left: 9px; font-size: 18px; font-weight: 400; }
+  .xbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 12px 8px; padding: 4px 12px; border-radius: 24px; background: #edf2fa; }
+  .xbar button { display: grid; place-items: center; min-width: 34px; height: 32px; font-size: 15px; } .xbar hr { width: 1px; height: 20px; margin: 0 4px; border: 0; background: #c7c7c7; }
+  .xs select, .xs input:not([type=radio]) { width: auto; padding-top: 6px; padding-bottom: 6px; border-radius: 6px; font-size: 14px; }
+  .xcf:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px; border-top: 1px solid #dadce0; background: #fff; } .xcf input#xnum { width: 90px; } .xcf label { display: flex; gap: 6px; align-items: center; }
+  .xs button.xgo { padding: 7px 18px; background: #188038; color: #fff; }
   #xrules { width: 100%; margin: 0; padding: 0; list-style: none; } #xrules li { display: flex; gap: 10px; align-items: center; padding: 3px 0; }
-  .xfx { display: grid; grid-template-columns: 64px 1fr; align-items: center; border-bottom: 1px solid #dadce0; }
-  .xfx b { text-align: center; }
-  .xs .xfx input#xfx { border: 0; border-left: 1px solid #dadce0; border-radius: 0; padding: 8px 12px; font-size: 16px; }
-  #xgrid { touch-action: pan-x; cursor: cell; outline-offset: -3px; }
-  #xgrid table { border: 0; border-radius: 0; border-collapse: collapse; table-layout: fixed; min-width: 520px; }
-  #xgrid th { height: 26px; padding: 0; border: 1px solid #c7cdd6; background: #f8f9fa; text-align: center; font-weight: 500; }
-  #xgrid th.on { background: #d3e3fd; }
-  #xgrid td { position: relative; height: 34px; padding: 0 8px; border: 1px solid #e1e3e6; font-size: 16px; white-space: nowrap; }
+  .xfx { display: grid; grid-template-columns: 96px 34px 1fr; align-items: center; border-top: 1px solid #dadce0; background: #fff; }
+  .xfx b { padding-left: 14px; border-right: 1px solid #dadce0; font-weight: 400; } .xfx i { color: #80868b; font-family: Georgia, serif; text-align: center; }
+  .xs .xfx input#xfx { width: 100%; border: 0; border-radius: 0; padding: 7px 8px; font-size: 14px; }
+  .xmain { display: flex; border-top: 1px solid #c0c0c0; background: #fff; }
+  #xgrid { position: relative; flex: 1; min-width: 0; touch-action: pan-x; cursor: cell; outline: 0; } /* фокус виден по синей рамке ячейки */
+  #xgrid table { width: 100%; min-width: 1010px; border: 0; border-radius: 0; border-collapse: collapse; table-layout: fixed; }
+  #xgrid th { height: 26px; padding: 0; border: 1px solid #c0c0c0; border-top: 0; background: #fff; color: #444746; text-align: center; font-size: 12px; font-weight: 400; }
+  #xgrid th.on { background: #d3e3fd; color: #041e49; font-weight: 700; }
+  #xgrid td { position: relative; height: 28px; padding: 0 5px; border: 1px solid #e1e1e1; font: 14px Arial, sans-serif; white-space: nowrap; }
   #xgrid td.num { text-align: right; } #xgrid td.mid { text-align: center; } #xgrid td.err { color: #c0262d; }
   #xgrid td.bd { border: 1px solid #202124; }
-  #xgrid tr.ice > * { border-bottom: 4px solid #9aa0a6; }
-  #xgrid td.sel { box-shadow: inset 0 0 0 99px rgba(26, 115, 232, .13); }
-  #xgrid td.act { outline: 2px solid #1a73e8; outline-offset: -2px; }
+  #xgrid tr.ice > * { border-bottom: 4px solid #b7b7b7; }
+  #xgrid td.sel { box-shadow: inset 0 0 0 99px rgba(14, 101, 235, .1); }
+  #xgrid td.act { outline: 2px solid #0b57d0; outline-offset: -2px; }
   #xgrid td.fill { box-shadow: inset 0 0 0 99px rgba(24, 128, 56, .16); }
-  #xgrid td i { position: absolute; right: -2px; bottom: -2px; z-index: 1; width: 12px; height: 12px; border: 2px solid #fff; background: #1a73e8; cursor: crosshair; }
-  #xgrid td input#xcell { position: absolute; inset: 0; z-index: 2; width: 100%; min-width: 190px; height: 100%; padding: 0 7px; border: 2px solid #1a73e8; border-radius: 0; font-size: 16px; }
+  #xgrid td i { position: absolute; right: -5px; bottom: -5px; z-index: 1; width: 11px; height: 11px; border: 1px solid #fff; border-radius: 50%; background: #0b57d0; cursor: crosshair; }
+  #xgrid td input#xcell { position: absolute; inset: 0; z-index: 2; width: 100%; min-width: 260px; height: 100%; padding: 0 4px; border: 2px solid #0b57d0; border-radius: 0; outline: 0; font: 14px Arial, sans-serif; }
+  #xgrid .xflt { position: absolute; right: 2px; top: 3px; width: 22px; height: 20px; border-radius: 4px; background: #e6f4ea; color: #188038; font-size: 11px; line-height: 20px; text-align: center; cursor: pointer; } #xgrid .xflt.on { background: #188038; color: #fff; }
+  #xchart { position: absolute; left: 320px; top: 46px; width: 430px; padding: 8px; border: 1px solid #c7cdd6; background: #fff; box-shadow: 0 2px 8px rgba(60, 64, 67, .2); } #xchart svg { display: block; width: 100%; font: 12px Arial, sans-serif; }
+  #xside:not([hidden]) { display: grid; flex: 0 0 230px; gap: 12px; align-content: start; padding: 14px; border-left: 1px solid #c0c0c0; } #xside h3 { margin: 0; font-size: 16px; font-weight: 500; } #xside label { display: grid; gap: 4px; } #xside select { width: 100%; }
+  #xsheets { display: flex; gap: 2px; overflow-x: auto; padding: 0 46px; border-top: 1px solid #c0c0c0; }
+  #xsheets button { flex: none; padding: 9px 16px; border-radius: 0; } #xsheets button[aria-pressed=true] { background: #e1e9f7; color: #0b57d0; font-weight: 700; }
+  #xpop:not([hidden]) { position: absolute; z-index: 5; display: grid; gap: 2px; min-width: 210px; padding: 8px; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgba(60, 64, 67, .35); }
+  #xpop > button:not(.xgo) { display: flex; gap: 24px; justify-content: space-between; text-align: left; } #xpop kbd { color: #80868b; font: inherit; } #xpop hr { width: 100%; margin: 6px 0; border: 0; border-top: 1px solid #dadce0; }
+  #xpop label { display: grid; gap: 4px; padding: 0 4px; } #xpop input, #xpop .xgo { margin: 6px 4px 0; }
+  .xhues { display: flex; gap: 8px; } .xs .xhues button { width: 32px; height: 32px; padding: 0; border: 1px solid #c7cdd6; border-radius: 50%; }
+  .xanswers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  @media (max-width: 700px) { .xmain { flex-direction: column; } #xside:not([hidden]) { flex: none; border-top: 1px solid #c0c0c0; border-left: 0; } }
+  .demo .dot { fill: #0b57d0; stroke: #fff; }
   #xmsg { min-height: 26px; margin: 8px 0 12px; color: #b3261e; font-size: 15px; }
   #status { color: #c0262d; font-weight: 600; }
-  .kk { display: block; margin-top: 3px; color: #6b7280; font-size: 15px; font-weight: 400; }
+  span.kk { display: block; margin-top: 3px; color: #6b7280; font-size: 15px; font-weight: 400; }
   legend .kk { font-size: 15px; }
   body.kk [lang]:not([lang=kk]), body.ru [lang]:not([lang=ru]), body.en [lang]:not([lang=en]) { display: none; }
   #langs:not([hidden]) { display: flex; gap: 8px; margin: 0 0 20px; }
@@ -155,7 +232,7 @@
       </select>
     </label>
     <p><span lang="kk">Жұмысқа 40 минут беріледі. Уақыт «Бастау» батырмасын басқанда басталады. Уақыт біткенде жауаптар өздігінен жіберіледі.</span><span lang="ru">На работу даётся 40 минут. Время начинается, когда вы нажимаете «Начать». Когда время закончится, ответы отправятся сами.</span><span lang="en">You have 40 minutes. The time starts when you click “Start”. When the time is over, your answers are sent automatically.</span></p>
-    <p><b><span lang="kk">«Жіберілді» деген жазу шыққанша қойындыны жаппаңыз және жаңартпаңыз. Жапсаңыз, жұмыс бірден аяқталып, файлдарсыз жіберіледі, ал БЖБ-ны қайта тапсыру мүмкін болмайды.</span><span lang="ru">Не закрывайте и не обновляйте вкладку, пока не увидите «Отправлено». Если закрыть её, работа сразу закончится и отправится без файлов, а сдать СОР ещё раз будет нельзя.</span><span lang="en">Do not close or reload this tab until you see “Sent”. If you close it, your work ends at once and is sent without files, and you cannot take the test again.</span></b></p>
+    <p><b><span lang="kk">«Жіберілді» деген жазу шыққанша қойындыны жаппаңыз және жаңартпаңыз. Жапсаңыз, жұмыс бірден аяқталып, жіберіледі, ал БЖБ-ны қайта тапсыру мүмкін болмайды.</span><span lang="ru">Не закрывайте и не обновляйте вкладку, пока не увидите «Отправлено». Если закрыть её, работа сразу закончится и отправится, а сдать СОР ещё раз будет нельзя.</span><span lang="en">Do not close or reload this tab until you see “Sent”. If you close it, your work ends at once and is sent, and you cannot take the test again.</span></b></p>
     <button><span lang="kk">Бастау</span><span lang="ru">Начать</span><span lang="en">Start</span></button>
   </form>
 
@@ -163,16 +240,15 @@
     <div id="bar"><span id="progress"></span><p id="timer" role="timer"></p><div class="track"><div id="fill"></div></div></div>
     <p id="who"></p>
     <div id="questions"></div>
-    <div class="card" id="fileCard">
-      <label for="files"><b><span lang="kk">C бөлімінің файлдары</span><span lang="ru">Файлы части C</span><span lang="en">Part C files</span></b></label>
-      <p><span lang="kk">Word немесе Excel: файлды сақтаңыз. Google Docs немесе Sheets: File → Download → .docx немесе .xlsx. Содан кейін файлдарды осында қосыңыз, бәрін бірден немесе бір-бірлеп. 5 файлға дейін, әрқайсысы 5 МБ-қа дейін: xlsx, docx, pdf, png, jpg. Файлды кейін өзгертсеңіз, оны қайта қосыңыз.</span><span lang="ru">Word или Excel: сохраните файл. Google Docs или Sheets: File → Download → .docx или .xlsx. Затем добавьте файлы здесь, все сразу или по одному. До 5 файлов, каждый до 5 МБ: xlsx, docx, pdf, png, jpg. Если потом измените файл, добавьте его ещё раз.</span><span lang="en">Word or Excel: save the file. Google Docs or Sheets: File → Download → .docx or .xlsx. Then add the files here, all at once or one by one. Up to 5 files, each up to 5 MB: xlsx, docx, pdf, png, jpg. If you change a file later, add it again.</span></p>
-      <input id="files" type="file" multiple accept=".xlsx,.docx,.pdf,.png,.jpg,.jpeg">
-      <ul id="picked" aria-live="polite"></ul>
-    </div>
     <p id="status" role="alert"></p>
     <button id="sendButton"></button>
   </form>
 </main>
+<details id="calc" hidden>
+  <summary>🧮 <span lang="kk">Калькулятор</span><span lang="ru">Калькулятор</span><span lang="en">Calculator</span></summary>
+  <output id="calcOut" aria-live="polite">0</output>
+  <div id="calcKeys"></div>
+</details>
 
 <script>
 // Вставьте сюда URL веб-приложения Apps Script (заканчивается на /exec)
@@ -202,7 +278,14 @@ const radio = (id, text, ...opts) => `<fieldset><legend><span class="q">${id}</s
     `<label class="opt"><input type="radio" name="${id}_1" value="${value}"> ${'abcd'[j]}) ${esc(o)}${kk(o)}</label>`).join('') + '</fieldset>';
 
 // opts: строки или пары [value, текст на экране]
-const field = (name, opts, label) => opts
+const SHEET_ICON = '<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M3 0h17l10 10v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#1fa463"/><path d="M20 0l10 10H20z" fill="#87ceac"/><path d="M7 18h16v12H7zM7 24h16M15 18v12" fill="none" stroke="#fff" stroke-width="2"/></svg>';
+// Картинка Google Sheets для B3 7 класса: числа стоят в своих ячейках, «?» — куда копируют формулу из A4.
+const sheetPic = (a1, a2, a3, b1, formula, to) => `<div class="spic"><div>${SHEET_ICON} Google Sheets</div>` +
+  grid(['', 'A', 'B', 'C'], [[1, a1, b1, ''], [2, a2, '', ''], [3, a3, '', ''], [4, formula, ...['B4', 'C4'].map(c => c === to ? '<b>?</b>' : '')]]) + '</div>';
+const TF = [['T', 'True', 'Дұрыс', 'Верно'], ['F', 'False', 'Бұрыс', 'Неверно']]; // две кнопки вместо списка
+const field = (name, opts, label) => opts === TF
+  ? `<div class="tf" role="radiogroup" aria-label="${esc(label)}">${TF.map(([value, en, kz, ru]) => `<label><input type="radio" name="${name}" value="${value}">${en}${k(kz, ru)}</label>`).join('')}</div>`
+  : opts
   ? `<select name="${name}" aria-label="${esc(label)}"><option value="">—</option>${opts.map(o => Array.isArray(o) ? `<option value="${o[0]}">${o[1]}</option>` : `<option>${o}</option>`).join('')}</select>`
   : `<input name="${name}" aria-label="${esc(label)}" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false">`;
 
@@ -213,14 +296,22 @@ const grid = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<t
 const table = (id, text, head, rows, opts, before = '') => `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>${before}` +
   grid(head, shuffle(rows.map((r, i) => [r, i])).map(([r, i]) => [...r.map(c => esc(c) + kk(c)), field(`${id}_${i + 1}`, opts, `${id}: ${r[0]}`)])) + '</fieldset>';
 
-// Сопоставление: pairs[i] = [термин, его значение]. Значения получают номера в случайном порядке,
-// value ответа — номер верной пары, поэтому в ключе всегда 1, 2, 3…
-const match = (id, text, head, pairs) => {
-  const letters = shuffle(pairs.map((_, i) => i)), terms = shuffle(pairs.map((_, i) => i));
-  const opts = letters.map((m, j) => [m + 1, j + 1]);
-  return `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>` + grid(head, terms.map((t, j) =>
-    [esc(pairs[t][0]), `${j + 1}) ${esc(pairs[letters[j]][1])}${kk(pairs[letters[j]][1])}`, field(`${id}_${t + 1}`, opts, `${id}: ${pairs[t][0]}`)])) + '</fieldset>';
+// Сопоставление линиями: pairs[i] = [термин, его значение]. Ответ лежит в скрытом поле термина:
+// номер верной пары, поэтому в ключе всегда 1, 2, 3… С opts ответ — само слово из opts (B2 7 класса).
+const match = (id, text, head, pairs, opts) => {
+  const right = shuffle(opts || pairs.map((_, i) => i + 1)), left = shuffle(pairs.map((_, i) => i + 1));
+  const column = (side, list) => `<div><b>${head[side]}</b>${list.map(n => [n, pairs[n - 1]?.[side] ?? n]).map(([n, t]) => `<button type="button" data-side="${side}" data-n="${n}"><span>${esc(t)}${side ? kk(t) : ''}</span></button>`).join('')}</div>`;
+  return `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>
+    ${DEMO.lines}
+    <div class="link">${column(0, left)}${column(1, right)}<svg aria-hidden="true"></svg>${pairs.map((_, i) => `<input type="hidden" name="${id}_${i + 1}">`).join('')}</div></fieldset>`;
 };
+
+// Порядок шагов: блоки переставляют мышкой или стрелками, номер и цвет зависят от места (CSS).
+// Ответ — место блока в скрытом поле; пока ученик ничего не тронул, поля пустые.
+const order = (id, text, rows) => `<fieldset><legend><span class="q">${id}</span>${esc(text)}${kk(text)}</legend>
+  ${DEMO.order}
+  <ol class="order">${shuffle(rows.map(([t], i) => `<li data-n="${i + 1}"><span class="otext">${esc(t)}${kk(t)}</span><span class="omove"><button type="button" data-move="up" aria-label="Move up">▲</button><button type="button" data-move="down" aria-label="Move down">▼</button></span><span class="ogrip" aria-hidden="true">⠿</span></li>`)).join('')}</ol>
+  ${rows.map((_, i) => `<input type="hidden" name="${id}_${i + 1}">`).join('')}</fieldset>`;
 
 // Типы вопросов — как в меню Google Forms.
 const FORM_TYPES = { 'Short answer': '═', 'Paragraph': '≡', 'Multiple choice': '◉', 'Checkboxes': '☑', 'Dropdown': '▾', 'Linear scale': '⋯', 'Date': '▦', 'Time': '◷' };
@@ -252,16 +343,19 @@ const WORDS = {
   "Freeze": ["Бекіту", "Закрепить"],
   "Text wrapping": ["Мәтінді тасымалдау", "Перенос текста"],
   "Borders": ["Жиектер", "Границы"],
-  "Match the term with its meaning (2 points). Choose the number for each term.": ["Терминді оның мағынасымен сәйкестендіріңіз (2 балл). Әр терминге нөмірді таңдаңыз.", "Соотнесите термин с его значением (2 балла). Выберите номер для каждого термина."],
+  "Match the term with its meaning (2 points).": ["Терминді оның мағынасымен сәйкестендіріңіз (2 балл).", "Соотнесите термин с его значением (2 балла)."],
   "A single data element in a spreadsheet": ["Электрондық кестедегі жеке дерек элементі", "Отдельный элемент данных в электронной таблице"],
   "A vertical set of cells": ["Ұяшықтардың тік жиыны", "Вертикальный набор ячеек"],
   "A horizontal set of cells": ["Ұяшықтардың көлденең жиыны", "Горизонтальный набор ячеек"],
   "A set of rows and columns that make one sheet": ["Бір парақты құрайтын жолдар мен бағандар жиыны", "Набор строк и столбцов, составляющих один лист"],
   "The entire document containing all your worksheets": ["Барлық жұмыс парақтарын қамтитын тұтас құжат", "Весь документ, содержащий все ваши рабочие листы"],
-  "Name the data type (1 point).": ["Дерек түрін атаңыз (1 балл).", "Назовите тип данных (1 балл)."],
+  "Percent": ["Пайыз", "Процент"],
+  "Date": ["Күн (дата)", "Дата"],
+  "Time": ["Уақыт", "Время"],
+  "Match the value with its data type (1 point).": ["Мәнді оның дерек түрімен сәйкестендіріңіз (1 балл).", "Соедините значение с его типом данных (1 балл)."],
   "Formulas (2 points). The cells contain: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Write the result of each formula.": ["Формулалар (2 балл). Ұяшықтарда: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Әр формуланың нәтижесін жазыңыз.", "Формулы (2 балла). В ячейках: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Запишите результат каждой формулы."],
   "The formula =A1*(A2+A3) is in cell A4. You copy it to cell B4. What will the formula become?": ["=A1*(A2+A3) формуласы A4 ұяшығында тұр. Оны B4 ұяшығына көшіресіз. Формула қандай болады?", "Формула =A1*(A2+A3) находится в ячейке A4. Вы копируете её в ячейку B4. Какой станет формула?"],
-  "True or false? (1 point) Choose T (true) or F (false).": ["Дұрыс па, бұрыс па? (1 балл) T (дұрыс) немесе F (бұрыс) таңдаңыз.", "Верно или неверно? (1 балл) Выберите T (верно) или F (неверно)."],
+  "True or false? (1 point) Press True or False in each row.": ["Дұрыс па, бұрыс па? (1 балл) Әр жолда True (дұрыс) немесе False (бұрыс) батырмасын басыңыз.", "Верно или неверно? (1 балл) В каждой строке нажмите True (верно) или False (неверно)."],
   "Conditional formatting changes the colour of a cell only if the cell meets a condition.": ["Шартты пішімдеу ұяшық шартқа сәйкес келгенде ғана оның түсін өзгертеді.", "Условное форматирование меняет цвет ячейки, только если ячейка соответствует условию."],
   "Benchmarking means comparing your product with the best products of competitors.": ["Бенчмаркинг — өз өніміңді бәсекелестердің ең үздік өнімдерімен салыстыру.", "Бенчмаркинг — это сравнение своего продукта с лучшими продуктами конкурентов."],
   "To combine several cells into one, you use the “Freeze” command.": ["Бірнеше ұяшықты біреуге біріктіру үшін «Freeze» (Бекіту) командасы қолданылады.", "Чтобы сделать из нескольких ячеек одну, используют команду «Freeze» (Закрепить)."],
@@ -278,7 +372,7 @@ const WORDS = {
   "deleting old files": ["ескі файлдарды жою", "удаление старых файлов"],
   "What is a vertical set of cells in a spreadsheet called?": ["Электрондық кестедегі ұяшықтардың тік жиыны қалай аталады?", "Как называется вертикальный набор ячеек в электронной таблице?"],
   "Which command combines several cells into one?": ["Қай команда бірнеше ұяшықты біреуге біріктіреді?", "Какая команда делает из нескольких ячеек одну?"],
-  "Match the command with its meaning (2 points). Choose the number for each command.": ["Команданы оның мағынасымен сәйкестендіріңіз (2 балл). Әр командаға нөмірді таңдаңыз.", "Соотнесите команду с её значением (2 балла). Выберите номер для каждой команды."],
+  "Match the command with its meaning (2 points).": ["Команданы оның мағынасымен сәйкестендіріңіз (2 балл).", "Соотнесите команду с её значением (2 балла)."],
   "Combines several cells into one": ["Бірнеше ұяшықты біреуге біріктіреді", "Делает из нескольких ячеек одну"],
   "Keeps rows or columns on the screen when you scroll": ["Айналдырған кезде жолдарды немесе бағандарды экранда ұстап тұрады", "Оставляет строки или столбцы на экране при прокрутке"],
   "Shows long text on several lines inside one cell": ["Ұзын мәтінді бір ұяшықтың ішінде бірнеше жолға бөліп көрсетеді", "Показывает длинный текст в несколько строк внутри одной ячейки"],
@@ -302,7 +396,7 @@ const WORDS = {
   "a file format": ["файл пішімі", "формат файла"],
   "What is a horizontal set of cells in a spreadsheet called?": ["Электрондық кестедегі ұяшықтардың көлденең жиыны қалай аталады?", "Как называется горизонтальный набор ячеек в электронной таблице?"],
   "Which command shows long text on several lines inside one cell?": ["Қай команда ұзын мәтінді бір ұяшықтың ішінде бірнеше жолға бөліп көрсетеді?", "Какая команда показывает длинный текст в несколько строк внутри одной ячейки?"],
-  "Match the data format with its meaning (2 points). Choose the number for each format.": ["Дерек пішімін оның мағынасымен сәйкестендіріңіз (2 балл). Әр пішімге нөмірді таңдаңыз.", "Соотнесите формат данных с его значением (2 балла). Выберите номер для каждого формата."],
+  "Match the data format with its meaning (2 points).": ["Дерек пішімін оның мағынасымен сәйкестендіріңіз (2 балл).", "Соотнесите формат данных с его значением (2 балла)."],
   "Shows a number with the % sign": ["Санды % белгісімен көрсетеді", "Показывает число со знаком %"],
   "Shows a number with a money sign": ["Санды ақша белгісімен көрсетеді", "Показывает число с денежным знаком"],
   "Shows a day, a month and a year": ["Күнді, айды және жылды көрсетеді", "Показывает день, месяц и год"],
@@ -326,7 +420,7 @@ const WORDS = {
   "cyberbullying": ["кибербуллинг", "кибербуллинг"],
   "phishing": ["фишинг", "фишинг"],
   "a firewall": ["желіаралық экран (файрвол)", "межсетевой экран (файрвол)"],
-  "Match the reference with its description (2 points). Choose the number for each reference.": ["Сілтемені оның сипаттамасымен сәйкестендіріңіз (2 балл). Әр сілтемеге нөмірді таңдаңыз.", "Соотнесите ссылку с её описанием (2 балла). Выберите номер для каждой ссылки."],
+  "Match the reference with its description (2 points).": ["Сілтемені оның сипаттамасымен сәйкестендіріңіз (2 балл).", "Соотнесите ссылку с её описанием (2 балла)."],
   "The column and the row change when copied": ["Көшіргенде баған да, жол да өзгереді", "При копировании меняются и столбец, и строка"],
   "The column and the row do not change when copied": ["Көшіргенде баған да, жол да өзгермейді", "При копировании не меняются ни столбец, ни строка"],
   "The row does not change when copied": ["Көшіргенде жол өзгермейді", "При копировании не меняется строка"],
@@ -364,7 +458,7 @@ const WORDS = {
   "Cells B1:B4 contain 2, 4, 6 and 8. What does the formula =AVERAGE(B1:B4) return?": ["B1:B4 ұяшықтарында 2, 4, 6 және 8 бар. =AVERAGE(B1:B4) формуласы нені қайтарады?", "В ячейках B1:B4 находятся 2, 4, 6 и 8. Что возвращает формула =AVERAGE(B1:B4)?"],
   "Which password is the safest?": ["Қай құпиясөз ең қауіпсіз?", "Какой пароль самый безопасный?"],
   "your first name": ["сіздің атыңыз", "ваше имя"],
-  "Match the function with what it does (2 points). Choose the number for each function.": ["Функцияны оның атқаратын жұмысымен сәйкестендіріңіз (2 балл). Әр функцияға нөмірді таңдаңыз.", "Соотнесите функцию с тем, что она делает (2 балла). Выберите номер для каждой функции."],
+  "Match the function with what it does (2 points).": ["Функцияны оның атқаратын жұмысымен сәйкестендіріңіз (2 балл).", "Соотнесите функцию с тем, что она делает (2 балла)."],
   "Adds all the numbers in a range": ["Ауқымдағы барлық сандарды қосады", "Складывает все числа в диапазоне"],
   "Finds the mean value of a range": ["Ауқымның орташа мәнін табады", "Находит среднее значение диапазона"],
   "Finds the smallest number in a range": ["Ауқымдағы ең кіші санды табады", "Находит наименьшее число в диапазоне"],
@@ -393,12 +487,12 @@ const WORDS = {
   "Sort Z → A": ["Z → A сұрыптау", "Сортировка Z → A"],
   "Filter": ["Сүзгі", "Фильтр"],
   "Chart": ["Диаграмма", "Диаграмма"],
-  "Match the data type with the example (2 points). Choose the number for each data type.": ["Дерек түрін мысалмен сәйкестендіріңіз (2 балл). Әр дерек түріне нөмірді таңдаңыз.", "Соотнесите тип данных с примером (2 балла). Выберите номер для каждого типа данных."],
+  "Match the data type with the example (2 points).": ["Дерек түрін мысалмен сәйкестендіріңіз (2 балл).", "Соотнесите тип данных с примером (2 балла)."],
   "Author: Abai Kunanbayev": ["Автор: Абай Құнанбаев", "Автор: Абай Кунанбаев"],
   "Weight of a student: 52": ["Оқушының салмағы: 52", "Вес ученика: 52"],
   "Date of birth: 14.02.2011": ["Туған күні: 14.02.2011", "Дата рождения: 14.02.2011"],
   "Selling price of a book: 2 500 ₸": ["Кітаптың сату бағасы: 2 500 ₸", "Цена продажи книги: 2 500 ₸"],
-  "Put the steps in the correct order (1 point). You are building a library database in Google Forms. Number the steps from 1 to 6.": ["Қадамдарды дұрыс ретке қойыңыз (1 балл). Сіз Google Forms-та кітапхана дерекқорын құрып жатырсыз. Қадамдарды 1-ден 6-ға дейін нөмірлеңіз.", "Расставьте шаги в правильном порядке (1 балл). Вы создаёте базу данных библиотеки в Google Forms. Пронумеруйте шаги от 1 до 6."],
+  "Put the steps in the correct order (1 point). You are building a library database in Google Forms.": ["Қадамдарды дұрыс ретке қойыңыз (1 балл). Сіз Google Forms-та кітапхана дерекқорын құрып жатырсыз.", "Расставьте шаги в правильном порядке (1 балл). Вы создаёте базу данных библиотеки в Google Forms."],
   "Click “RESPONSES” → “Create spreadsheet”": ["«RESPONSES» (Жауаптар) → «Create spreadsheet» (Кесте құру) басу", "Нажать «RESPONSES» (Ответы) → «Create spreadsheet» (Создать таблицу)"],
   "Open Google Drive": ["Google Drive-ты ашу", "Открыть Google Drive"],
   "Click “Untitled question”, type the questions and choose the answer types": ["«Untitled question» басып, сұрақтарды жазу және жауап түрлерін таңдау", "Нажать «Untitled question», ввести вопросы и выбрать типы ответов"],
@@ -429,7 +523,7 @@ const WORDS = {
   "Number of students in a class: 28": ["Сыныптағы оқушылар саны: 28", "Число учеников в классе: 28"],
   "Start of the lesson: 10:15": ["Сабақтың басталуы: 10:15", "Начало урока: 10:15"],
   "Price of a ticket: 3 000 ₸": ["Билет бағасы: 3 000 ₸", "Цена билета: 3 000 ₸"],
-  "Put the steps in the correct order (1 point). You want to see only the rows where “Quantity” is greater than 5 in Google Sheets. Number the steps from 1 to 6.": ["Қадамдарды дұрыс ретке қойыңыз (1 балл). Google Sheets-те тек «Quantity» 5-тен үлкен жолдарды көргіңіз келеді. Қадамдарды 1-ден 6-ға дейін нөмірлеңіз.", "Расставьте шаги в правильном порядке (1 балл). Вы хотите видеть в Google Sheets только строки, где «Quantity» больше 5. Пронумеруйте шаги от 1 до 6."],
+  "Put the steps in the correct order (1 point). You want to see only the rows where “Quantity” is greater than 5 in Google Sheets.": ["Қадамдарды дұрыс ретке қойыңыз (1 балл). Google Sheets-те тек «Quantity» 5-тен үлкен жолдарды көргіңіз келеді.", "Расставьте шаги в правильном порядке (1 балл). Вы хотите видеть в Google Sheets только строки, где «Quantity» больше 5."],
   "Click “Data” → “Create a filter”": ["«Data» → «Create a filter» (Сүзгі құру) басу", "Нажать «Data» → «Create a filter» (Создать фильтр)"],
   "Click “OK”": ["«OK» басу", "Нажать «OK»"],
   "Open the spreadsheet with the data": ["Деректері бар кестені ашу", "Открыть таблицу с данными"],
@@ -455,7 +549,7 @@ const WORDS = {
   "Height of a building in metres: 120": ["Ғимараттың биіктігі (метр): 120", "Высота здания в метрах: 120"],
   "Exam date: 05.06.2026": ["Емтихан күні: 05.06.2026", "Дата экзамена: 05.06.2026"],
   "Price of a book: 4 200 ₸": ["Кітаптың бағасы: 4 200 ₸", "Цена книги: 4 200 ₸"],
-  "Put the steps in the correct order (1 point). You are making a pie chart in Google Sheets. Number the steps from 1 to 6.": ["Қадамдарды дұрыс ретке қойыңыз (1 балл). Сіз Google Sheets-те дөңгелек диаграмма жасап жатырсыз. Қадамдарды 1-ден 6-ға дейін нөмірлеңіз.", "Расставьте шаги в правильном порядке (1 балл). Вы создаёте круговую диаграмму в Google Sheets. Пронумеруйте шаги от 1 до 6."],
+  "Put the steps in the correct order (1 point). You are making a pie chart in Google Sheets.": ["Қадамдарды дұрыс ретке қойыңыз (1 балл). Сіз Google Sheets-те дөңгелек диаграмма жасап жатырсыз.", "Расставьте шаги в правильном порядке (1 балл). Вы создаёте круговую диаграмму в Google Sheets."],
   "Click “Insert” → “Chart”": ["«Insert» → «Chart» (Диаграмма) басу", "Нажать «Insert» → «Chart» (Диаграмма)"],
   "Move the chart next to the table": ["Диаграмманы кестенің жанына жылжыту", "Переместить диаграмму рядом с таблицей"],
   "In “Chart type” choose “Pie chart”": ["«Chart type» (Диаграмма түрі) ішінен «Pie chart» (Дөңгелек диаграмма) таңдау", "В «Chart type» (Тип диаграммы) выбрать «Pie chart» (Круговая диаграмма)"],
@@ -470,20 +564,101 @@ const WORDS = {
 };
 
 const card = html => `<div class="card">${html}</div>`;
-const xlsx = (grade, v) => `SOR_${grade}${v > 1 ? '_' + v : ''}.xlsx`;
 const A = `<h2>Part A. Test (4 points)${k('A бөлімі. Тест (4 балл)', 'Часть A. Тест (4 балла)')}</h2><p>Choose ONE correct answer. Each question = 1 point.${k('БІР дұрыс жауапты таңдаңыз. Әр сұрақ = 1 балл.', 'Выберите ОДИН верный ответ. Каждый вопрос = 1 балл.')}</p>`;
 const B = `<h2>Part B. Interactive tasks (6 points)${k('B бөлімі. Интерактивті тапсырмалар (6 балл)', 'Часть B. Интерактивные задания (6 баллов)')}</h2><p>Every correct answer counts: if a task has 5 answers and 3 are correct, you get 3/5 of its points.${k('Әр дұрыс жауап есептеледі: тапсырмада 5 жауап болып, оның 3-еуі дұрыс болса, балдың 3/5 бөлігін аласыз.', 'Засчитывается каждый верный ответ: если в задании 5 ответов и 3 из них верные, вы получите 3/5 баллов.')}</p>`;
 const C = `<h2>Part C. Practical work on the computer (5 points)${k('C бөлімі. Компьютердегі практикалық жұмыс (5 балл)', 'Часть C. Практическая работа на компьютере (5 баллов)')}</h2>`;
 
-// 7 класс: данные онлайн-таблицы по вариантам (те же, что в SOR_7*.xlsx).
+// 7 класс: данные онлайн-таблицы по вариантам.
 const SHEET7 = [
   { title: 'My exam results', limit: 75, rows: [['Dana', 80, 92], ['Arman', 60, 70], ['Kamila', 95, 85], ['Ruslan', 70, 74], ['Aliya', 88, 64]] },
   { title: 'My test results', limit: 70, rows: [['Aigerim', 70, 84], ['Nursultan', 90, 96], ['Zarina', 64, 72], ['Bekzat', 78, 58], ['Dias', 85, 95]] },
   { title: 'My quiz results', limit: 80, rows: [['Asel', 82, 90], ['Yerlan', 75, 79], ['Togzhan', 96, 88], ['Alibek', 68, 90], ['Dariga', 60, 72]] }];
+// 8 класс: товары, 9 класс: записи базы данных. Те же данные, что были в файлах SOR_8*.xlsx и SOR_9*.xlsx.
+const SHEET8 = [
+  [['Pen', 150, 20], ['Notebook', 300, 15], ['Ruler', 200, 8], ['Pencil case', 1200, 5], ['Marker', 450, 12]],
+  [['Novel', 2500, 6], ['Comic', 1200, 14], ['Dictionary', 3500, 4], ['Atlas', 1800, 9], ['Diary', 900, 18]],
+  [['Ball', 4000, 7], ['Racket', 6500, 5], ['Cap', 1500, 16], ['Bottle', 800, 25], ['Gloves', 2200, 11]]];
+const SHEET9 = [
+  [['Keyboard', 'Input device', 15, '12.09.2023', 5000, 4], ['Mouse', 'Input device', 20, '12.09.2023', 3000, 3], ['Monitor', 'Output device', 12, '01.02.2022', 45000, 5], ['Printer', 'Output device', 2, '15.03.2021', 60000, 2], ['Scanner', 'Input device', 1, '15.03.2021', 35000, 3], ['Flash drive', 'Storage', 10, '20.10.2024', 4000, 5], ['Router', 'Network', 1, '05.05.2022', 25000, 4], ['Headphones', 'Output device', 14, '20.10.2024', 6000, 3]],
+  [['Microscope', 'Optics', 6, '03.10.2022', 85000, 5], ['Beaker', 'Glassware', 24, '15.01.2024', 1500, 4], ['Magnifier', 'Optics', 10, '03.10.2022', 3000, 3], ['Test tube', 'Glassware', 30, '15.01.2024', 400, 2], ['Thermometer', 'Measuring', 12, '11.11.2023', 2500, 4], ['Scales', 'Measuring', 3, '07.05.2021', 40000, 3], ['Magnet', 'Other', 9, '11.11.2023', 1200, 5], ['Globe', 'Other', 2, '07.05.2021', 15000, 2]],
+  [['Plate', 'Tableware', 40, '01.09.2023', 900, 4], ['Kettle', 'Appliances', 2, '20.02.2024', 12000, 5], ['Cup', 'Tableware', 35, '01.09.2023', 700, 3], ['Spoon', 'Cutlery', 60, '01.09.2023', 300, 4], ['Fork', 'Cutlery', 55, '01.09.2023', 350, 3], ['Fridge', 'Appliances', 1, '10.08.2022', 180000, 4], ['Table', 'Furniture', 12, '10.08.2022', 25000, 2], ['Chair', 'Furniture', 24, '10.08.2022', 9000, 3]]];
+const NAME8 = ['School fair', 'Book fair', 'Sports shop'], NAME9 = ['Computer Lab inventory', 'Science lab inventory', 'School cafe inventory'];
+// Листы таблицы. lock — столько верхних строк нельзя менять целиком, tasks — какие задания делают на этом листе.
+const SHEETS = {
+  7: v => { const d = SHEET7[v - 1]; return [{ name: 'Sheet1', lock: 2, start: [3, 2], rows: [[d.title], ['Name', 'Exam 1', 'Exam 2', 'Average'], ...d.rows] }]; },
+  8: v => [{ name: NAME8[v - 1], start: [3, 2], rows: [[NAME8[v - 1]], ['Item', 'Price (₸)', 'Quantity', 'Total'], ...SHEET8[v - 1]] }],
+  9: v => [{ name: NAME9[v - 1], rows: [['Item', 'Category', 'Quantity', 'Purchase date', 'Price (₸)', 'Condition (1–5)'], ...SHEET9[v - 1]] }],
+};
 const XFILL = { yellow: 'FFF2A8', green: 'CDEBD0', blue: 'CFE2FF', pink: 'F9D0DC', none: '' };
 const XRULE = { Red: 'F4A6A0', Green: 'A8DBB5', Yellow: 'FFE58A' };
+const HELP = '💡 <span lang="kk">Көмек: қалай жасау керек</span><span lang="ru">Помощь: как это сделать</span><span lang="en">Help: how to do it</span>';
+const all3 = (ru, kz, en) => `<span lang="kk">${kz}</span><span lang="ru">${ru}</span><span lang="en">${en}</span>`;
+// Вкладки заданий части C: номер первого задания и короткие названия.
+const tabs = (first, ...names) => `<p class="xask">👇 ${all3(...['Часть C, задания', 'C бөлімі, тапсырмалар', 'Part C, tasks'].map(t => `${t} C${first}–C${first + names.length - 1}`))}. ${all3('Откройте и выполните каждое', 'Әрқайсысын ашып, орындаңыз', 'Open and do each one')}:</p>
+      <div id="xtabs">${names.map((name, i) => `<button type="button" data-tab="${first + i}"><b>${all3('Задание C' + (first + i), `C${first + i} тапсырмасы`, 'Task C' + (first + i))}</b><small>${all3(...name)}</small></button>`).join('')}</div>`;
+const task = (n, html) => `<div data-task="${n}" hidden>${html}</div>`;
 const task7 = (n, text, kazakh, russian, ...help) => `<div data-task="${n}" hidden>${text}${k(kazakh, russian)}
-  <details><summary>💡 <span lang="kk">Көмек: қалай жасау керек</span><span lang="ru">Помощь: как это сделать</span><span lang="en">Help: how to do it</span></summary><ul>${help.map(([e, ...q]) => `<li>${e}${k(...q)}</li>`).join('')}</ul></details></div>`;
+  <details class="help"><summary>${HELP}</summary><ul>${help.map(([e, ...q]) => `<li>${e}${k(...q)}</li>`).join('')}</ul></details></div>`;
+
+// Подсказки-мультики без текста. Кадры сменяет play(): курсор идёт по точкам «x,y» («*» — кнопка мышки нажата),
+// data-on="2-5" — элемент виден в кадрах 2–5, data-at="3:0,50" — с кадра 3 сдвинут на (0, 50).
+const demo = (height, cursor, svg, ...note) => `<details class="help" open><summary><span lang="kk">Мысал: қалай жасау керек</span><span lang="ru">Пример: как делать</span><span lang="en">Example: how to do it</span></summary>
+  <svg class="demo" viewBox="0 0 360 ${height}" data-cursor="${cursor}" aria-hidden="true">${svg}<g class="cur"><circle r="13"/><path d="M0 0v19l5-4 3 7 4-2-3-7h6z"/></g></svg>${note.length ? `<p>${note[0]}${k(note[1], note[2])}</p>` : ''}</details>`;
+const part = (inner, on, at, css = '') => `<g class="${css}"${on ? ` data-on="${on}"` : ''}${at ? ` data-at="${at}"` : ''}>${inner}</g>`;
+const box = (x, y, w, h, text = '', css = '', on = '', at = '') => part(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text x="${x + w / 2}" y="${y + h / 2}">${text}</text>`, on, at, css);
+const rows3 = (list, y = 62) => list.map(([a, b, on, at], i) => box(10, y + 28 * i, 110, 28, a, 'cell', on, at) + box(120, y + 28 * i, 90, 28, b, 'cell', on, at)).join('');
+const DEMO = {
+  lines: demo(130, '180,118 88,36* 262,96* 262,96 88,96* 262,36* 262,36 300,118',
+    box(10, 14, 90, 44, '🐝', 'big') + box(10, 74, 90, 44, '🐰', 'big') + box(260, 14, 90, 44, '🥕', 'big') + box(260, 74, 90, 44, '🍯', 'big') +
+    '<path class="ln" pathLength="1" d="M100 36L260 96" data-on="2-"/><path class="ln two" pathLength="1" d="M100 96L260 36" data-on="5-"/>'),
+  order: demo(168, '325,90 230,30* 230,138* 230,138 325,150 325,150 325,150',
+    [1, 2, 3].map(n => `<circle class="c${n}" cx="28" cy="${30 + 54 * (n - 1)}" r="17"/><text class="num" x="28" y="${30 + 54 * (n - 1)}">${n}</text>`).join('') +
+    box(60, 62, 240, 44, '🌱', 'big', '', '2:0,-54') + box(60, 116, 240, 44, '🌿', 'big', '', '2:0,-54') + box(60, 8, 240, 44, '🌳', 'big up', '', '2:0,108') +
+    part('<text class="ok" x="325" y="84">✓</text>', '4-')),
+  pivot: demo(180, '330,165 45,120* 115,56* 115,120 115,120 185,56* 185,88 45,88* 45,88 45,88',
+    ['', 'Mon', 'Tue', 'Total', '🍎', 2, 5, 7, '🍌', 4, 1, 5, 'Total', 6, 6, 12].map((t, i) => box(10 + 70 * (i % 4), 40 + 32 * (i >> 2), 70, 32, t, 'cell' + (i % 4 === 3 || i > 11 ? ' dim' : i < 4 ? ' head' : ''))).join('') +
+    box(10, 104, 140, 32, '', 'hi', '1-4') + box(80, 40, 70, 96, '', 'hi', '2-4') + box(80, 104, 70, 32, 4, 'win', '3-4') +
+    box(150, 40, 70, 96, '', 'hi', '5-9') + box(150, 72, 70, 32, 5, 'win', '6-9') + box(10, 72, 140, 32, '', 'hi', '7-9') +
+    box(10, 4, 210, 30, '🍌 + Mon = ?', 'ask', '0-2') + box(10, 4, 210, 30, '🍌 + Mon = 4 ✓', 'ask ok', '3-4') + box(10, 4, 210, 30, 'Tue, max = ?', 'ask', '5-6') + box(10, 4, 210, 30, 'Tue, max = 🍎 ✓', 'ask ok', '7-9') +
+    '<text class="no" x="322" y="56">✗</text><text class="no" x="322" y="152">✗</text>', 'Total is not the answer.', 'Total — жауап емес.', 'Total — это не ответ.'),
+  form: demo(176, '330,160 100,24* 100,24 80,74* 80,74 200,74* 200,102* 200,102 300,74* 300,74 300,74',
+    box(10, 6, 260, 36, 'Untitled form', 'top', '0-1') + box(10, 6, 260, 36, 'My toys', 'top new', '2-') +
+    box(10, 50, 260, 52, '', '') + box(18, 61, 122, 28, 'Untitled Question', 'dim', '0-3') + box(18, 61, 122, 28, 'Name', 'new', '4-') +
+    box(146, 61, 116, 28, '◉ Multiple choice ▾', 'small', '0-6') + box(146, 61, 116, 28, '═ Short answer ▾', 'small new', '7-') +
+    box(284, 58, 34, 34, '⊕', 'big') + box(10, 112, 260, 50, 'Untitled Question', 'dim new', '9-') +
+    box(146, 89, 116, 26, '═ Short answer', 'small hi', '5-6') + box(146, 115, 116, 26, '▾ Dropdown', 'small', '5-6') + box(146, 141, 116, 26, '▦ Date', 'small', '5-6')),
+  records: demo(140, '200,125 275,30 275,104* 275,104 275,60 275,104* 275,104 275,104',
+    ['Record 1', 'Record 2', 'Ball', 'Doll', 5, 3].map((t, i) => box(10 + 82 * (i % 2), 14 + 30 * (i >> 1), 82, 30, t, i < 2 ? 'cell head' : 'cell')).join('') +
+    box(210, 14, 140, 30) + box(210, 50, 140, 30) + box(210, 88, 140, 32, 'Submit', 'btn') +
+    box(10, 44, 82, 30, 'Ball', 'fly', '1-2', '1:229,-30') + box(10, 74, 82, 30, 5, 'fly', '1-2', '1:229,-24') + box(92, 44, 82, 30, 'Doll', 'fly', '4-5', '4:147,-30') + box(92, 74, 82, 30, 3, 'fly', '4-5', '4:147,-24') +
+    box(10, 110, 164, 26, 'Responses (0)', 'ask', '0-2') + box(10, 110, 164, 26, 'Responses (1)', 'ask ok', '3-5') + box(10, 110, 164, 26, 'Responses (2) ✓', 'ask ok', '6-')),
+  formula: demo(130, '330,110 195,50* 45,50* 115,50* 230,60 232,62* 232,118* 232,118 330,110 330,110',
+    ['Mon', 'Tue', 'Sum', 5, 2, '', 3, 4, '', 7, 1, ''].map((t, i) => box(10 + (i % 3) * 74, 6 + 28 * Math.floor(i / 3), 74, 28, t, i < 3 ? 'cell head' : 'cell')).join('') +
+    box(10, 34, 74, 28, 5, 'hi', '2-3') + box(84, 34, 74, 28, 2, 'hi', '3') +
+    box(158, 34, 74, 28, '=', 'cell new', '1') + box(158, 34, 74, 28, '=A2', 'cell new', '2') + box(158, 34, 74, 28, '=A2+B2', 'cell new', '3') + box(158, 34, 74, 28, 7, 'cell ok', '4-') +
+    part('<rect class="dot" x="227" y="57" width="9" height="9"/>', '4-', '6:0,56') + box(158, 62, 74, 28, 7, 'cell ok', '6-') + box(158, 90, 74, 28, 8, 'cell ok', '6-') +
+    box(250, 34, 90, 28, 'Enter ↵', 'ask', '4')),
+  sort: demo(152, '300,140 91,17* 100,46* 100,46 108,48* 100,76* 100,76 240,140 240,140',
+    box(10, 4, 54, 26, 'Edit', 'small') + box(66, 4, 54, 26, 'Data', 'small') + box(122, 4, 54, 26, 'Insert', 'small') +
+    box(10, 34, 110, 28, 'Item', 'cell head') + box(120, 34, 90, 28, 'Price', 'cell head') + part('<text x="108" y="48">▼</text><text x="198" y="48">▼</text>', '3-', '', 'ic') +
+    rows3([['Pear', 4, '', '6:0,56'], ['Apple', 9, '', '6:0,-28'], ['Kiwi', 7, '', '6:0,-28']]) +
+    box(66, 32, 140, 28, 'Create a filter', 'menu', '1-2') + box(90, 62, 130, 28, 'Sort A → Z', 'menu', '4-5') + box(90, 90, 130, 28, 'Sort Z → A', 'small', '4-5') + part('<text class="ok" x="240" y="90">✓</text>', '6-')),
+  filter: demo(152, '320,140 198,20* 250,48* 250,48 318,84* 318,84 60,62 60,90 300,110 300,110',
+    box(10, 6, 110, 28, 'Item', 'cell head') + box(120, 6, 90, 28, 'Quantity  ', 'cell head') + '<g class="ic"><text x="108" y="20">▼</text><text x="200" y="20">▼</text></g>' +
+    rows3([['Pear', 4, '0-4'], ['Apple', 9, '', '5:0,-28'], ['Kiwi', 7, '', '5:0,-28']], 34) +
+    box(190, 34, 150, 28, 'Filter by condition', 'menu', '1-2') + box(190, 34, 150, 28, 'Greater than', 'menu', '3-4') + box(190, 68, 90, 30, 5, 'new', '3-4') + box(290, 68, 50, 30, 'OK', 'btn', '3-4') +
+    part('<circle class="c3" cx="26" cy="48" r="10"/><text class="num s" x="26" y="48">1</text>', '6-') + part('<circle class="c3" cx="26" cy="76" r="10"/><text class="num s" x="26" y="76">2</text>', '7-') +
+    box(250, 90, 80, 34, '2 ✓', 'ask ok', '8-')),
+  chart: demo(168, '320,150 149,17* 160,46* 160,46 300,66* 300,122* 300,122 149,17* 160,46* 230,100 230,100',
+    box(10, 4, 54, 26, 'Edit', 'small') + box(66, 4, 54, 26, 'Data', 'small') + box(122, 4, 54, 26, 'Insert', 'small') +
+    part(box(10, 40, 70, 28, 'Category', 'cell head small') + box(80, 40, 70, 28, 'Quantity', 'cell head small') + ['Toys', 8, 'Food', 5, 'Toys', 4].map((t, i) => box(10 + 70 * (i % 2), 68 + 28 * (i >> 1), 70, 28, t, 'cell')).join(''), '0-2') +
+    part(['Toys', 12, 'Food', 5].map((t, i) => box(10 + 70 * (i % 2), 68 + 28 * (i >> 1), 70, 28, t, 'cell')).join('') + box(10, 40, 140, 28, 'SUM of Quantity', 'cell head small'), '5-') +
+    part(box(220, 36, 130, 50, '', '') + '<text x="248" y="61">Rows</text>' + box(276, 48, 66, 26, 'Add', 'btn') + box(220, 92, 130, 50, '', '') + '<text x="250" y="117">Values</text>' + box(276, 104, 66, 26, 'Add', 'btn'), '3-6') +
+    box(276, 48, 66, 26, 'Category', 'small ok', '4-6') + box(276, 104, 66, 26, 'Quantity', 'small ok', '5-6') +
+    part('<circle cx="265" cy="100" r="46" fill="#1a6ef5"/><path d="M265 100V54A46 46 0 0 0 221.5 115.6z" fill="#f0a020"/>', '9-', '', 'pie') +
+    box(122, 32, 110, 28, 'Pivot table', 'menu', '1-2') + box(122, 32, 110, 28, 'Chart → Pie', 'menu', '7-8')),
+};
+const TYPES = `<div class="types">${[['abc▏', 'Short answer'], ['◉ A<br>○ B', 'Multiple choice'], ['A ▾<br>B', 'Dropdown'], ['1 2 3 4 5<br>○ ○ ○ ◉ ○', 'Linear scale'], ['📅', 'Date']].map(([pic, name]) => `<span><b>${pic}</b>${name}</span>`).join('')}</div>`;
 
 const SOR = {
   7: ['User interface and Spreadsheets', [() =>
@@ -491,101 +666,78 @@ const SOR = {
     radio('A2', 'Who carries out an expert review of an interface?', 'all users of the application', 'a small group of usability experts (between 1 and 4)', 'only the director of the company', 'the customers who bought the app') +
     radio('A3', 'What is a single data element in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
     radio('A4', 'Which command pins cells so that they stay on the screen when you scroll?', 'Merge cells', 'Freeze', 'Text wrapping', 'Borders') + B +
-    match('B1', 'Match the term with its meaning (2 points). Choose the number for each term.', ['Term', 'Meaning', 'Answer'], [
+    match('B1', 'Match the term with its meaning (2 points).', ['Term', 'Meaning'], [
       ['Cell', 'A single data element in a spreadsheet'],
       ['Column', 'A vertical set of cells'],
       ['Row', 'A horizontal set of cells'],
       ['Worksheet', 'A set of rows and columns that make one sheet'],
       ['Spreadsheet', 'The entire document containing all your worksheets']]) +
-    table('B2', 'Name the data type (1 point).', ['Value in a cell', 'Data type'],
+    match('B2', 'Match the value with its data type (1 point).', ['Value in a cell', 'Data type'],
       [['50.00%'], ['₸2 999.00'], ['17.09.2016'], ['13:30'], ['2 500 000']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
     table('B3', 'Formulas (2 points). The cells contain: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Write the result of each formula.', ['Formula in a cell', 'Result'],
-      [['=A1+A2'], ['=A1*(A2+A3)'], ['=B1*30%'], ['The formula =A1*(A2+A3) is in cell A4. You copy it to cell B4. What will the formula become?']]) +
-    table('B4', 'True or false? (1 point) Choose T (true) or F (false).', ['Statement', 'T / F'], [
+      [['=A1+A2'], ['=A1*(A2+A3)'], ['=B1*30%'], ['The formula =A1*(A2+A3) is in cell A4. You copy it to cell B4. What will the formula become?']], null,
+      sheetPic(7, 3, 5, 80, '=A1*(A2+A3)', 'B4')) +
+    table('B4', 'True or false? (1 point) Press True or False in each row.', ['Statement', 'Answer'], [
       ['Conditional formatting changes the colour of a cell only if the cell meets a condition.'],
       ['Benchmarking means comparing your product with the best products of competitors.'],
       ['To combine several cells into one, you use the “Freeze” command.'],
-      ['If you type a % sign in a cell, the percentage format is set automatically.']], ['T', 'F']), () =>
+      ['If you type a % sign in a cell, the percentage format is set automatically.']], TF), () =>
     radio('A1', 'Which of these is an example of good ergonomics?', 'a very bright screen in a dark room', 'small text that is hard to read', 'a chair and a desk that fit the height of the user', 'a keyboard placed far away from the user') +
     radio('A2', 'What is benchmarking?', 'testing a program for viruses', 'comparing your product with the best products of competitors', 'printing a document', 'deleting old files') +
     radio('A3', 'What is a vertical set of cells in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
     radio('A4', 'Which command combines several cells into one?', 'Freeze', 'Text wrapping', 'Merge cells', 'Borders') + B +
-    match('B1', 'Match the command with its meaning (2 points). Choose the number for each command.', ['Command', 'Meaning', 'Answer'], [
+    match('B1', 'Match the command with its meaning (2 points).', ['Command', 'Meaning'], [
       ['Merge cells', 'Combines several cells into one'],
       ['Freeze', 'Keeps rows or columns on the screen when you scroll'],
       ['Text wrapping', 'Shows long text on several lines inside one cell'],
       ['Borders', 'Adds lines around cells'],
       ['Fill colour', 'Changes the background colour of cells']]) +
-    table('B2', 'Name the data type (1 point).', ['Value in a cell', 'Data type'],
+    match('B2', 'Match the value with its data type (1 point).', ['Value in a cell', 'Data type'],
       [['08:45'], ['1 250'], ['25%'], ['01.09.2025'], ['₸4 500.00']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
     table('B3', 'Formulas (2 points). The cells contain: A1 = 4, A2 = 6, A3 = 2, B1 = 200. Write the result of each formula.', ['Formula in a cell', 'Result'],
-      [['=A2-A1'], ['=A2*(A1+A3)'], ['=B1*15%'], ['The formula =A2*(A1+A3) is in cell A4. You copy it to cell C4. What will the formula become?']]) +
-    table('B4', 'True or false? (1 point) Choose T (true) or F (false).', ['Statement', 'T / F'], [
+      [['=A2-A1'], ['=A2*(A1+A3)'], ['=B1*15%'], ['The formula =A2*(A1+A3) is in cell A4. You copy it to cell C4. What will the formula become?']], null,
+      sheetPic(4, 6, 2, 200, '=A2*(A1+A3)', 'C4')) +
+    table('B4', 'True or false? (1 point) Press True or False in each row.', ['Statement', 'Answer'], [
       ['The “Freeze” command keeps the header row on the screen when you scroll.'],
       ['Ergonomics is a type of computer virus.'],
       ['A worksheet is a set of rows and columns that make one sheet.'],
-      ['Conditional formatting colours all cells the same way, whatever their values are.']], ['T', 'F']), () =>
+      ['Conditional formatting colours all cells the same way, whatever their values are.']], TF), () =>
     radio('A1', 'Which of these is NOT an example of good ergonomics?', 'a chair that fits your height', 'a screen at the level of your eyes', 'sitting very close to a bright screen for many hours', 'good light in the room') +
     radio('A2', 'What is a user interface?', 'the way a user and a program communicate: buttons, menus and windows', 'a type of computer virus', 'a printer', 'a file format') +
     radio('A3', 'What is a horizontal set of cells in a spreadsheet called?', 'a row', 'a column', 'a cell', 'a sheet') +
     radio('A4', 'Which command shows long text on several lines inside one cell?', 'Merge cells', 'Freeze', 'Borders', 'Text wrapping') + B +
-    match('B1', 'Match the data format with its meaning (2 points). Choose the number for each format.', ['Format', 'Meaning', 'Answer'], [
+    match('B1', 'Match the data format with its meaning (2 points).', ['Format', 'Meaning'], [
       ['Percent', 'Shows a number with the % sign'],
       ['Currency', 'Shows a number with a money sign'],
       ['Date', 'Shows a day, a month and a year'],
       ['Time', 'Shows hours and minutes'],
       ['Number', 'Shows a plain number for calculations']]) +
-    table('B2', 'Name the data type (1 point).', ['Value in a cell', 'Data type'],
+    match('B2', 'Match the value with its data type (1 point).', ['Value in a cell', 'Data type'],
       [['₸850.00'], ['345'], ['19:05'], ['75%'], ['18.11.2024']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
     table('B3', 'Formulas (2 points). The cells contain: A1 = 9, A2 = 5, A3 = 3, B1 = 60. Write the result of each formula.', ['Formula in a cell', 'Result'],
-      [['=A1-A3'], ['=A1*(A2-A3)'], ['=B1*25%'], ['The formula =A1*(A2-A3) is in cell A4. You copy it to cell B4. What will the formula become?']]) +
-    table('B4', 'True or false? (1 point) Choose T (true) or F (false).', ['Statement', 'T / F'], [
+      [['=A1-A3'], ['=A1*(A2-A3)'], ['=B1*25%'], ['The formula =A1*(A2-A3) is in cell A4. You copy it to cell B4. What will the formula become?']], null,
+      sheetPic(9, 5, 3, 60, '=A1*(A2-A3)', 'B4')) +
+    table('B4', 'True or false? (1 point) Press True or False in each row.', ['Statement', 'Answer'], [
       ['A spreadsheet can contain several worksheets.'],
       ['Text wrapping deletes the part of the text that does not fit in the cell.'],
       ['To keep the header row on the screen when you scroll, you use the “Merge cells” command.'],
-      ['Ergonomics helps people work comfortably and safely.']], ['T', 'F'])], v => {
+      ['Ergonomics helps people work comfortably and safely.']], TF)], v => {
     const c = SHEET7[v - 1];
     return C +
-    card(radio('C1', ...[['Which button adds a new worksheet to a spreadsheet? (1 point)', '“+” (Add sheet) at the bottom of the window', 'Merge cells', 'Freeze', 'Borders'], ['Which keyboard shortcut makes the selected cells bold? (1 point)', 'Ctrl+B', 'Ctrl+I', 'Ctrl+U', 'Ctrl+P'], ['A table has the headers in row 1 and the data in rows 2–4 of columns A, B and C. Which range contains the whole table? (1 point)', 'A1:C4', 'A2:C4', 'A1:C3', 'A1:D3']][v - 1])) +
-    `<fieldset><legend><span class="q">C2–C5</span>Online spreadsheet. Do 4 tasks in this table. You do not need to download or upload files.${k('Онлайн кесте. Осы кестеде 4 тапсырма орындаңыз. Файл жүктеудің қажеті жоқ, бәрі өзі сақталады.', 'Онлайн-таблица. Выполните в ней 4 задания. Скачивать и загружать файлы не нужно, всё сохраняется само.')}</legend>
-      <div id="xtabs">${[2, 3, 4, 5].map(n => `<button type="button" data-tab="${n}">C${n}</button>`).join('')}</div>
+    `<fieldset class="wide"><legend><span class="q">C1–C2</span>Online spreadsheet. Do 2 tasks in this table. Everything is saved automatically.${k('Онлайн кесте. Осы кестеде 2 тапсырма орындаңыз. Бәрі өзі сақталады.', 'Онлайн-таблица. Выполните в ней 2 задания. Всё сохраняется само.')}</legend>
+      ${tabs(1, ['Формула', 'Формула', 'Formula'], ['Формат', 'Пішімдеу', 'Formatting'])}
       <div id="xtask">` +
-      task7(2, `<b>C2. Formatting (1 point).</b> Merge cells A1:E1 for the title “${c.title}” and make it bold. Add borders to the table and a fill colour to the header row. Freeze rows 1–2.`,
-        `«${c.title}» тақырыбы үшін A1:E1 ұяшықтарын біріктіріп, қалың етіңіз. Кестеге жиектер, тақырып жолына (2-жол) құю түсін қосыңыз. 1–2 жолдарды бекітіңіз (Freeze).`, `Объедините ячейки A1:E1 для заголовка «${c.title}» и сделайте его жирным. Добавьте границы таблице и цвет заливки строке заголовков (строка 2). Закрепите строки 1–2 (Freeze).`,
-        ['To select cells, press on the first cell and drag to the last one. Then click a button above the table.', 'Ұяшықтарды белгілеу үшін бірінші ұяшықты басып тұрып, соңғысына дейін сүйреңіз. Содан кейін кестенің үстіндегі батырманы басыңыз.', 'Чтобы выделить ячейки, нажмите на первую и, не отпуская, ведите до последней. Затем нажмите кнопку над таблицей.'],
-        ['Merge joins cells, B makes text bold, Borders draws lines, the coloured squares fill cells with colour.', 'Merge ұяшықтарды біріктіреді, B мәтінді қалың етеді, Borders жиек сызады, түсті шаршылар ұяшықты бояйды.', 'Merge объединяет ячейки, B делает текст жирным, Borders рисует границы, цветные квадраты заливают ячейки цветом.'],
-        ['Made a mistake? Click Undo.', 'Қателестіңіз бе? Undo батырмасын басыңыз.', 'Ошиблись? Нажмите Undo.']) +
-      task7(3, '<b>C3. Formula (1 point).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.',
+      task7(1, '<b>C1. Formula (2 points).</b> In D3 write a formula that calculates the average of Exam 1 and Exam 2. Copy it to D4:D7.',
         'D3 ұяшығына Exam 1 мен Exam 2 орташасын есептейтін формула жазыңыз. Оны D4:D7-ге көшіріңіз.', 'В ячейке D3 напишите формулу, которая вычисляет среднее Exam 1 и Exam 2. Скопируйте её в D4:D7.',
         ['Click the cell and type. A formula starts with “=” and uses cell addresses, not numbers. Then press Enter.', 'Ұяшықты басып, жаза беріңіз. Формула «=» белгісінен басталады, онда сандар емес, ұяшық мекенжайлары жазылады. Соңында Enter басыңыз.', 'Нажмите на ячейку и печатайте. Формула начинается со знака «=», в ней пишут адреса ячеек, а не числа. В конце нажмите Enter.'],
-        ['To copy a formula, click its cell and drag the small blue square in the corner down. Or select the cells together with the formula and click Fill down.', 'Формуланы көшіру үшін оның ұяшығын басып, бұрышындағы кішкентай көк шаршыны төмен сүйреңіз. Немесе формуласы бар ұяшықты астындағылармен бірге белгілеп, Fill down басыңыз.', 'Чтобы скопировать формулу, нажмите на её ячейку и потяните вниз маленький синий квадрат в углу. Или выделите ячейку с формулой вместе с ячейками под ней и нажмите Fill down.']) +
-      task7(4, '<b>C4. Data type (1 point).</b> In E3 write a formula that divides the Average by 100. Copy it to E4:E7 and apply the Percent format to column E.',
-        'E3 ұяшығына Average мәнін 100-ге бөлетін формула жазыңыз. Оны E4:E7-ге көшіріп, E бағанына пайыздық (Percent) пішім қолданыңыз.', 'В ячейке E3 напишите формулу, которая делит Average на 100. Скопируйте её в E4:E7 и примените к столбцу E процентный формат (Percent).',
-        ['The division sign is “/”.', 'Бөлу белгісі: «/».', 'Знак деления: «/».'],
-        ['To select a whole column, click its letter. Then choose the format in the Format list.', 'Бүкіл бағанды белгілеу үшін оның әрпін басыңыз. Содан кейін Format тізімінен пішімді таңдаңыз.', 'Чтобы выделить весь столбец, нажмите на его букву. Затем выберите формат в списке Format.']) +
-      task7(5, `<b>C5. Conditional formatting (1 point).</b> Apply conditional formatting to D3:D7: an Average less than ${c.limit} is shown in red, an Average of ${c.limit} or more is shown in green. Then write the names of the students in red under the table.`,
-        `D3:D7-ге шартты пішімдеу қолданыңыз: Average ${c.limit} санынан кіші болса — қызыл, ${c.limit} немесе одан көп болса — жасыл. Содан кейін қызыл түстегі оқушылардың аттарын кестенің астына жазыңыз.`, `Примените к D3:D7 условное форматирование: Average меньше ${c.limit} — красный, ${c.limit} и больше — зелёный. Затем напишите под таблицей имена учеников, выделенных красным.`,
-        ['Select the cells and click Conditional formatting. Choose the condition, the number and the colour, then click Add rule.', 'Ұяшықтарды белгілеп, Conditional formatting басыңыз. Шартты, санды және түсті таңдап, Add rule басыңыз.', 'Выделите ячейки и нажмите Conditional formatting. Выберите условие, число и цвет, затем нажмите Add rule.'],
-        ['Each colour needs its own rule.', 'Әр түске бөлек ереже керек.', 'Для каждого цвета нужно отдельное правило.']) +
+        ['To copy a formula, click its cell and drag the small blue square in the corner down. Or select the cells together with the formula: Edit → Fill down.', 'Формуланы көшіру үшін оның ұяшығын басып, бұрышындағы кішкентай көк шаршыны төмен сүйреңіз. Немесе формуласы бар ұяшықты астындағылармен бірге белгілеп, Edit → Fill down басыңыз.', 'Чтобы скопировать формулу, нажмите на её ячейку и потяните вниз маленький синий квадрат в углу. Или выделите ячейку с формулой вместе с ячейками под ней: Edit → Fill down.']) +
+      task7(2, `<b>C2. Formatting (3 points).</b> Merge cells A1:D1 for the title “${c.title}” and make it bold. Add borders to the table. Add a fill colour to the header row (row 2).`,
+        `«${c.title}» тақырыбы үшін A1:D1 ұяшықтарын біріктіріп, қалың етіңіз. Кестеге жиектер, тақырып жолына (2-жол) құю түсін қосыңыз.`, `Объедините ячейки A1:D1 для заголовка «${c.title}» и сделайте его жирным. Добавьте границы таблице и цвет заливки строке заголовков (строка 2).`,
+        ['To select cells, press on the first cell and drag to the last one. Then click a button above the table.', 'Ұяшықтарды белгілеу үшін бірінші ұяшықты басып тұрып, соңғысына дейін сүйреңіз. Содан кейін кестенің үстіндегі батырманы басыңыз.', 'Чтобы выделить ячейки, нажмите на первую и, не отпуская, ведите до последней. Затем нажмите кнопку над таблицей.'],
+        ['Menu Format: Merge cells, Bold. Buttons above the table: borders ⊞ and the paint bucket for colour.', 'Format мәзірі: Merge cells, Bold. Кестенің үстіндегі батырмалар: жиектер ⊞ және бояу шелегі.', 'Меню Format: Merge cells, Bold. Кнопки над таблицей: границы ⊞ и ведёрко с краской.'],
+        ['Made a mistake? Click Edit → Undo.', 'Қателестіңіз бе? Edit → Undo басыңыз.', 'Ошиблись? Нажмите Edit → Undo.']) +
       `</div>
-      <div class="xs">
-        <div class="xbar" role="toolbar" aria-label="Spreadsheet tools">
-          <button type="button" data-x="undo">↶ Undo</button><button type="button" data-x="merge">Merge cells</button>
-          <button type="button" data-x="bold" aria-label="Bold"><b>B</b></button><button type="button" data-x="border">⊞ Borders</button>
-          ${Object.entries(XFILL).map(([n, hex]) => `<button type="button" class="xhue" data-x="fill" data-hex="${hex}" style="background:#${hex || 'fff'}" aria-label="Fill colour: ${n}" title="Fill colour: ${n}">${hex ? '' : '✕'}</button>`).join('')}
-          <label>Freeze <select id="xfreeze" form="none"><option value="0">no rows</option><option value="1">1 row</option><option value="2">2 rows</option><option value="3">3 rows</option></select></label>
-          <label>Format <select id="xformat" form="none"><option value="">Number</option><option value="1">Percent</option></select></label>
-          <button type="button" data-x="down">↓ Fill down</button><button type="button" data-x="cf" aria-expanded="false">Conditional formatting</button></div>
-        <div class="xbar" id="xcf" hidden><span>Apply to <b id="xrange"></b></span>
-          <label>if <select id="xop" form="none"><option value="lessThan">Less than</option><option value="lessThanOrEqual">Less than or equal to</option><option value="greaterThan">Greater than</option><option value="greaterThanOrEqual">Greater than or equal to</option><option value="equal">Equal to</option></select></label>
-          <input id="xnum" ${FREE} inputmode="decimal" maxlength="6" placeholder="Value" aria-label="Value">
-          <label>Colour <select id="xhue" form="none">${Object.keys(XRULE).map(n => `<option>${n}</option>`).join('')}</select></label>
-          <button type="button" data-x="rule">Add rule</button><ul id="xrules"></ul></div>
-        <div class="xfx"><b id="xref"></b><input id="xfx" ${FREE} maxlength="80" aria-label="Formula bar" placeholder="fx"></div>
-        <div class="scroll" id="xgrid" tabindex="0" role="application" aria-label="Spreadsheet. Use the arrow keys to move and type to fill in a cell."></div>
-      </div>
-      <p id="xmsg" role="status"></p><input type="hidden" name="sheet">
-      <label><b>C5.</b> Names of the students in red:${k('Қызыл түстегі оқушылардың аттары (ағылшынша, кестедегідей):', 'Имена учеников, выделенных красным (на английском, как в таблице):')}${field('C5_1', null, 'C5: names of the students in red')}</label></fieldset>`;
+      ${sheetUI(7)}</fieldset>`;
   }],
 
   8: ['Spreadsheets and Internet safety', [() =>
@@ -593,7 +745,7 @@ const SOR = {
     radio('A2', 'Which function returns the lowest number in a selected range?', '=MAX()', '=COUNT()', '=MIN()', '=AVERAGE()') +
     radio('A3', 'What does the formula =COUNTIF(A1:A10;">20") return?', 'the sum of all values bigger than 20', 'the number of cells with a value bigger than 20', 'the average of values bigger than 20', 'the biggest value in the range') +
     radio('A4', 'You get an email “from your bank” asking you to send your card number and password. What is this?', 'a computer virus', 'cyberbullying', 'phishing', 'a firewall') + B +
-    match('B1', 'Match the reference with its description (2 points). Choose the number for each reference.', ['Reference', 'Description', 'Answer'], [
+    match('B1', 'Match the reference with its description (2 points).', ['Reference', 'Description'], [
       ['A2', 'The column and the row change when copied'],
       ['$A$2', 'The column and the row do not change when copied'],
       ['A$2', 'The row does not change when copied'],
@@ -614,7 +766,7 @@ const SOR = {
     radio('A2', 'Which function returns the biggest number in a selected range?', '=SUM()', '=MAX()', '=MIN()', '=COUNT()') +
     radio('A3', 'What does the formula =COUNTIF(B2:B20;"<50") return?', 'the sum of all values less than 50', 'the smallest value in the range', 'the average of values less than 50', 'the number of cells with a value less than 50') +
     radio('A4', 'Someone writes rude messages to a classmate in a group chat again and again. What is this?', 'phishing', 'a firewall', 'cyberbullying', 'an antivirus') + B +
-    match('B1', 'Match the reference with its description (2 points). Choose the number for each reference.', ['Reference', 'Description', 'Answer'], [
+    match('B1', 'Match the reference with its description (2 points).', ['Reference', 'Description'], [
       ['B5', 'The column and the row change when copied'],
       ['$B$5', 'The column and the row do not change when copied'],
       ['B$5', 'The row does not change when copied'],
@@ -635,7 +787,7 @@ const SOR = {
     radio('A2', 'Which function counts how many cells contain numbers?', '=SUM()', '=AVERAGE()', '=MAX()', '=COUNT()') +
     radio('A3', 'Cells B1:B4 contain 2, 4, 6 and 8. What does the formula =AVERAGE(B1:B4) return?', '20', '5', '8', '4') +
     radio('A4', 'Which password is the safest?', '12345', 'qwerty', 'your first name', 'Tr7#mK2!pz') + B +
-    match('B1', 'Match the function with what it does (2 points). Choose the number for each function.', ['Function', 'What it does', 'Answer'], [
+    match('B1', 'Match the function with what it does (2 points).', ['Function', 'What it does'], [
       ['SUM', 'Adds all the numbers in a range'],
       ['AVERAGE', 'Finds the mean value of a range'],
       ['MIN', 'Finds the smallest number in a range'],
@@ -652,18 +804,11 @@ const SOR = {
       ['Meet someone you only know online without telling an adult']], ['S', 'U']) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
       [['=ROUND(9.645;0)'], ['=SQRT(144)'], ['=MOD(30;7)'], ['=POWER(4;3)'], ['=IF(55>=50;"PASS";"FAIL")']])], v => {
-    const c = [
-      { sheet: 'School fair', more: 10, grade: 'A' },
-      { sheet: 'Book fair', more: 8, grade: 'B' },
-      { sheet: 'Sports shop', more: 6, grade: 'D' }][v - 1];
     return C +
-    card(`<p>Download the file: the data is already in it. Open it in Excel, or upload it to Google Drive and open it with Google Sheets. Rename it “SOR_Surname”. Use formulas and functions only: do not type the answers by hand.</p><p><a href="${xlsx(8, v)}" download>Download ${xlsx(8, v)}</a></p><p><b>Sheet 1 — “${c.sheet}”</b> (tasks C1–C3). The discount is in cell E1.${k(`Файлды жүктеп алыңыз: деректер онда бар. Оны Excel-де ашыңыз немесе Google Drive-қа жүктеп, Google Sheets арқылы ашыңыз. Атын «SOR_Surname» (SOR_Тегіңіз) деп өзгертіңіз. Тек формулалар мен функцияларды қолданыңыз: жауаптарды қолмен жазбаңыз. 1-парақ — «${c.sheet}» (C1–C3 тапсырмалары). Жеңілдік E1 ұяшығында.`, `Скачайте файл: данные в нём уже есть. Откройте его в Excel или загрузите на Google Drive и откройте через Google Sheets. Переименуйте в «SOR_Surname» (SOR_Фамилия). Используйте только формулы и функции: не вписывайте ответы вручную. Лист 1 — «${c.sheet}» (задания C1–C3). Скидка находится в ячейке E1.`)}</p>`) +
-    card('<b>C1. Relative references (1 point).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.' + k(`D3 ұяшығына Total = Price × Quantity формуласын жазыңыз. Оны D4:D7-ге көшіріңіз.`, 'В ячейке D3 напишите формулу Total = Price × Quantity. Скопируйте её в D4:D7.') + '') +
-    card('<b>C2. Absolute reference (1 point).</b> In E3 write a formula for Discount = Total × discount from E1. Use an absolute reference to E1. Copy it to E4:E7.' + k(`E3 ұяшығына Discount = Total × E1-дегі жеңілдік формуласын жазыңыз. E1-ге абсолютті сілтеме қолданыңыз. Оны E4:E7-ге көшіріңіз.`, 'В ячейке E3 напишите формулу Discount = Total × скидка из E1. Используйте абсолютную ссылку на E1. Скопируйте её в E4:E7.') + '') +
-    card(`<b>C3. Built-in functions (1 point).</b> Under the table, use functions to find:<ul><li>the sum of all Totals (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX);</li><li>how many items have Quantity greater than ${c.more} (COUNTIF).</li></ul>${k(`Кестенің астында функциялар арқылы табыңыз: барлық Total қосындысын (SUM); орташа Price мәнін (AVERAGE); ең үлкен Quantity мәнін (MAX); Quantity мәні ${c.more} санынан үлкен тауарлар санын (COUNTIF).`, `Под таблицей с помощью функций найдите: сумму всех Total (SUM); среднее Price (AVERAGE); наибольшее Quantity (MAX); количество товаров, у которых Quantity больше ${c.more} (COUNTIF).`)}`) +
-    card('<p><b>Sheet 2 — “Grades”</b> (tasks C4–C5).</p><p>Grading policy: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, less than 40 → F.</p>' + k(`2-парақ — «Grades» (C4–C5 тапсырмалары). Бағалау: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, 40-тан төмен → F.`, 'Лист 2 — «Grades» (задания C4–C5). Оценки: 90–100 → A, 70–89 → B, 60–69 → C, 40–59 → D, меньше 40 → F.') + '') +
-    card('<b>C4. Nested IF (1 point).</b> In C2 write a nested IF formula that converts the score into a letter grade. Copy it to C3:C9.' + k(`C2 ұяшығына балды әріптік бағаға айналдыратын кірістірілген IF формуласын жазыңыз. Оны C3:C9-ға көшіріңіз.`, 'В ячейке C2 напишите вложенную формулу IF, которая переводит балл в буквенную оценку. Скопируйте её в C3:C9.') + '') +
-    card(`<b>C5. Data analysis (1 point).</b> Use functions to find:<ul><li>how many students got the grade “${c.grade}” (COUNTIF);</li><li>the average score of the class, rounded to 1 decimal place (ROUND + AVERAGE in one formula).</li></ul>${k(`Функциялар арқылы табыңыз: «${c.grade}» бағасын алған оқушылар санын (COUNTIF); сыныптың орташа балын 1 ондық таңбаға дейін дөңгелектеп (ROUND + AVERAGE бір формулада).`, `С помощью функций найдите: сколько учеников получили оценку «${c.grade}» (COUNTIF); средний балл класса, округлённый до 1 знака после запятой (ROUND + AVERAGE в одной формуле).`)}`);
+    `<fieldset class="wide"><legend><span class="q">C1–C2</span>Online spreadsheet. Do 2 tasks in this table. Everything is saved automatically.${k('Онлайн кесте. Осы кестеде 2 тапсырма орындаңыз. Бәрі өзі сақталады.', 'Онлайн-таблица. Выполните в ней 2 задания. Всё сохраняется само.')}</legend>
+      ${tabs(1, ['Формула', 'Формула', 'Formula'], ['Функции', 'Функциялар', 'Functions'])}<div id="xtask">` +
+    task(1, '<b>C1. Formula (2 points).</b> In D3 write a formula for Total = Price × Quantity. Copy it to D4:D7.' + k(`D3 ұяшығына Total = Price × Quantity формуласын жазыңыз. Оны D4:D7-ге көшіріңіз.`, 'В ячейке D3 напишите формулу Total = Price × Quantity. Скопируйте её в D4:D7.') + DEMO.formula) +
+    task(2, `<b>C2. Functions (3 points).</b> Under the table, use functions to find:<ul><li>the sum of Quantity (SUM);</li><li>the average Price (AVERAGE);</li><li>the highest Quantity (MAX).</li></ul>${k('Кестенің астында функциялар арқылы табыңыз: Quantity қосындысын (SUM); орташа Price мәнін (AVERAGE); ең үлкен Quantity мәнін (MAX).', 'Под таблицей с помощью функций найдите: сумму Quantity (SUM); среднее Price (AVERAGE); наибольшее Quantity (MAX).')}<p>${all3('Пример', 'Мысал', 'Example')}: <b>=MIN(B3:B7)</b></p>`) + `</div>${sheetUI(8)}</fieldset>`;
   }],
 
   9: ['Databases', [() =>
@@ -671,19 +816,19 @@ const SOR = {
     radio('A2', 'Which of these is NOT a database management system (DBMS)?', 'MySQL', 'Oracle', 'Google Chrome', 'PostgreSQL') +
     radio('A3', 'Which database component is used to find, sort, filter data and make calculations?', 'Table', 'Query', 'Report', 'Record') +
     radio('A4', 'A librarian wants to see ONLY the books with the genre “Classical” and hide all other rows. Which tool should she use?', 'Sort A → Z', 'Sort Z → A', 'Filter', 'Chart') + B +
-    match('B1', 'Match the data type with the example (2 points). Choose the number for each data type.', ['Data type', 'Example', 'Answer'], [
+    match('B1', 'Match the data type with the example (2 points).', ['Data type', 'Example'], [
       ['Text', 'Author: Abai Kunanbayev'],
       ['Number', 'Weight of a student: 52'],
       ['Date/Time', 'Date of birth: 14.02.2011'],
       ['Currency', 'Selling price of a book: 2 500 ₸'],
       ['Hyperlink', 'www.kitap.kz']]) +
-    table('B2', 'Put the steps in the correct order (1 point). You are building a library database in Google Forms. Number the steps from 1 to 6.', ['Step', 'Order'], [
+    order('B2', 'Put the steps in the correct order (1 point). You are building a library database in Google Forms.', [
       ['Click “RESPONSES” → “Create spreadsheet”'],
       ['Open Google Drive'],
       ['Click “Untitled question”, type the questions and choose the answer types'],
       ['Click “New” → “Google Forms” → “Blank form”'],
       ['Fill in the form in “Preview” mode'],
-      ['Click “Untitled form” and type the name “Add new book”']], [1, 2, 3, 4, 5, 6]) +
+      ['Click “Untitled form” and type the name “Add new book”']]) +
     table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
       ['The temperature in Almaty every day for 10 days'],
       ['What part of all library books each genre takes (the whole = 100%)'],
@@ -692,24 +837,24 @@ const SOR = {
       ['How many Classical books have popularity rate 5?'],
       ['Which genre has the most books with popularity rate 3?']], null,
       grid(['SUM of Quantity', 'Popularity 3', 'Popularity 4', 'Popularity 5', 'Grand Total'], [
-        ['Adventure', 4, '', 6, 10], ['Classical', '', 3, 7, 10], ['Detective', 2, 5, '', 7], ['Grand Total', 6, 8, 13, 27]]) + '<br>'), () =>
+        ['Adventure', 4, '', 6, 10], ['Classical', '', 3, 7, 10], ['Detective', 2, 5, '', 7], ['Grand Total', 6, 8, 13, 27]]) + DEMO.pivot), () =>
     radio('A1', 'What is a DBMS?', 'a column in a table', 'a type of chart', 'a row with information about one item', 'a program for creating, managing and protecting databases') +
     radio('A2', 'Which data type is best for a phone number like +7 701 123 45 67?', 'Number', 'Text', 'Currency', 'Date/Time') +
     radio('A3', 'Which database component shows data as a ready document that you can print?', 'Table', 'Query', 'Form', 'Report') +
     radio('A4', 'A shop wants to see ONLY the products that cost more than 5 000 ₸ and hide all other rows. Which tool should the shop use?', 'Sort A → Z', 'Sort Z → A', 'Pie chart', 'Filter') + B +
-    match('B1', 'Match the data type with the example (2 points). Choose the number for each data type.', ['Data type', 'Example', 'Answer'], [
+    match('B1', 'Match the data type with the example (2 points).', ['Data type', 'Example'], [
       ['Text', 'Name of a city: Turkistan'],
       ['Number', 'Number of students in a class: 28'],
       ['Date/Time', 'Start of the lesson: 10:15'],
       ['Currency', 'Price of a ticket: 3 000 ₸'],
       ['Hyperlink', 'www.example.org']]) +
-    table('B2', 'Put the steps in the correct order (1 point). You want to see only the rows where “Quantity” is greater than 5 in Google Sheets. Number the steps from 1 to 6.', ['Step', 'Order'], [
+    order('B2', 'Put the steps in the correct order (1 point). You want to see only the rows where “Quantity” is greater than 5 in Google Sheets.', [
       ['Click “Data” → “Create a filter”'],
       ['Click “OK”'],
       ['Open the spreadsheet with the data'],
       ['Choose “Filter by condition” → “Greater than” and type 5'],
       ['Select the data with the headings'],
-      ['Click the filter icon in the column “Quantity”']], [1, 2, 3, 4, 5, 6]) +
+      ['Click the filter icon in the column “Quantity”']]) +
     table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
       ['The number of museum visitors every month for one year'],
       ['Comparing the heights of five mountains'],
@@ -718,24 +863,24 @@ const SOR = {
       ['How many students from 9B go to the Chess club?'],
       ['Which club has the most students from 9A?']], null,
       grid(['SUM of Students', '9A', '9B', '9C', 'Grand Total'], [
-        ['Robotics', 5, '', 4, 9], ['Chess', '', 6, 3, 9], ['Football', 7, 8, '', 15], ['Grand Total', 12, 14, 7, 33]]) + '<br>'), () =>
+        ['Robotics', 5, '', 4, 9], ['Chess', '', 6, 3, 9], ['Football', 7, 8, '', 15], ['Grand Total', 12, 14, 7, 33]]) + DEMO.pivot), () =>
     radio('A1', 'What is a database?', 'a single picture', 'an organised collection of data that is easy to search and update', 'a computer virus', 'a type of keyboard') +
     radio('A2', 'Which data type is best for the date 25.12.2025?', 'Text', 'Number', 'Date/Time', 'Hyperlink') +
     radio('A3', 'In which database component is all the data stored?', 'Table', 'Report', 'Form', 'Query') +
     radio('A4', 'Which tool summarises a big table, for example finds the SUM of Quantity for each Category?', 'Sort A → Z', 'Filter', 'Pivot table', 'Hyperlink') + B +
-    match('B1', 'Match the data type with the example (2 points). Choose the number for each data type.', ['Data type', 'Example', 'Answer'], [
+    match('B1', 'Match the data type with the example (2 points).', ['Data type', 'Example'], [
       ['Text', 'Name of a river: Ili'],
       ['Number', 'Height of a building in metres: 120'],
       ['Date/Time', 'Exam date: 05.06.2026'],
       ['Currency', 'Price of a book: 4 200 ₸'],
       ['Hyperlink', 'www.example.net']]) +
-    table('B2', 'Put the steps in the correct order (1 point). You are making a pie chart in Google Sheets. Number the steps from 1 to 6.', ['Step', 'Order'], [
+    order('B2', 'Put the steps in the correct order (1 point). You are making a pie chart in Google Sheets.', [
       ['Click “Insert” → “Chart”'],
       ['Move the chart next to the table'],
       ['Open the spreadsheet with the data'],
       ['In “Chart type” choose “Pie chart”'],
       ['Select the data for the chart with the headings'],
-      ['Type the chart title in “Customise”']], [1, 2, 3, 4, 5, 6]) +
+      ['Type the chart title in “Customise”']]) +
     table('B3', 'Choose the best chart (1 point) for each situation.', ['Situation', 'Chart'], [
       ['How the price of bread changed every year for 10 years'],
       ['What part of the day you spend sleeping, studying and playing (the whole = 100%)'],
@@ -744,42 +889,142 @@ const SOR = {
       ['How many bottles of Water were sold in November?'],
       ['Which product sold the most bottles in September?']], null,
       grid(['SUM of Bottles', 'September', 'October', 'November', 'Grand Total'], [
-        ['Juice', 10, '', 6, 16], ['Water', '', 12, 9, 21], ['Tea', 8, 4, '', 12], ['Grand Total', 18, 16, 15, 49]]) + '<br>')], v => {
+        ['Juice', 10, '', 6, 16], ['Water', '', 12, 9, 21], ['Tea', 8, 4, '', 12], ['Grand Total', 18, 16, 15, 49]]) + DEMO.pivot)], v => {
     const c = [
-      { db: 'Computer Lab inventory', who: 'I am the head of the computer lab', whoK: 'Мен компьютер сыныбының меңгерушісімін', whoR: 'Я заведую компьютерным классом', cats: 'Input device, Output device, Storage, Network', rec: [['Keyboard', 'Mouse'], ['Input device', 'Input device'], [15, 20], ['12.09.2023', '12.09.2023'], ['5 000', '3 000'], [4, 3]],
-        sort: 'sort the column “Item” from A to Z', sortK: '«Item» бағанын A-дан Z-ке дейін сұрыптаңыз', sortR: 'отсортируйте столбец «Item» от A до Z', more: 5, ask: 'which category has the most items?', askK: 'қай санатта заттар ең көп?', askR: 'в какой категории больше всего предметов?' },
-      { db: 'Science lab inventory', who: 'I am the head of the science lab', whoK: 'Мен ғылыми зертхананың меңгерушісімін', whoR: 'Я заведую научной лабораторией', cats: 'Optics, Glassware, Measuring, Other', rec: [['Microscope', 'Beaker'], ['Optics', 'Glassware'], [6, 24], ['03.10.2022', '15.01.2024'], ['85 000', '1 500'], [5, 4]],
-        sort: 'sort the column “Item” from Z to A', sortK: '«Item» бағанын Z-тен A-ға дейін сұрыптаңыз', sortR: 'отсортируйте столбец «Item» от Z до A', more: 10, ask: 'which category has the most items?', askK: 'қай санатта заттар ең көп?', askR: 'в какой категории больше всего предметов?' },
-      { db: 'School cafe inventory', who: 'I am the manager of the school cafe', whoK: 'Мен мектеп асханасының меңгерушісімін', whoR: 'Я заведую школьной столовой', cats: 'Tableware, Cutlery, Appliances, Furniture', rec: [['Plate', 'Kettle'], ['Tableware', 'Appliances'], [40, 2], ['01.09.2023', '20.02.2024'], ['900', '12 000'], [4, 5]],
-        sort: 'sort the column “Price (₸)” from the smallest to the largest', sortK: '«Price (₸)» бағанын ең кішісінен ең үлкеніне дейін сұрыптаңыз', sortR: 'отсортируйте столбец «Price (₸)» от наименьшего к наибольшему', more: 30, ask: 'which category has the fewest items?', askK: 'қай санатта заттар ең аз?', askR: 'в какой категории меньше всего предметов?' }][v - 1];
+      { sort: 'sort the column “Item” from A to Z', sortK: '«Item» бағанын A-дан Z-ке дейін сұрыптаңыз', sortR: 'отсортируйте столбец «Item» от A до Z', more: 5 },
+      { sort: 'sort the column “Item” from Z to A', sortK: '«Item» бағанын Z-тен A-ға дейін сұрыптаңыз', sortR: 'отсортируйте столбец «Item» от Z до A', more: 10 },
+      { sort: 'sort the column “Price (₸)” from the smallest to the largest', sortK: '«Price (₸)» бағанын ең кішісінен ең үлкеніне дейін сұрыптаңыз', sortR: 'отсортируйте столбец «Price (₸)» от наименьшего к наибольшему', more: 30 }][v - 1];
     return C +
-    `<fieldset><legend><span class="q">C1</span>Build a form (1 point). Read the message and make the form for this person.${k('Форма құрастырыңыз (1 балл). Хабарламаны оқып, осы адамға форма жасаңыз.', 'Создайте форму (1 балл). Прочитайте сообщение и сделайте форму для этого человека.')}</legend>
-      <div class="brief">💬 “Hello! ${c.who}. I need a form with the name <b>${c.db}</b>. It must have 6 questions:
-        <ul><li><b>Item</b>: people type a name in one line.</li>
-        <li><b>Category</b>: people click, a list opens, and they choose one category: ${c.cats}.</li>
-        <li><b>Quantity</b>: people type one number.</li>
-        <li><b>Purchase date</b>: people choose a day in a calendar.</li>
-        <li><b>Price</b>: people type one number.</li>
-        <li><b>Condition</b>: people give a mark from 1 (bad) to 5 (like new).</li></ul>Thank you!”
-        ${k(`«Сәлеметсіз бе! ${c.whoK}. Маған <b>${c.db}</b> атты форма керек. Онда 6 сұрақ болсын. Item: атауын бір жолға жазады. Category: басқанда тізім ашылады, одан бір санатты таңдайды (${c.cats}). Quantity: бір сан жазады. Purchase date: күнді күнтізбеден таңдайды. Price: бір сан жазады. Condition: 1-ден (нашар) 5-ке (жаңадай) дейін баға береді. Рақмет!»`, `«Здравствуйте! ${c.whoR}. Мне нужна форма с названием <b>${c.db}</b>. В ней должно быть 6 вопросов. Item: название пишут в одну строку. Category: нажимают, открывается список, и из него выбирают одну категорию (${c.cats}). Quantity: пишут одно число. Purchase date: выбирают день в календаре. Price: пишут одно число. Condition: ставят оценку от 1 (плохое) до 5 (как новое). Спасибо!»`)}</div>
-      <p>Click ⊕ to add a question. Type the names exactly as in the message.${k('Сұрақ қосу үшін ⊕ басыңыз. Атауларды хабарламадағыдай дәл жазыңыз.', 'Чтобы добавить вопрос, нажмите ⊕. Пишите названия точно как в сообщении на английском.')}</p>
-      <div class="gf" id="builder"><div>
-        <div class="gcard top"><input id="gtitle" class="gtitle" ${FREE} maxlength="60" placeholder="Untitled form" aria-label="Form name"><input ${FREE} maxlength="60" placeholder="Form description" aria-label="Form description"></div>
-        <div id="gquestions"></div></div>
-        <div id="gtools"><button type="button" class="gicon" data-do="add" aria-label="Add question" title="Add question" style="font-size:26px">⊕</button></div></div>
-      <input type="hidden" name="C1_1"></fieldset>
-    <fieldset><legend><span class="q">C2</span>Fill in the database (1 point). Use your form to enter these 2 records (dates are day.month.year).${k('Дерекқорды толтырыңыз (1 балл). Өз формаңыз арқылы осы 2 жазбаны енгізіңіз (күндер: күн.ай.жыл).', 'Заполните базу данных (1 балл). С помощью своей формы введите эти 2 записи (даты: день.месяц.год).')}</legend>` +
-      grid(['Question', 'Record 1', 'Record 2'], FORM_Q.map((q, i) => [q, ...c.rec[i]])) +
-      `<br><div class="gf"><div id="gpreview"></div><p id="formMsg" role="alert"></p><button type="button" id="gsubmit" data-do="submit">Submit</button></div>
-      <div id="responses" aria-live="polite"></div><input type="hidden" name="C2_1"><input type="hidden" name="C2_2"></fieldset>` +
-    card(`<p>Download the file with all 8 records. Upload it to Google Drive, open it with Google Sheets and rename it “SOR_Surname”. Do tasks C3–C5 in this file.${k(`Барлық 8 жазбасы бар файлды жүктеп алыңыз. Оны Google Drive-қа жүктеп, Google Sheets арқылы ашыңыз және атын «SOR_Surname» (SOR_Тегіңіз) деп өзгертіңіз. C3–C5 тапсырмаларын осы файлда орындаңыз.`, 'Скачайте файл со всеми 8 записями. Загрузите его на Google Drive, откройте через Google Sheets и переименуйте в «SOR_Surname» (SOR_Фамилия). Выполните в этом файле задания C3–C5.')}</p><p><a href="${xlsx(9, v)}" download>Download ${xlsx(9, v)}</a></p>`) +
-    card(`<b>C3. Sort (1 point).</b> In the file, create a filter and ${c.sort}.${k(`Файлда сүзгі құрып, ${c.sortK}.`, `В файле создайте фильтр и ${c.sortR}.`)}`) +
-    card(`<p><b>C4. Filter by condition (1 point).</b> Show only the items whose “Quantity” is greater than ${c.more}. Write how many rows you see:${k(`«Quantity» мәні ${c.more} санынан үлкен заттарды ғана көрсетіңіз. Қанша жол көріп тұрғаныңызды жазыңыз:`, `Покажите только предметы, у которых «Quantity» больше ${c.more}. Напишите, сколько строк вы видите:`)}</p>` + field('C4_1', null, 'C4: number of rows')) +
-    card(`<p><b>C5. Pivot table and chart (1 point).</b> Make a pivot table: Rows = “Category”, Values = “Quantity” (SUM). Insert a pie chart from the pivot table. Answer: ${c.ask}${k(`Жиынтық кесте жасаңыз: Rows = «Category», Values = «Quantity» (SUM). Жиынтық кестеден дөңгелек диаграмма кірістіріңіз. Жауап беріңіз: ${c.askK} (санатты ағылшынша жазыңыз)`, `Сделайте сводную таблицу: Rows = «Category», Values = «Quantity» (SUM). Вставьте круговую диаграмму по сводной таблице. Ответьте: ${c.askR} (категорию пишите на английском)`)}</p>` + field('C5_1', null, 'C5: category'));
+    `<fieldset class="wide"><legend><span class="q">C1–C2</span>Online spreadsheet. Do 2 tasks in this table. Everything is saved automatically.${k('Онлайн кесте. Осы кестеде 2 тапсырма орындаңыз. Бәрі өзі сақталады.', 'Онлайн-таблица. Выполните в ней 2 задания. Всё сохраняется само.')}</legend>
+      ${tabs(1, ['Сортировка', 'Сұрыптау', 'Sort'], ['Фильтр', 'Сүзгі', 'Filter'])}<div id="xtask">` +
+    task(1, `<b>C1. Sort (2 points).</b> Create a filter and ${c.sort}.${k(`Кестеде сүзгі құрып, ${c.sortK}.`, `В таблице создайте фильтр и ${c.sortR}.`)}${DEMO.sort}`) +
+    task(2, `<p><b>C2. Filter by condition (3 points).</b> Show only the items whose “Quantity” is greater than ${c.more}. Write how many rows you see:${k(`«Quantity» мәні ${c.more} санынан үлкен заттарды ғана көрсетіңіз. Қанша жол көріп тұрғаныңызды жазыңыз:`, `Покажите только предметы, у которых «Quantity» больше ${c.more}. Напишите, сколько строк вы видите:`)}</p>${DEMO.filter}`) + `</div>${sheetUI(9)}
+      <div class="xanswers"><label><b>C2.</b> Number of rows:${k('Көрініп тұрған жолдар саны:', 'Сколько строк видно:')}${field('C4_1', null, 'C2: number of rows')}</label></div></fieldset>`;
   }],
 };
 
 const $ = id => document.getElementById(id);
+
+// Мультики-подсказки: раз в 1,4 секунды следующий кадр, по кругу.
+setInterval(() => {
+  for (const d of document.querySelectorAll('.demo')) {
+    const path = d.dataset.cursor.split(' '), f = d.dataset.f = (+(d.dataset.f ?? -1) + 1) % path.length, cur = d.querySelector('.cur');
+    cur.style.transform = `translate(${path[f].replace('*', '').split(',').map(n => n + 'px').join()})`;
+    cur.classList.toggle('press', path[f].endsWith('*'));
+    for (const el of d.querySelectorAll('[data-on]')) {
+      const [a, b = a] = el.dataset.on.split('-');
+      el.classList.toggle('on', f >= a && (b === '' || f <= b));
+    }
+    for (const el of d.querySelectorAll('[data-at]')) {
+      const [from, shift] = el.dataset.at.split(':');
+      el.style.transform = f >= from ? `translate(${shift.split(',').map(n => n + 'px').join()})` : '';
+    }
+  }
+}, 1400);
+
+// Линии в заданиях на соответствие. held — кнопка, от которой ведут линию (мышкой или двумя нажатиями).
+const LINE = ['#1a6ef5', '#d9480f', '#188038', '#9c36b5', '#a16207'];
+let held = null, dragging = false;
+const linkButton = el => el?.closest?.('.link button');
+const opposite = (a, b) => a && b && a.parentNode.parentNode === b.parentNode.parentNode && a.dataset.side !== b.dataset.side;
+
+function drawLinks(box, pointer) {
+  const o = box.getBoundingClientRect();
+  const end = b => { const r = b.getBoundingClientRect(); return [(b.dataset.side === '0' ? r.right : r.left) - o.left, r.top + r.height / 2 - o.top]; };
+  const line = ([x1, y1], [x2, y2], color) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}"/><circle cx="${x1}" cy="${y1}" r="5" fill="${color}"/><circle cx="${x2}" cy="${y2}" r="5" fill="${color}"/>`;
+  const find = (side, n) => box.querySelector(`[data-side="${side}"][data-n="${n}"]`);
+  for (const b of box.querySelectorAll('button')) { b.style.borderColor = ''; b.ariaDescription = ''; b.setAttribute('aria-pressed', b === held); }
+  box.querySelector('svg').innerHTML = [...box.querySelectorAll('input')].map((input, i) => {
+    if (!input.value) return '';
+    const a = find(0, i + 1), b = find(1, input.value);
+    a.style.borderColor = b.style.borderColor = LINE[i];
+    a.ariaDescription = b.innerText; b.ariaDescription = a.innerText;
+    return line(end(a), end(b), LINE[i]);
+  }).join('') + (pointer ? line(end(held), [pointer.clientX - o.left, pointer.clientY - o.top], '#6b7280') : '');
+}
+
+function connect(a, b) {
+  const box = a.closest('.link'), [term, pair] = a.dataset.side === '0' ? [a, b] : [b, a];
+  const inputs = [...box.querySelectorAll('input')];
+  for (const input of inputs) if (input.value === pair.dataset.n) input.value = ''; // у значения только один термин
+  inputs[term.dataset.n - 1].value = pair.dataset.n;
+  box.closest('.miss')?.classList.remove('miss');
+  hold(null);
+  saveDraft();
+}
+
+function hold(b) {
+  const old = held;
+  held = b;
+  for (const x of [old, b]) if (x) drawLinks(x.closest('.link'));
+}
+
+$('questions').addEventListener('pointerdown', e => {
+  const b = linkButton(e.target);
+  if (!b || e.button) return;
+  if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+  dragging = b;
+});
+addEventListener('pointermove', e => {
+  if (!dragging || held !== dragging && linkButton(e.target) === dragging) return; // дрожание мышки при обычном нажатии
+  if (held !== dragging) hold(dragging);
+  drawLinks(held.closest('.link'), e);
+});
+addEventListener('pointerup', e => {
+  if (!dragging) return;
+  const b = linkButton(document.elementFromPoint(e.clientX, e.clientY)), start = dragging;
+  dragging = false;
+  if (opposite(start, b)) connect(start, b);
+  else if (b !== start) hold(null); // отпустили мимо; нажатие на ту же кнопку обработает click
+});
+addEventListener('pointercancel', () => { dragging = false; hold(null); });
+$('questions').addEventListener('click', e => {
+  const b = linkButton(e.target);
+  if (!b) return;
+  if (opposite(held, b)) connect(held, b);
+  else hold(held === b ? null : b);
+});
+const linkSizes = new ResizeObserver(list => { for (const box of new Set(list.map(x => x.target.closest('.link')))) if (box) drawLinks(box); });
+
+// Перестановка блоков в заданиях на порядок. lifted = { li, grab } — блок в руке и место, за которое его взяли.
+let lifted = null;
+function saveOrder(list) {
+  [...list.children].forEach((li, i) => { test.elements[`${list.parentNode.querySelector('.q').textContent}_${li.dataset.n}`].value = i + 1; });
+  list.closest('.miss')?.classList.remove('miss');
+  saveDraft();
+}
+function drop() {
+  if (!lifted) return;
+  lifted.li.classList.remove('lift');
+  lifted.li.style.transform = '';
+  saveOrder(lifted.li.parentNode);
+  lifted = null;
+}
+$('questions').addEventListener('pointerdown', e => {
+  const li = e.target.closest('.order li');
+  if (!li || e.button || e.target.closest('button')) return;
+  if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+  lifted = { li, grab: e.clientY - li.getBoundingClientRect().top };
+  li.classList.add('lift');
+});
+addEventListener('pointermove', e => {
+  if (!lifted) return;
+  const { li, grab } = lifted;
+  const next = [...li.parentNode.children].find(x => { const r = x.getBoundingClientRect(); return x !== li && e.clientY < r.top + r.height / 2; }) || null;
+  if (next !== li.nextElementSibling) li.parentNode.insertBefore(li, next);
+  li.style.transform = '';
+  li.style.transform = `translateY(${e.clientY - grab - li.getBoundingClientRect().top}px)`;
+});
+addEventListener('pointerup', drop);
+addEventListener('pointercancel', drop);
+$('questions').addEventListener('click', e => {
+  const b = e.target.closest('[data-move]');
+  if (!b) return;
+  // Двигаем соседа, а не сам блок: так кнопка не теряет фокус.
+  const li = b.closest('li'), up = b.dataset.move === 'up', other = up ? li.previousElementSibling : li.nextElementSibling;
+  if (other) li[up ? 'after' : 'before'](other);
+  saveOrder(li.parentNode);
+});
 
 // 9 класс, C1–C2: конструктор формы в стиле Google Forms. Состояние живёт в gf, а в работу уходят скрытые поля:
 // C1_1 = «название | вопрос: тип (варианты) | …», C2_1 и C2_2 = записи. Всё внутри формы — только на английском.
@@ -818,7 +1063,7 @@ function drawPreview() {
       'Checkboxes': () => line('checkbox'),
       'Dropdown': () => `<select form="none" ${label}><option value="">Choose</option>${opts.map(o => `<option>${o}</option>`).join('')}</select>`,
       'Linear scale': () => `<div class="gscale">${[1, 2, 3, 4, 5].map(n => `<label>${n}<input type="radio" ${name} value="${n}"></label>`).join('')}</div>`,
-      'Date': () => `<input type="date" form="none" ${label}>`,
+      'Date': () => `<input ${FREE} ${label} data-date maxlength="10" inputmode="numeric" placeholder="DD.MM.YYYY (day.month.year)">`,
       'Time': () => `<input type="time" form="none" ${label}>`,
     }[q.type]();
   };
@@ -849,7 +1094,7 @@ function submitResponse() {
   for (const q of gf.qs) {
     row[q.id] = [...$('gpreview').querySelector(`[data-answer="${q.id}"]`).querySelectorAll('input, select, textarea')]
       .filter(el => !/radio|checkbox/.test(el.type) || el.checked)
-      .map(el => el.type === 'date' ? el.value.split('-').reverse().join('.') : el.value.trim()).join(', ');
+      .map(el => 'date' in el.dataset ? el.value.trim().split(/\D+/).map(n => n.padStart(2, 0)).join('.') : el.value.trim()).join(', ');
   }
   const missed = gf.qs.filter(q => q.req && !row[q.id]);
   $('formMsg').textContent = missed.length ? 'This is a required question: ' + missed.map(q => q.title.trim() || 'Untitled Question').join(', ')
@@ -902,34 +1147,54 @@ $('questions').addEventListener('focusin', e => {
   gf.active = +card.dataset.card;
   for (const c of $('gquestions').children) c.classList.toggle('active', c === card);
 });
-// ===== 7 класс, C2–C5: онлайн-таблица A1:E7. Писать можно только в D3:E7, остальное — данные задания. =====
-// Состояние — xl (JSON в скрытом поле sheet, поэтому попадает в черновик). При отправке из него собирается обычный xlsx,
-// и Apps Script проверяет его тем же «Проверить C по файлам», что и файлы 8–9 классов.
-let xl = { cells: {}, merges: [], frozen: 0, rules: [] }; // cells[D3] = { v: текст, b: жирный, f: заливка, d: границы, p: процент }
-let xact = [3, 2], xend = [3, 2], xedit = null, xdrag = null, xclip = null, xundo = []; // [столбец, строка] с нуля
-const XC = 'ABCDE', XR = 7;
+// ===== Часть C: онлайн-таблица в стиле Google Sheets (7, 8, 9 класс). Данные задания менять нельзя, остальные ячейки свободны. =====
+// Состояние — xbook (JSON в скрытом поле sheet, поэтому попадает в черновик). При отправке из него собирается обычный xlsx,
+// и Apps Script проверяет его через «Проверить C по файлам».
+// Лист: cells[D3] = { v: текст, b: жирный, f: заливка, d: границы, p: процент }; у 9 класса ещё filter, order, pivot, chart.
+const xblank = more => ({ cells: {}, merges: [], frozen: 0, rules: [], ...more });
+let xdefs = [], xbook = { at: 0, tabs: [xblank()] }, xl = xbook.tabs[0];
+let xact = [0, 0], xend = [0, 0], xedit = null, xdrag = null, xclip = null, xundo = []; // [столбец, строка] с нуля
+const XC = 'ABCDEFGHI', XR = 16;
 const xname = (c, r) => XC[c] + (r + 1);
-const xlocked = (c, r) => c < 3 || r < 2;
 const xrect = ([a, b], [c, d]) => ({ c1: Math.min(a, c), r1: Math.min(b, d), c2: Math.max(a, c), r2: Math.max(b, d) });
 const xsel = () => xrect(xact, xend);
 const xin = (q, c, r) => c >= q.c1 && c <= q.c2 && r >= q.r1 && r <= q.r2;
 const xeach = (q, f) => { for (let r = q.r1; r <= q.r2; r++) for (let c = q.c1; c <= q.c2; c++) f(c, r); };
 const xlabel = q => xname(q.c1, q.r1) + (q.c1 === q.c2 && q.r1 === q.r2 ? '' : ':' + xname(q.c2, q.r2));
-const xparse = t => { const [a, b = a] = t.split(':'); return xrect([XC.indexOf(a[0]), a[1] - 1], [XC.indexOf(b[0]), b[1] - 1]); };
+const xparse = t => { const [a, b = a] = t.split(':'); return xrect([XC.indexOf(a[0]), a.slice(1) - 1], [XC.indexOf(b[0]), b.slice(1) - 1]); };
 const xover = (a, b) => a.c1 <= b.c2 && b.c1 <= a.c2 && a.r1 <= b.r2 && b.r1 <= a.r2;
+const XOPS = { greaterThan: ['Greater than', (v, n) => v > n], greaterThanOrEqual: ['Greater than or equal to', (v, n) => v >= n], lessThan: ['Less than', (v, n) => v < n], lessThanOrEqual: ['Less than or equal to', (v, n) => v <= n], equal: ['Is equal to', (v, n) => v === n] };
+const xopts = () => Object.entries(XOPS).map(([op, [label]]) => `<option value="${op}">${label}</option>`).join('');
 
-function xraw(c, r) {
-  if (!xlocked(c, r)) return xl.cells[xname(c, r)]?.v || '';
-  const d = SHEET7[student.variant - 1];
-  return String(r === 0 ? (c ? '' : d.title) : r === 1 ? ['Name', 'Exam 1', 'Exam 2', 'Average', 'Percent'][c] : d.rows[r - 2][c]);
+// Данные задания: строка листа (у отсортированной таблицы — с учётом order) или строка сводной таблицы.
+function xfix(c, r) {
+  if (xl.pivot) return xpivot()[r]?.[c];
+  const rows = xdefs[xbook.at].rows;
+  return rows[xl.order && r ? xl.order[r - 1] : r]?.[c];
+}
+const xlocked = (c, r) => (xfix(c, r) ?? '') !== '' || r < (xdefs[xbook.at]?.lock || 0);
+const xraw = (c, r) => xlocked(c, r) ? String(xfix(c, r) ?? '') : xl.cells[xname(c, r)]?.v || '';
+// Строка скрыта фильтром?
+const xgone = r => !!xl.filter && r > 0 && r < xdefs[0].rows.length && Object.entries(xl.filter).some(([c, { op, n }]) => !XOPS[op][1](xfix(+c, r), n));
+
+function xpivot() {
+  const { row, val, fn } = xl.pivot, [head, ...rows] = xdefs[0].rows;
+  if (row === '' && val === '') return [];
+  const total = list => {
+    if (val === '') return '';
+    const all = list.map(r => r[val]), nums = all.filter(v => typeof v === 'number'), sum = nums.reduce((a, b) => a + b, 0);
+    return fn === 'SUM' ? sum : fn === 'COUNTA' ? all.length : !nums.length ? 0 : fn === 'AVERAGE' ? sum / nums.length : Math[fn.toLowerCase()](...nums);
+  };
+  const keys = row === '' ? [] : [...new Set(rows.map(r => r[row]))].sort((a, b) => a < b ? -1 : 1);
+  return [[row === '' ? '' : head[row], val === '' ? '' : `${fn} of ${head[val]}`], ...keys.map(x => [x, total(rows.filter(r => r[row] === x))]), ['Grand Total', total(rows)]];
 }
 
-// Значение ячейки: число, текст или ошибка-исключение (#NAME?, #DIV/0!…), как в Sheets.
+// Значение ячейки: число, текст, TRUE/FALSE или ошибка-исключение (#NAME?, #DIV/0!…), как в Sheets.
 function xvalue(c, r, path = []) {
   const t = xraw(c, r).trim(), me = c + '.' + r;
   if (t[0] !== '=') return t === '' || isNaN(t.replace(',', '.')) ? t : Number(t.replace(',', '.'));
   if (path.includes(me)) throw new Error('#REF!');
-  const toks = t.slice(1).match(/\d+\.?\d*|\$?[A-Z]+\$?\d+|[A-Z]+|\S/g) || [];
+  const toks = t.slice(1).match(/"[^"]*"|\d+\.?\d*|\$?[A-Z]+\$?\d+|[A-Z]+|<=|>=|<>|\S/g) || [];
   let i = 0;
   const bad = why => { throw new Error(why || '#ERROR!'); };
   const need = x => toks[i++] === x || bad();
@@ -939,34 +1204,45 @@ function xvalue(c, r, path = []) {
     return [cc, row - 1 < 0 ? bad('#REF!') : row - 1];
   };
   const get = ([cc, rr]) => cc < XC.length && rr < XR ? xvalue(cc, rr, [...path, me]) : '';
-  const num = v => v === '' ? 0 : typeof v === 'number' ? v : bad('#VALUE!');
+  const num = v => v === '' ? 0 : typeof v === 'string' || v.list ? bad('#VALUE!') : Number(v);
   const isRef = tok => /^\$?[A-Z]+\$?\d+$/.test(tok || '');
   const arg = () => {
-    if (!isRef(toks[i]) || toks[i + 1] !== ':') return [num(sum())];
+    if (!isRef(toks[i]) || toks[i + 1] !== ':') return compare();
     const q = xrect(at(toks[i]), at(toks[i + 2] || '')), list = [];
     i += 3;
     for (let rr = q.r1; rr <= Math.min(q.r2, XR); rr++) for (let cc = q.c1; cc <= Math.min(q.c2, XC.length); cc++) list.push(get([cc, rr]));
-    return list.filter(v => typeof v === 'number');
+    return { list };
   };
+  const nums = args => args.flatMap(a => a.list ? a.list.filter(v => typeof v === 'number') : [num(a)]);
+  const low = v => typeof v === 'string' ? v.toLowerCase() : v;
+  const CMP = { '=': (a, b) => low(a) === low(b), '<>': (a, b) => low(a) !== low(b), '>': (a, b) => low(a) > low(b), '<': (a, b) => low(a) < low(b), '>=': (a, b) => low(a) >= low(b), '<=': (a, b) => low(a) <= low(b) };
   const FN = {
-    SUM: a => a.reduce((x, y) => x + y, 0), AVERAGE: a => a.length ? FN.SUM(a) / a.length : bad('#DIV/0!'),
-    MIN: a => a.length ? Math.min(...a) : 0, MAX: a => a.length ? Math.max(...a) : 0, COUNT: a => a.length,
-    ROUND: ([x, n = 0]) => Math.round(x * 10 ** n) / 10 ** n,
+    SUM: (...a) => nums(a).reduce((x, y) => x + y, 0), AVERAGE: (...a) => nums(a).length ? FN.SUM(...a) / nums(a).length : bad('#DIV/0!'),
+    MIN: (...a) => nums(a).length ? Math.min(...nums(a)) : 0, MAX: (...a) => nums(a).length ? Math.max(...nums(a)) : 0, COUNT: (...a) => nums(a).length,
+    ROUND: (x, n = 0) => Number(Math.round(num(x) + 'e' + num(n)) + 'e-' + num(n)),
+    IF: (test, yes, no = false) => yes === undefined ? bad('#N/A') : num(test) ? yes : no,
+    AND: (...a) => a.every(num), OR: (...a) => a.some(num),
+    COUNTIF: (range, want) => {
+      if (want === undefined) bad('#N/A');
+      const [, op, text] = String(want).match(/^(<=|>=|<>|<|>|=)?(.*)$/), n = text.trim() === '' || isNaN(text) ? text : Number(text);
+      return (range.list || [range]).filter(v => (typeof v === typeof n || op === '<>') && CMP[op || '='](v, n)).length;
+    },
   };
   const atom = () => {
     const tok = toks[i++];
     if (tok === '-') return -num(atom());
     if (tok === '+') return num(atom());
     let v;
-    if (tok === '(') { v = sum(); need(')'); }
+    if (tok === '(') { v = compare(); need(')'); }
+    else if (/^".*"$/.test(tok || '')) v = tok.slice(1, -1);
     else if (/^\d/.test(tok || '')) v = Number(tok);
     else if (isRef(tok)) v = get(at(tok));
     else if (/^[A-Z]+$/.test(tok || '')) {
       if (toks[i] !== '(' || !FN[tok]) bad('#NAME?');
       const args = [];
-      do { i++; args.push(...arg()); } while (toks[i] === ',');
+      do { i++; args.push(arg()); } while (toks[i] === ',');
       need(')');
-      v = FN[tok](args);
+      v = FN[tok](...args);
     } else bad();
     while (toks[i] === '%') { i++; v = num(v) / 100; }
     return v;
@@ -978,16 +1254,27 @@ function xvalue(c, r, path = []) {
   };
   const mul = chain(atom, { '*': (a, b) => a * b, '/': (a, b) => b ? a / b : bad('#DIV/0!') });
   const sum = chain(mul, { '+': (a, b) => a + b, '-': (a, b) => a - b });
-  const v = sum();
-  return i < toks.length ? bad() : v === '' ? 0 : v;
+  const compare = () => {
+    let a = sum();
+    while (CMP[toks[i]]) {
+      const op = toks[i++], b = sum(), pair = [a, b].map(v => v === '' ? 0 : v);
+      a = typeof pair[0] === typeof pair[1] ? CMP[op](...pair) : CMP[op](typeof pair[0] === 'string' ? 1 : 0, typeof pair[1] === 'string' ? 1 : 0); // текст больше числа, как в Sheets
+    }
+    return a;
+  };
+  const v = compare();
+  return i < toks.length ? bad() : v === '' ? 0 : typeof v === 'boolean' ? String(v).toUpperCase() : v;
 }
 const xtry = (c, r) => { try { return { v: xvalue(c, r) }; } catch (e) { return { v: e.message[0] === '#' ? e.message : '#ERROR!', err: true }; } };
 
-// СУММ и СРЗНАЧ, русские буквы-двойники (В3 вместо B3) и «;» принимаем, забытую скобку закрываем, как Sheets.
+// Русские имена функций, буквы-двойники (В3 вместо B3), «ёлочки» и «;» принимаем, забытую скобку закрываем, как Sheets.
 function xclean(t) {
   t = t.trim();
   if (t[0] !== '=') return t;
-  t = t.toUpperCase().replace(/СРЗНАЧ/g, 'AVERAGE').replace(/СУММ/g, 'SUM').replace(/[АВСЕМТНКОРХ]/g, ch => 'ABCEMTHKOPX'['АВСЕМТНКОРХ'.indexOf(ch)]).replace(/;/g, ',');
+  const latin = s => s.replace(/[АВСЕМТНКОРХ]/g, ch => 'ABCEMTHKOPX'['АВСЕМТНКОРХ'.indexOf(ch)]);
+  const names = { СРЗНАЧ: 'AVERAGE', СУММ: 'SUM', СЧЁТЕСЛИ: 'COUNTIF', СЧЕТЕСЛИ: 'COUNTIF', ЕСЛИ: 'IF', ОКРУГЛ: 'ROUND', МАКС: 'MAX', МИН: 'MIN', СЧЁТ: 'COUNT', СЧЕТ: 'COUNT' };
+  t = t.replace(/[“”„«»]/g, '"').split('"').map((s, i) => i % 2 ? (/^[АВС]$/i.test(s) ? latin(s.toUpperCase()) : s)
+    : latin(s.toUpperCase().replace(/СРЗНАЧ|СУММ|СЧ[ЁЕ]ТЕСЛИ|ЕСЛИ|ОКРУГЛ|МАКС|МИН|СЧ[ЁЕ]Т/g, n => names[n])).replace(/;/g, ',')).join('"');
   return t + ')'.repeat(Math.max(0, t.split('(').length - t.split(')').length));
 }
 const xshift = (t, dc, dr) => t[0] !== '=' ? t : t.replace(/(\$?)([A-Z])(\$?)(\d+)/g, (_, a, col, b, row) => {
@@ -997,12 +1284,13 @@ const xshift = (t, dc, dr) => t[0] !== '=' ? t : t.replace(/(\$?)([A-Z])(\$?)(\d
 
 const xsay = (...text) => { $('xmsg').textContent = text.length ? tr(...text) : ''; };
 function xchange(fn) {
-  xundo.push(JSON.stringify(xl));
+  xundo.push(JSON.stringify(xbook));
   fn();
   xstore();
 }
 function xstore() {
-  test.elements.sheet.value = JSON.stringify(xl);
+  xl = xbook.tabs[xbook.at];
+  test.elements.sheet.value = JSON.stringify(xbook);
   $('xgrid').closest('.miss')?.classList.remove('miss');
   xsay();
   saveDraft();
@@ -1010,25 +1298,70 @@ function xstore() {
 }
 const xcell = (c, r) => xl.cells[xname(c, r)] ||= {};
 
+// Меню по классам: только те команды, которые нужны в задании.
+const XMENU = {
+  Edit: [['Undo', 'undo', 'Ctrl+Z'], ['Copy', 'copy', 'Ctrl+C'], ['Paste', 'paste', 'Ctrl+V'], ['Fill down', 'down', 'Ctrl+D']],
+  View: [['Freeze: no rows', 'freeze" data-i="0'], ['Freeze: 1 row', 'freeze" data-i="1'], ['Freeze: 2 rows', 'freeze" data-i="2'], ['Freeze: 3 rows', 'freeze" data-i="3']],
+  Insert: [['Chart', 'chart'], ['Pivot table', 'pivot']],
+  Format: [['Bold', 'bold', 'Ctrl+B'], ['Number', 'number'], ['Percent', 'percent'], ['Merge cells', 'merge']],
+  Data: [['Create a filter', 'filter']],
+};
+const XMENUS = { 7: ['Edit', 'Format'], 8: ['Edit', 'Format'], 9: ['Edit', 'Data'] };
+const xitems = list => list.map(([label, act, key = '']) => `<button type="button" data-x="${act}">${label}<kbd>${key}</kbd></button>`).join('');
+const sheetUI = grade => `<div class="xs">
+    <div class="xtop">${SHEET_ICON}
+      <div><b>SOR_${esc(student.name)}</b><div role="toolbar" aria-label="Menu">${XMENUS[grade].map(m => `<button type="button" data-x="menu" data-menu="${m}" aria-haspopup="true">${m}</button>`).join('')}</div></div></div>
+    <div class="xbar" role="toolbar" aria-label="Spreadsheet tools">
+      <button type="button" data-x="undo" title="Undo" aria-label="Undo"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M6 1L2 5l4 4M2 5h9a4.500 4.500 0 0 1 0 9H5" fill="none" stroke="#444746" stroke-width="2"/></svg></button><hr>
+      <button type="button" data-x="percent" title="Format as percent" aria-label="Format as percent">%</button><button type="button" data-x="number" title="Number format" aria-label="Number format">123</button><hr>
+      <button type="button" data-x="bold" title="Bold" aria-label="Bold"><b>B</b></button>
+      <button type="button" data-x="colors" title="Fill color" aria-label="Fill color" aria-haspopup="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 9L7.6 0 6.2 1.4l2.4 2.4-5.2 5.1a1.5 1.5 0 0 0 0 2.2l5.5 5.5a1.5 1.5 0 0 0 2.2 0l5.5-5.5a1.5 1.5 0 0 0 0-2.1zM19 11.500s-2 2.200-2 3.500a2 2 0 0 0 4 0c0-1.300-2-3.500-2-3.500z" fill="#444746"/><path d="M2 20h20v4H2z" fill="#fbbc04"/></svg></button>
+      <button type="button" data-x="border" title="Borders" aria-label="Borders"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h14v14H1zM1 8h14M8 1v14" fill="none" stroke="#444746" stroke-width="2"/></svg></button>
+      <button type="button" data-x="merge" title="Merge cells" aria-label="Merge cells"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5V1h18v4M1 11v4h18v-4M1 8h6M4.500 5.500L7 8l-2.500 2.500M19 8h-6M15.500 5.500L13 8l2.500 2.500" fill="none" stroke="#444746" stroke-width="2"/></svg></button></div>
+    <div class="xcf" id="xcf" hidden><b>Conditional formatting: <span id="xrange"></span></b>
+      <label>Format cells if <select id="xop" form="none">${xopts()}</select></label>
+      <input id="xnum" ${FREE} inputmode="decimal" maxlength="6" placeholder="Value" aria-label="Value">
+      <label>Colour <select id="xhue" form="none">${Object.keys(XRULE).map(n => `<option>${n}</option>`).join('')}</select></label>
+      <button type="button" class="xgo" data-x="rule">Add rule</button><ul id="xrules"></ul></div>
+    <div class="xfx"><b id="xref"></b><i aria-hidden="true">fx</i><input id="xfx" ${FREE} maxlength="200" aria-label="Formula bar"></div>
+    <div class="xmain"><div class="scroll" id="xgrid" tabindex="0" role="application" aria-label="Spreadsheet. Use the arrow keys to move and type to fill in a cell."></div><div id="xside" hidden></div></div>
+    <div id="xsheets"></div><div id="xpop" hidden></div>
+  </div>
+  <p id="xmsg" role="status"></p><input type="hidden" name="sheet">`;
+
 function drawSheet() {
-  try { xl = { ...xl, ...JSON.parse(test.elements.sheet.value) }; } catch { /* таблицу ещё не трогали */ }
-  $('xgrid').innerHTML = `<table><colgroup><col style="width:36px">${[...XC].map(() => '<col>').join('')}</colgroup><tr><th data-c="-1" data-r="-1"></th>${[...XC].map((n, c) => `<th data-c="${c}" data-r="-1">${n}</th>`).join('')}</tr>` +
-    Array.from({ length: XR }, (_, r) => `<tr><th data-c="-1" data-r="${r}">${r + 1}</th>${[...XC].map((_, c) => `<td data-c="${c}" data-r="${r}"></td>`).join('')}</tr>`).join('') + '</table>';
-  xtab(2);
-  xpaint();
+  xdefs = SHEETS[student.cls[0]](student.variant);
+  xbook = { at: 0, tabs: xdefs.map(d => xblank(structuredClone(d.init || {}))) };
+  try { const old = JSON.parse(test.elements.sheet.value); if (old.tabs) xbook = old; } catch { /* таблицу ещё не трогали */ }
+  xl = xbook.tabs[xbook.at];
+  xact = xend = xdefs[0].start || [0, 0];
+  $('xgrid').innerHTML = `<table><colgroup><col style="width:46px">${[...XC].map(() => '<col>').join('')}</colgroup><tr><th data-c="-1" data-r="-1"></th>${[...XC].map((n, c) => `<th data-c="${c}" data-r="-1">${n}</th>`).join('')}</tr>` +
+    Array.from({ length: XR }, (_, r) => `<tr><th data-c="-1" data-r="${r}">${r + 1}</th>${[...XC].map((_, c) => `<td data-c="${c}" data-r="${r}"></td>`).join('')}</tr>`).join('') + '</table><div id="xchart" hidden></div>';
+  xtab($('xtabs').firstElementChild.dataset.tab);
 }
+// Вкладка задания; у 8 класса C4–C5 сразу открывают второй лист.
 function xtab(n) {
   for (const b of $('xtabs').children) b.setAttribute('aria-pressed', b.dataset.tab === String(n));
   for (const p of $('xtask').children) p.hidden = p.dataset.task !== String(n);
+  const to = xdefs.findIndex(d => d.tasks?.includes(+n));
+  if (to >= 0 && to !== xbook.at) xgo(to); else xpaint();
+}
+function xgo(i) {
+  xbook.at = +i;
+  xl = xbook.tabs[i];
+  xact = xend = [0, 0];
+  $('xpop').hidden = true;
+  xpaint();
 }
 const xtd = (c, r) => $('xgrid').querySelector(`td[data-c="${c}"][data-r="${r}"]`);
+const xtitle = i => xdefs[i]?.name || 'Pivot Table 1';
 
 function xpaint() {
   const q = xsel(), merges = xl.merges.map(xparse), target = xdrag?.to;
   $('xgrid').querySelectorAll('th').forEach(th => {
     const c = +th.dataset.c, r = +th.dataset.r;
     th.className = (c < 0 ? r >= q.r1 && r <= q.r2 : c >= q.c1 && c <= q.c2) ? 'on' : '';
-    if (c < 0 && r >= 0) th.parentNode.className = r + 1 === xl.frozen ? 'ice' : '';
+    if (c < 0 && r >= 0) { th.parentNode.className = r + 1 === xl.frozen ? 'ice' : ''; th.parentNode.hidden = xgone(r); }
   });
   $('xgrid').querySelectorAll('td').forEach(td => {
     const c = +td.dataset.c, r = +td.dataset.r, f = xl.cells[xname(c, r)] || {}, m = merges.find(x => xin(x, c, r));
@@ -1036,29 +1369,61 @@ function xpaint() {
     td.colSpan = m ? m.c2 - m.c1 + 1 : 1;
     td.rowSpan = m ? m.r2 - m.r1 + 1 : 1;
     const { v, err } = xtry(c, r), isNum = typeof v === 'number';
-    const rule = isNum && xl.rules.find(x => xin(xparse(x.at), c, r) &&
-      { lessThan: v < x.n, lessThanOrEqual: v <= x.n, greaterThan: v > x.n, greaterThanOrEqual: v >= x.n, equal: v === x.n }[x.op]);
+    const rule = isNum && xl.rules.find(x => xin(xparse(x.at), c, r) && XOPS[x.op][1](v, x.n));
     td.style.background = rule ? '#' + XRULE[rule.hue] : f.f ? '#' + f.f : '';
-    td.style.fontWeight = f.b ? '700' : '';
+    td.style.fontWeight = f.b || xl.pivot && xlocked(c, r) && (!r || xfix(0, r) === 'Grand Total') ? '700' : '';
     td.className = [isNum && 'num', m && 'mid', err && 'err', f.d && 'bd', xin(q, c, r) && 'sel', c === xact[0] && r === xact[1] && 'act', target && xin(target, c, r) && 'fill'].filter(Boolean).join(' ');
     if (xedit && c === xact[0] && r === xact[1]) { if (xedit.box === $('xcell')) return; td.textContent = xedit.box.value; return; }
-    td.textContent = isNum ? f.p ? (v * 100).toFixed(2) + '%' : String(+v.toPrecision(10)) : v;
+    td.textContent = isNum ? f.p ? +(v * 100).toFixed(2) + '%' : String(+v.toPrecision(10)) : v;
+    if (xl.filter && !r && xfix(c, 0)) td.insertAdjacentHTML('beforeend', `<b class="xflt${xl.filter[c] ? ' on' : ''}" role="button" aria-label="Filter ${esc(xfix(c, 0))}">▼</b>`);
     if (!xedit && c === q.c2 && r === q.r2) td.append(document.createElement('i'));
   });
-  $('xref').textContent = xlabel(q);
-  $('xrange').textContent = xlabel(q);
+  $('xref').textContent = $('xrange').textContent = xlabel(q);
   if (xedit?.box !== $('xfx')) $('xfx').value = xedit ? xedit.box.value : xraw(...xact);
   $('xfx').readOnly = xlocked(...xact);
-  $('xfreeze').value = xl.frozen;
-  $('xformat').value = xl.cells[xname(...xact)]?.p ? '1' : '';
-  $('xrules').innerHTML = xl.rules.map((x, i) => `<li><span style="background:#${XRULE[x.hue]};padding:0 8px">${x.hue}</span> ${x.at}: ${$('xop').querySelector(`[value=${x.op}]`).textContent} ${x.n}<button type="button" data-x="unrule" data-i="${i}" aria-label="Delete rule ${i + 1}">✕</button></li>`).join('');
+  $('xrules').innerHTML = xl.rules.map((x, i) => `<li><span style="background:#${XRULE[x.hue]};padding:0 8px">${x.hue}</span> ${x.at}: ${XOPS[x.op][0]} ${x.n}<button type="button" data-x="unrule" data-i="${i}" aria-label="Delete rule ${i + 1}">✕</button></li>`).join('');
+  $('xsheets').innerHTML = xbook.tabs.map((_, i) => `<button type="button" data-x="go" data-i="${i}" aria-pressed="${i === xbook.at}">${esc(xtitle(i))}</button>`).join('');
+  $('xside').hidden = !xl.pivot;
+  if (xl.pivot) {
+    const { row, val, fn } = xl.pivot, cols = now => `<option value="">Add</option>${xdefs[0].rows[0].map((h, i) => `<option value="${i}"${String(i) === String(now) ? ' selected' : ''}>${esc(h)}</option>`).join('')}`;
+    const pick = (now, list) => list.map(([v, t]) => `<option value="${v}"${v === now ? ' selected' : ''}>${t}</option>`).join('');
+    const html = `<h3>Pivot table editor</h3><label>Rows<select form="none" data-p="row">${cols(row)}</select></label><label>Values<select form="none" data-p="val">${cols(val)}</select></label>` +
+      (val === '' ? '' : `<label>Summarize by<select form="none" data-p="fn">${pick(fn, ['SUM', 'COUNTA', 'AVERAGE', 'MAX', 'MIN'].map(x => [x, x]))}</select></label>`) +
+      (xl.chart ? `<h3>Chart editor</h3><label>Chart type<select form="none" data-p="chart">${pick(xl.chart, Object.entries(XCHART))}</select></label><button type="button" data-x="nochart">Delete chart</button>` : '');
+    if ($('xside').dataset.html !== html) { $('xside').innerHTML = html; $('xside').dataset.html = html; } // не теряем фокус списка без причины
+  }
+  $('xchart').hidden = !xl.chart;
+  if (xl.chart) $('xchart').innerHTML = xdraw(xl.chart, xpivot().slice(1, -1));
+}
+
+// ----- диаграмма по сводной таблице (без Grand Total)
+const XCHART = { column: 'Column chart', bar: 'Bar chart', line: 'Line chart', pie: 'Pie chart' };
+const XPIE = ['#4285f4', '#ea4335', '#fbbc04', '#34a853', '#ff6d01', '#46bdc6', '#7baaf7', '#f07b72'];
+function xdraw(type, data) {
+  const list = data.map(([name, v]) => [String(name), Math.max(0, Number(v) || 0)]), all = list.reduce((s, [, v]) => s + v, 0), max = Math.max(1, ...list.map(([, v]) => v));
+  const text = (x, y, t, at = 'middle') => `<text x="${x}" y="${y}" text-anchor="${at}">${esc(String(t))}</text>`;
+  let body = '', a = -Math.PI / 2;
+  if (!all) body = text(190, 120, 'No data');
+  else if (type === 'pie') body = list.map(([name, v], i) => {
+    const b = a + 2 * Math.PI * v / all, mid = (a + b) / 2, at = (t, r) => `${110 + r * Math.cos(t)} ${130 + r * Math.sin(t)}`, hue = XPIE[i % 8];
+    const slice = v === all ? `<circle cx="110" cy="130" r="90" fill="${hue}"/>` : `<path d="M110 130L${at(a, 90)}A90 90 0 ${b - a > Math.PI ? 1 : 0} 1 ${at(b, 90)}z" fill="${hue}" stroke="#fff"/>`;
+    a = b;
+    return slice + (v / all > .05 ? `<g fill="#fff">${text(...at(mid, 60).split(' ').map(Number), (100 * v / all).toFixed(1) + '%')}</g>` : '') + `<circle cx="226" cy="${60 + 24 * i}" r="6" fill="${hue}"/>${text(238, 64 + 24 * i, name, 'start')}`;
+  }).join('');
+  else if (type === 'bar') body = list.map(([name, v], i) => { const h = 190 / list.length, y = 40 + h * i; return `<rect x="110" y="${y + h * .15}" width="${220 * v / max}" height="${h * .7}" fill="#4285f4"/>${text(104, y + h / 2 + 4, name, 'end')}${text(114 + 220 * v / max, y + h / 2 + 4, +v.toFixed(1), 'start')}`; }).join('');
+  else {
+    const w = 340 / list.length, pts = list.map(([, v], i) => [20 + w * (i + .5), 210 - 150 * v / max]);
+    body = type === 'line' ? `<polyline points="${pts.join(' ')}" fill="none" stroke="#4285f4" stroke-width="3"/>` : pts.map(([x, y]) => `<rect x="${x - w * .3}" y="${y}" width="${w * .6}" height="${210 - y}" fill="#4285f4"/>`).join('');
+    body += list.map(([name, v], i) => text(pts[i][0], 226, name) + text(pts[i][0], pts[i][1] - 6, +v.toFixed(1))).join('');
+  }
+  return `<svg viewBox="0 0 380 240" role="img" aria-label="${XCHART[type]}">${text(16, 22, xpivot()[0].slice(0, 2).reverse().filter(Boolean).join(' by '), 'start')}${body}</svg>`;
 }
 
 // ----- ввод в ячейку: в самой ячейке (#xcell) или в строке формул (#xfx)
 function xbegin(text) {
-  if (xlocked(...xact)) return xsay('This cell is part of the task and cannot be changed. Write in D3:E7.', 'Бұл ұяшық тапсырманың бөлігі, оны өзгертуге болмайды. D3:E7 ұяшықтарына жазыңыз.', 'Эта ячейка — часть задания, её нельзя менять. Пишите в D3:E7.');
+  if (xlocked(...xact)) return xsay('This cell is part of the task and cannot be changed. Choose an empty cell.', 'Бұл ұяшық тапсырманың бөлігі, оны өзгертуге болмайды. Бос ұяшықты таңдаңыз.', 'Эта ячейка — часть задания, её нельзя менять. Выберите пустую ячейку.');
   const box = document.createElement('input'), td = xtd(...xact);
-  Object.assign(box, { id: 'xcell', value: text ?? xraw(...xact), maxLength: 80, autocomplete: 'off', spellcheck: false });
+  Object.assign(box, { id: 'xcell', value: text ?? xraw(...xact), maxLength: 200, autocomplete: 'off', spellcheck: false });
   box.setAttribute('form', 'none');
   box.setAttribute('aria-label', xname(...xact));
   td.textContent = '';
@@ -1077,7 +1442,12 @@ function xcommit(keep = true) {
   else xpaint();
 }
 function xmove(dc, dr, extend) {
-  const from = extend ? xend : xact, to = [Math.min(4, Math.max(0, from[0] + dc)), Math.min(XR - 1, Math.max(0, from[1] + dr))];
+  const from = extend ? xend : xact;
+  let to = from, next = from;
+  do {
+    next = [Math.min(XC.length - 1, Math.max(0, next[0] + dc)), Math.min(XR - 1, Math.max(0, next[1] + dr))];
+    if (!xgone(next[1])) to = next;
+  } while (dr && xgone(next[1]) && next[1] > 0 && next[1] < XR - 1);
   xend = to;
   if (!extend) xact = to;
   xpaint();
@@ -1091,9 +1461,32 @@ function xtile(src, dst, cells = structuredClone(xl.cells)) {
     xl.cells[xname(c, r)] = { ...old, v: xlocked(c, r) ? '' : xshift(text, c - sc, r - sr) };
   }));
 }
+// Выпадающее меню под кнопкой.
+function xpop(anchor, html) {
+  const p = $('xpop'), o = p.parentNode.getBoundingClientRect(), a = anchor.getBoundingClientRect();
+  p.innerHTML = html;
+  p.hidden = false;
+  p.style.left = Math.max(4, Math.min(a.left - o.left, o.width - p.offsetWidth - 8)) + 'px';
+  p.style.top = a.bottom - o.top + 2 + 'px';
+}
+function xfilterMenu(c) {
+  const now = xl.filter[c];
+  xpop(xtd(c, 0), `${xitems([['Sort A → Z', `sort" data-dir="1" data-i="${c}`], ['Sort Z → A', `sort" data-dir="-1" data-i="${c}`]])}<hr>
+    <label>Filter by condition<select id="xfop" form="none"><option value="">None</option>${xopts()}</select></label><input id="xfnum" ${FREE} maxlength="30" placeholder="Value" aria-label="Value"><button type="button" class="xgo" data-x="filt" data-i="${c}">OK</button>`);
+  $('xfop').value = now?.op || '';
+  $('xfnum').value = now?.n ?? '';
+}
 
 const XDO = {
-  undo: () => { if (xundo.length) { xl = JSON.parse(xundo.pop()); xstore(); } },
+  menu: b => xpop(b, xitems(XMENU[b.dataset.menu].map(m => m[1] === 'filter' && xl.filter ? ['Remove filter', 'filter'] : m))),
+  colors: b => xpop(b, `<div class="xhues">${Object.entries(XFILL).map(([n, hex]) => `<button type="button" data-x="fill" data-hex="${hex}" style="background:#${hex || 'fff'}" aria-label="${n}" title="${n}">${hex ? '' : '✕'}</button>`).join('')}</div>`),
+  undo: () => { if (xundo.length) { xbook = JSON.parse(xundo.pop()); xstore(); } },
+  copy: () => { xclip = { src: xsel(), cells: structuredClone(xl.cells) }; },
+  paste: () => {
+    if (!xclip) return;
+    const q = xsel(), { src } = xclip;
+    xtile(src, { c1: q.c1, r1: q.r1, c2: Math.min(XC.length - 1, Math.max(q.c2, q.c1 + src.c2 - src.c1)), r2: Math.min(XR - 1, Math.max(q.r2, q.r1 + src.r2 - src.r1)) }, xclip.cells);
+  },
   merge: () => {
     const q = xsel(), hit = xl.merges.filter(m => xover(xparse(m), q));
     if (!hit.length && q.c1 === q.c2 && q.r1 === q.r2) return xsay('Select two or more cells first.', 'Алдымен екі немесе одан көп ұяшықты белгілеңіз.', 'Сначала выделите две или больше ячеек.');
@@ -1101,13 +1494,16 @@ const XDO = {
     if (!hit.length) { xact = xend = [q.c1, q.r1]; xpaint(); }
   },
   bold: () => xflag('b'), border: () => xflag('d'),
+  percent: () => xchange(() => xeach(xsel(), (c, r) => { xcell(c, r).p = true; })),
+  number: () => xchange(() => xeach(xsel(), (c, r) => { xcell(c, r).p = false; })),
+  freeze: b => xchange(() => { xl.frozen = +b.dataset.i; }),
   fill: b => xchange(() => xeach(xsel(), (c, r) => { xcell(c, r).f = b.dataset.hex; })),
   down: () => {
     const q = xsel();
     if (q.r1 === q.r2) return xsay('Select the cell with the formula together with the cells below it.', 'Формуласы бар ұяшықты астындағы ұяшықтармен бірге белгілеңіз.', 'Выделите ячейку с формулой вместе с ячейками под ней.');
     xtile({ ...q, r2: q.r1 }, { ...q, r1: q.r1 + 1 });
   },
-  cf: b => { $('xcf').hidden = !$('xcf').hidden; b.setAttribute('aria-expanded', !$('xcf').hidden); },
+  cf: () => { $('xcf').hidden = !$('xcf').hidden; },
   rule: () => {
     const t = $('xnum').value.trim().replace(',', '.');
     if (t === '' || isNaN(t)) return xsay('Type a number in the Value box.', 'Value өрісіне сан жазыңыз.', 'Введите число в поле Value.');
@@ -1115,6 +1511,31 @@ const XDO = {
     $('xnum').value = '';
   },
   unrule: b => xchange(() => xl.rules.splice(+b.dataset.i, 1)),
+  go: b => xgo(b.dataset.i),
+  // 9 класс. Фильтр и сортировка работают на листе с данными, сводная таблица — отдельный лист.
+  filter: () => {
+    if (xl.pivot) return xsay(`Open the sheet “${xtitle(0)}” to make a filter.`, `Сүзгі құру үшін «${xtitle(0)}» парағын ашыңыз.`, `Чтобы создать фильтр, откройте лист «${xtitle(0)}».`);
+    xchange(() => { if (xl.filter) delete xl.filter; else xl.filter = {}; });
+  },
+  sort: b => {
+    const { i, dir } = b.dataset, rows = xdefs[0].rows;
+    const key = n => { const v = rows[n][i]; return typeof v === 'number' ? v : v.toLowerCase().replace(/^(\d\d)\.(\d\d)\.(\d{4})$/, '$3$2$1'); };
+    xchange(() => { xl.order = rows.slice(1).map((_, n) => n + 1).sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) * dir); });
+  },
+  filt: b => {
+    const op = $('xfop').value, t = $('xfnum').value.trim().replace(',', '.'), n = t === '' || isNaN(t) ? t : Number(t);
+    if (op && t === '') { $('xfnum').focus(); return true; }
+    xchange(() => { if (op) xl.filter[b.dataset.i] = { op, n }; else delete xl.filter[b.dataset.i]; });
+  },
+  pivot: () => {
+    if (xbook.tabs.length === xdefs.length) xchange(() => xbook.tabs.push(xblank({ pivot: { row: '', val: '', fn: 'SUM' } })));
+    xgo(xbook.tabs.length - 1);
+  },
+  chart: () => {
+    if (!xl.pivot || xl.pivot.row === '' || xl.pivot.val === '') return xsay('First make a pivot table: Insert → Pivot table. Add Rows and Values.', 'Алдымен жиынтық кесте жасаңыз: Insert → Pivot table. Rows және Values қосыңыз.', 'Сначала сделайте сводную таблицу: Insert → Pivot table. Добавьте Rows и Values.');
+    xchange(() => { xl.chart ||= 'column'; });
+  },
+  nochart: () => xchange(() => { delete xl.chart; }),
 };
 // Повторное нажатие снимает оформление, как в Sheets.
 function xflag(key) {
@@ -1125,15 +1546,28 @@ function xflag(key) {
 
 $('questions').addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]'), b = e.target.closest('[data-x]');
-  if (tab) xtab(tab.dataset.tab);
+  if (tab) { xcommit(); xtab(tab.dataset.tab); }
   if (!b) return;
+  const { x } = b.dataset;
   xcommit();
-  XDO[b.dataset.x](b);
-  if (!/cf|rule/.test(b.dataset.x)) $('xgrid').focus({ preventScroll: true });
+  if (!/menu|colors|filt$/.test(x)) $('xpop').hidden = true;
+  if (XDO[x](b)) return; // filt без числа: меню остаётся открытым
+  if (x === 'filt') $('xpop').hidden = true;
+  if (/menu|colors/.test(x)) $('xpop').querySelector('button').focus();
+  else if (!/cf|rule/.test(x)) $('xgrid').focus({ preventScroll: true });
 });
+document.addEventListener('pointerdown', e => { if ($('xpop') && !e.target.closest('#xpop, [data-x=menu], [data-x=colors], .xflt')) $('xpop').hidden = true; });
 $('questions').addEventListener('change', e => {
-  if (e.target.id === 'xfreeze') xchange(() => { xl.frozen = +e.target.value; });
-  if (e.target.id === 'xformat') { const p = !!e.target.value; xchange(() => xeach(xsel(), (c, r) => { xcell(c, r).p = p; })); }
+  const { p } = e.target.dataset;
+  if (!p) return;
+  const { value } = e.target;
+  xchange(() => {
+    if (p === 'chart') return xl.chart = value;
+    xl.pivot[p] = value;
+    // Как в Sheets: числа складывает, текст считает.
+    if (p === 'val' && value !== '') xl.pivot.fn = typeof xdefs[0].rows[1][value] === 'number' ? 'SUM' : 'COUNTA';
+  });
+  $('xside').querySelector(`[data-p=${p}]`)?.focus();
 });
 $('questions').addEventListener('input', e => {
   if (!xedit || e.target !== xedit.box) return;
@@ -1144,6 +1578,8 @@ $('questions').addEventListener('focusin', e => { if (e.target.id === 'xfx' && !
 $('questions').addEventListener('focusout', e => { if (xedit && e.target === xedit.box) xcommit(); });
 
 $('questions').addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('xpop') && !$('xpop').hidden) { $('xpop').hidden = true; return $('xgrid').focus({ preventScroll: true }); }
+  if (e.key === 'Enter' && e.target.id === 'xfnum') return $('xpop').querySelector('[data-x=filt]').click();
   if (xedit && e.target === xedit.box) {
     if (e.isComposing || !['Enter', 'Tab', 'Escape'].includes(e.key)) return;
     e.preventDefault();
@@ -1156,12 +1592,7 @@ $('questions').addEventListener('keydown', e => {
   // Клавиши по положению (code): работают и в казахской, и в русской раскладке.
   const combo = (e.ctrlKey || e.metaKey) && { KeyC: 'copy', KeyV: 'paste', KeyZ: 'undo', KeyB: 'bold', KeyD: 'down' }[e.code];
   if (step) xmove(...step, e.shiftKey);
-  else if (combo === 'copy') xclip = { src: xsel(), cells: structuredClone(xl.cells) };
-  else if (combo === 'paste') {
-    if (!xclip) return;
-    const q = xsel(), { src } = xclip;
-    xtile(src, { c1: q.c1, r1: q.r1, c2: Math.min(4, Math.max(q.c2, q.c1 + src.c2 - src.c1)), r2: Math.min(XR - 1, Math.max(q.r2, q.r1 + src.r2 - src.r1)) }, xclip.cells);
-  } else if (combo) XDO[combo]();
+  else if (combo) XDO[combo]();
   else if (e.key === 'Enter' || e.key === 'F2') xbegin();
   else if (e.key === 'Delete' || e.key === 'Backspace') xchange(() => xeach(xsel(), (c, r) => { if (!xlocked(c, r)) xcell(c, r).v = ''; }));
   else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) xbegin(e.key);
@@ -1182,8 +1613,9 @@ $('questions').addEventListener('mousedown', e => { if (e.target.closest('#xgrid
 $('questions').addEventListener('pointerdown', e => {
   const grid = e.target.closest('#xgrid'), at = grid && xhit(e);
   if (!at || e.target.id === 'xcell' || e.button) return;
+  if (e.target.className.startsWith?.('xflt')) { xcommit(); return xfilterMenu(at[0]); }
   if (e.target.tagName !== 'I' && xedit && xedit.box.value[0] === '=' && at[0] >= 0 && at[1] >= 0 &&
-      (xedit.pick || /[=+\-*/(,;:]\s*$/.test(xedit.box.value.slice(0, xedit.box.selectionStart)))) {
+      (xedit.pick || /[=+\-*/(,;:<>]\s*$/.test(xedit.box.value.slice(0, xedit.box.selectionStart)))) {
     xdrag = { kind: 'pick', from: at };
     xinsert(xrect(at, at));
   } else {
@@ -1194,8 +1626,7 @@ $('questions').addEventListener('pointerdown', e => {
       xsay();
       const [c, r] = at, head = c < 0 || r < 0;
       if (!e.shiftKey) xact = [Math.max(0, c), Math.max(0, r)];
-      xend = [c < 0 ? 4 : c, r < 0 ? XR - 1 : r];
-      if (c < 0 && r < 0) xend = [4, XR - 1];
+      xend = [c < 0 ? XC.length - 1 : c, r < 0 ? XR - 1 : r];
       xdrag = head ? null : { kind: 'select' };
     }
     xpaint();
@@ -1228,42 +1659,67 @@ $('questions').addEventListener('dblclick', e => { if (e.target.closest('#xgrid 
 
 // ----- xlsx из таблицы. Имя и ID ученика внутри: у двух одинаковых верных работ файлы всё равно разные.
 function sheetFile() {
-  const styles = [''], fills = [], xf = f => {
+  const home = xbook.at, styles = [''], fills = [], xf = f => {
     if (f.f && !fills.includes(f.f)) fills.push(f.f);
     const key = `<xf numFmtId="${f.p ? 10 : 0}" fontId="${f.b ? 1 : 0}" fillId="${f.f ? fills.indexOf(f.f) + 2 : 0}" borderId="${f.d ? 1 : 0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>`;
     if (!styles.includes(key)) styles.push(key);
     return styles.indexOf(key);
   };
-  const rows = Array.from({ length: XR }, (_, r) => `<row r="${r + 1}">` + [...XC].map((_, c) => {
-    const ref = xname(c, r), raw = xraw(c, r), { v, err } = xtry(c, r), head = `<c r="${ref}" s="${xf(xl.cells[ref] || {})}"`;
-    if (raw === '') return head + '/>';
-    if (typeof v === 'number') return `${head}>${raw.trim()[0] === '=' ? `<f>${esc(raw.trim().slice(1))}</f>` : ''}<v>${v}</v></c>`;
-    // Формула с ошибкой уходит текстом: учитель видит, что набрал ученик, а Excel открывает файл без ремонта.
-    return `${head} t="inlineStr"><is><t>${esc(err ? raw : String(v))}</t></is></c>`;
-  }).join('') + '</row>').join('');
-  const hues = Object.keys(XRULE), NS = 'http://schemas.openxmlformats.org/', M = `xmlns="${NS}spreadsheetml/2006/main"`, OD = NS + 'officeDocument/2006/relationships';
+  const hues = Object.keys(XRULE), NS = 'http://schemas.openxmlformats.org/', M = `xmlns="${NS}spreadsheetml/2006/main"`, OD = NS + 'officeDocument/2006/relationships', DML = NS + 'drawingml/2006/';
   const rel = (id, type, target) => `<Relationship Id="${id}" Type="${type}" Target="${target}"/>`, REL = `<Relationships xmlns="${NS}package/2006/relationships">`;
   const type = (part, t) => `<Override PartName="${part}" ContentType="application/vnd.openxmlformats-${t}+xml"/>`;
-  const parts = {
+  const parts = { '[Content_Types].xml': '' };
+  let types = '';
+  const sheetXml = i => {
+    xl = xbook.tabs[xbook.at = i]; // формулы считаются по открытому листу
+    const rows = Array.from({ length: XR }, (_, r) => `<row r="${r + 1}"${xgone(r) ? ' hidden="1"' : ''}>` + [...XC].map((_, c) => {
+      const ref = xname(c, r), raw = xraw(c, r).trim(), { v, err } = xtry(c, r), head = `<c r="${ref}" s="${xf(xl.cells[ref] || {})}"`, f = raw[0] === '=' && !err ? `<f>${esc(raw.slice(1))}</f>` : '';
+      if (raw === '') return xl.cells[ref] ? head + '/>' : '';
+      if (typeof v === 'number') return `${head}>${f}<v>${v}</v></c>`;
+      // Формула с ошибкой уходит текстом: учитель видит, что набрал ученик, а Excel открывает файл без ремонта.
+      return f ? `${head} t="str">${f}<v>${esc(v)}</v></c>` : `${head} t="inlineStr"><is><t>${esc(err ? raw : v)}</t></is></c>`;
+    }).join('') + '</row>').join('');
+    const n = i + 1, base = xdefs[i]?.rows;
+    if (xl.chart) {
+      const last = Math.max(2, xpivot().length - 1), ref = c => `'${xtitle(i)}'!$${c}$2:$${c}$${last}`, kind = { pie: 'pie', line: 'line' }[xl.chart] || 'bar';
+      const ser = `<c:ser><c:idx val="0"/><c:order val="0"/><c:cat><c:strRef><c:f>${ref('A')}</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>${ref('B')}</c:f></c:numRef></c:val></c:ser>`;
+      const axis = (tag, id, cross, pos) => `<c:${tag}><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/><c:crossAx val="${cross}"/></c:${tag}>`;
+      const plot = kind === 'pie' ? `<c:pieChart><c:varyColors val="1"/>${ser}</c:pieChart>`
+        : `<c:${kind}Chart>${kind === 'bar' ? `<c:barDir val="${xl.chart === 'bar' ? 'bar' : 'col'}"/>` : ''}<c:grouping val="${kind === 'bar' ? 'clustered' : 'standard'}"/>${ser}<c:axId val="1"/><c:axId val="2"/></c:${kind}Chart>${axis('catAx', 1, 2, 'b')}${axis('valAx', 2, 1, 'l')}`;
+      parts['xl/charts/chart1.xml'] = `<c:chartSpace xmlns:c="${DML}chart" xmlns:a="${DML}main"><c:chart><c:autoTitleDeleted val="1"/><c:plotArea><c:layout/>${plot}</c:plotArea><c:legend><c:legendPos val="r"/></c:legend><c:plotVisOnly val="1"/></c:chart></c:chartSpace>`;
+      const spot = (tag, c, r) => `<xdr:${tag}><xdr:col>${c}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:${tag}>`;
+      parts['xl/drawings/drawing1.xml'] = `<xdr:wsDr xmlns:xdr="${DML}spreadsheetDrawing" xmlns:a="${DML}main"><xdr:twoCellAnchor>${spot('from', 3, 1)}${spot('to', 9, 16)}<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${DML}chart"><c:chart xmlns:c="${DML}chart" xmlns:r="${OD}" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
+      parts['xl/drawings/_rels/drawing1.xml.rels'] = REL + rel('rId1', OD + '/chart', '../charts/chart1.xml') + '</Relationships>';
+      parts[`xl/worksheets/_rels/sheet${n}.xml.rels`] = REL + rel('rId1', OD + '/drawing', '../drawings/drawing1.xml') + '</Relationships>';
+      types += type('/xl/charts/chart1.xml', 'officedocument.drawingml.chart') + type('/xl/drawings/drawing1.xml', 'officedocument.drawing');
+    }
+    const by = Object.entries(xl.filter || {}).map(([c, { op, n }]) => `<filterColumn colId="${c}"><customFilters><customFilter operator="${op}" val="${esc(String(n))}"/></customFilters></filterColumn>`).join('');
+    types += type(`/xl/worksheets/sheet${n}.xml`, 'officedocument.spreadsheetml.worksheet');
+    parts[`xl/worksheets/sheet${n}.xml`] = `<worksheet ${M} xmlns:r="${OD}"><sheetViews><sheetView workbookViewId="0">${xl.frozen ? `<pane ySplit="${xl.frozen}" topLeftCell="A${xl.frozen + 1}" activePane="bottomLeft" state="frozen"/>` : ''}</sheetView></sheetViews><cols><col min="1" max="9" width="16" customWidth="1"/></cols><sheetData>${rows}</sheetData>` +
+      (xl.filter ? `<autoFilter ref="A1:${xname(base[0].length - 1, base.length - 1)}">${by}</autoFilter>` : '') +
+      (xl.merges.length ? `<mergeCells count="${xl.merges.length}">${xl.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') +
+      xl.rules.map((x, i) => `<conditionalFormatting sqref="${x.at}"><cfRule type="cellIs" dxfId="${hues.indexOf(x.hue)}" priority="${i + 1}" stopIfTrue="1" operator="${x.op}"><formula>${x.n}</formula></cfRule></conditionalFormatting>`).join('') +
+      (xl.chart ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+  };
+  try { xbook.tabs.forEach((_, i) => sheetXml(i)); } finally { xl = xbook.tabs[xbook.at = home]; }
+  const each = f => xbook.tabs.map((_, i) => f(i + 1, i)).join('');
+  Object.assign(parts, {
     '[Content_Types].xml': `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
-      type('/xl/workbook.xml', 'officedocument.spreadsheetml.sheet.main') + type('/xl/worksheets/sheet1.xml', 'officedocument.spreadsheetml.worksheet') + type('/xl/styles.xml', 'officedocument.spreadsheetml.styles') + type('/docProps/core.xml', 'package.core-properties') + '</Types>',
+      type('/xl/workbook.xml', 'officedocument.spreadsheetml.sheet.main') + types + type('/xl/styles.xml', 'officedocument.spreadsheetml.styles') + type('/docProps/core.xml', 'package.core-properties') + '</Types>',
     '_rels/.rels': REL + rel('rId1', OD + '/officeDocument', 'xl/workbook.xml') + rel('rId2', NS + 'package/2006/relationships/metadata/core-properties', 'docProps/core.xml') + '</Relationships>',
     'docProps/core.xml': `<cp:coreProperties xmlns:cp="${NS}package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>${esc(student.name)}</dc:creator><dc:description>${submissionId}</dc:description></cp:coreProperties>`,
-    'xl/workbook.xml': `<workbook ${M} xmlns:r="${OD}"><sheets><sheet name="SOR" sheetId="1" r:id="rId1"/></sheets></workbook>`,
-    'xl/_rels/workbook.xml.rels': REL + rel('rId1', OD + '/worksheet', 'worksheets/sheet1.xml') + rel('rId2', OD + '/styles', 'styles.xml') + '</Relationships>',
-    'xl/worksheets/sheet1.xml': `<worksheet ${M}><sheetViews><sheetView workbookViewId="0">${xl.frozen ? `<pane ySplit="${xl.frozen}" topLeftCell="A${xl.frozen + 1}" activePane="bottomLeft" state="frozen"/>` : ''}</sheetView></sheetViews><cols><col min="1" max="5" width="14" customWidth="1"/></cols><sheetData>${rows}</sheetData>` +
-      (xl.merges.length ? `<mergeCells count="${xl.merges.length}">${xl.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') +
-      xl.rules.map((x, i) => `<conditionalFormatting sqref="${x.at}"><cfRule type="cellIs" dxfId="${hues.indexOf(x.hue)}" priority="${i + 1}" stopIfTrue="1" operator="${x.op}"><formula>${x.n}</formula></cfRule></conditionalFormatting>`).join('') + '</worksheet>',
-  };
+    'xl/workbook.xml': `<workbook ${M} xmlns:r="${OD}"><sheets>${each((n, i) => `<sheet name="${esc(xtitle(i))}" sheetId="${n}" r:id="rId${n}"/>`)}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': REL + each(n => rel('rId' + n, OD + '/worksheet', `worksheets/sheet${n}.xml`)) + rel('rId99', OD + '/styles', 'styles.xml') + '</Relationships>',
+  });
   const side = n => `<${n} style="thin"><color rgb="FF000000"/></${n}>`, font = b => `<font>${b}<sz val="11"/><name val="Calibri"/></font>`, solid = (tag, hex) => `<fill><patternFill patternType="solid"><${tag} rgb="FF${hex}"/></patternFill></fill>`;
   parts['xl/styles.xml'] = `<styleSheet ${M}><fonts count="2">${font('')}${font('<b/>')}</fonts><fills count="${fills.length + 2}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fills.map(h => solid('fgColor', h)).join('')}</fills>` +
     `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left', 'right', 'top', 'bottom'].map(side).join('')}<diagonal/></border></borders>` +
     `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${styles.length}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${styles.join('')}</cellXfs>` +
     `<dxfs count="${hues.length}">${hues.map(h => solid('bgColor', XRULE[h])).map(x => `<dxf>${x}</dxf>`).join('')}</dxfs></styleSheet>`;
   const bytes = zip(Object.entries(parts).map(([name, xml]) => [name, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + xml]));
-  return { name: 'SOR_7_online.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) };
+  return { name: `SOR_${student.cls[0]}_short.xlsx`, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) };
 }
-// Архив без сжатия: файл маленький (около 8 КБ) и проходит в sendBeacon.
+// Архив без сжатия: файл маленький (8–20 КБ) и проходит в sendBeacon.
 function zip(entries) {
   const enc = new TextEncoder(), out = [], dir = [];
   const le = (n, size) => Array.from({ length: size }, (_, i) => n >>> 8 * i & 255);
@@ -1278,13 +1734,47 @@ function zip(entries) {
 }
 // Сбой сборки файла не должен сорвать отправку ответов.
 function sheetFiles() {
-  if (!$('xgrid')) return [];
   try { xcommit(); return [sheetFile()]; } catch (err) { console.error(err); return []; }
 }
 
-const start = $('start'), test = $('test'), files = $('files');
+// ===== Калькулятор: обычный порядок действий, % — сотая часть (80×30% = 24). calcDone — на экране готовый ответ.
+let calcText = '', calcDone = false;
+function calc(text) {
+  const t = text.match(/\d*\.?\d+%?|\d+\.?%?|[-+×÷]/g) || [];
+  let i = 0;
+  const num = () => t[i] === '-' ? (i++, -num()) : parseFloat(t[i]) / (t[i++].endsWith('%') ? 100 : 1);
+  const mul = () => { let v = num(); while (t[i] === '×' || t[i] === '÷') v = t[i++] === '×' ? v * num() : v / num(); return v; };
+  let v = mul();
+  while (i < t.length) v = t[i++] === '-' ? v - mul() : v + mul();
+  if (!isFinite(v)) throw new Error('÷ 0');
+  return String(+v.toPrecision(12));
+}
+function calcKey(key) {
+  if (key === '=') {
+    if (!calcText) return;
+    try { calcText = calc(calcText); } catch { calcText = 'Error'; }
+    calcDone = true;
+  } else {
+    if (calcText === 'Error' || calcDone && /[\d.]/.test(key)) calcText = ''; // после ответа цифра начинает новый пример
+    calcDone = false;
+    if (key === 'C') calcText = '';
+    else if (key === '⌫') calcText = calcText.slice(0, -1);
+    else if (/[+×÷]/.test(key)) calcText = calcText && calcText.replace(/[-+×÷]+$/, '') + key; // новый знак заменяет старый
+    else if (calcText.length < 40) calcText += key;
+  }
+  $('calcOut').textContent = calcText || '0';
+}
+$('calcKeys').innerHTML = [...'C⌫%÷789×456-123+0.='].map(x => `<button type="button" data-key="${x}" class="${/[÷×+%-]/.test(x) ? 'op' : x === '=' ? 'eq' : ''}"${x === '⌫' ? ' aria-label="Delete"' : ''}>${x === '-' ? '−' : x}</button>`).join('');
+$('calcKeys').addEventListener('click', e => { if (e.target.dataset.key) calcKey(e.target.dataset.key); });
+$('calc').addEventListener('keydown', e => {
+  const key = { '*': '×', '/': '÷', ',': '.', Enter: '=', Backspace: '⌫' }[e.key] || e.key;
+  if (e.target.tagName === 'SUMMARY' && e.key === 'Enter' || e.ctrlKey || e.metaKey || !/^([\d.=%+×÷⌫-])$/.test(key)) return;
+  e.preventDefault();
+  calcKey(key);
+});
+
+const start = $('start'), test = $('test');
 let student, submissionId, sent = false, deadline, ticker, retry, busy = false, failures = 0;
-let picked = []; // файлы читаем сразу при выборе: { name, type, data }
 
 // Черновик (ответы, время, ID) хранится на этом компьютере до отправки и переживает закрытие браузера.
 const draftKey = () => 'sor' + student.cls[0] + student.name.toLowerCase();
@@ -1333,17 +1823,16 @@ function begin(who, again) {
   for (const [name, value] of Object.entries(draft?.answers || {})) {
     if (test.elements[name]) test.elements[name].value = value;
   }
-  const online = !!test.elements.sheet; // 7 класс: файлы не нужны
-  $('fileCard').hidden = online;
+  for (const b of document.querySelectorAll('.link button')) linkSizes.observe(b); // рисует линии при показе, смене языка и ширины
   deadline = again ? Date.now() : Date.now() + MINUTES * 60000;
-  if (online) drawSheet();
+  drawSheet();
   if (!again) {
     student.started = Date.now(); // уходит в таблицу как «Начало»; при повторном открытии берётся из сохранённой блокировки
     store(LOCK, { student, end: deadline, sent: false });
   }
   saveDraft();
   start.hidden = true;
-  test.hidden = false;
+  test.hidden = $('calc').hidden = false;
   scrollTo(0, 0);
   ticker = setInterval(tick, 1000);
   tick();
@@ -1375,13 +1864,13 @@ function tick() {
   const timer = $('timer');
   timer.classList.toggle('low', left <= 300);
   timer.textContent = `${tr('Time left', 'Қалды', 'Осталось')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` +
-    (left > 300 ? '' : $('xgrid') ? tr('. Check your answers and send your work.', '. Жауаптарды тексеріп, жұмысты жіберіңіз.', '. Проверьте ответы и отправьте работу.') : tr('. Add your Part C files and send your work.', '. C бөлімінің файлдарын қосып, жұмысты жіберіңіз.', '. Добавьте файлы части C и отправьте работу.'));
+    (left > 300 ? '' : tr('. Check your answers and send your work.', '. Жауаптарды тексеріп, жұмысты жіберіңіз.', '. Проверьте ответы и отправьте работу.'));
   if (!timeUp()) return;
   clearInterval(ticker);
   timer.textContent = reopened
     ? tr('The tab was closed, so your work has ended. Your answers are being sent, do not close the page.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Жауаптар жіберілуде, бетті жаппаңыз.', 'Вкладка была закрыта, поэтому работа закончена. Ответы отправляются, не закрывайте страницу.')
     : tr('Time is up. Your work is being sent, do not close the page.', 'Уақыт бітті. Жұмыс өздігінен жіберілуде, бетті жаппаңыз.', 'Время вышло. Работа отправляется сама, не закрывайте страницу.');
-  $('questions').inert = $('fileCard').inert = true;
+  $('questions').inert = true;
   // Разброс: Apps Script принимает не больше 30 запросов одновременно, а класс заканчивает в одну секунду.
   retry = setTimeout(send, reopened ? 0 : Math.random() * 15000);
 }
@@ -1391,46 +1880,6 @@ test.oninput = e => {
   saveDraft();
 };
 
-const readFile = f => new Promise((resolve, reject) => {
-  const r = new FileReader();
-  r.onload = () => resolve({ name: f.name, type: f.type, data: r.result.split(',')[1] });
-  r.onerror = () => reject(new Error());
-  r.readAsDataURL(f);
-});
-
-const fits = f => f.size && f.size <= 5 * 1024 * 1024 && /\.(xlsx|docx|pdf|png|jpe?g)$/i.test(f.name);
-
-files.onchange = async () => {
-  const list = [...files.files], problems = [];
-  files.value = ''; // чтобы тот же файл можно было добавить ещё раз после правки
-  for (const f of list) {
-    if (!fits(f)) { problems.push(tr(`“${f.name}” cannot be added: use xlsx, docx, pdf, png or jpg up to 5 MB.`, `«${f.name}» жарамайды: 5 МБ-қа дейінгі xlsx, docx, pdf, png немесе jpg керек.`, `«${f.name}» не подходит: нужен xlsx, docx, pdf, png или jpg до 5 МБ.`)); continue; }
-    try {
-      const file = await readFile(f);
-      const same = picked.findIndex(p => p.name === f.name);
-      if (same >= 0) picked[same] = file;
-      else if (picked.length < 5) picked.push(file);
-      else problems.push(tr(`“${f.name}” was not added: 5 files at most.`, `«${f.name}» қосылмады: 5 файлдан артық болмайды.`, `«${f.name}» не добавлен: не больше 5 файлов.`));
-    } catch {
-      problems.push(tr(`“${f.name}” could not be read, add it again.`, `«${f.name}» оқылмады, оны қайта қосыңыз.`, `«${f.name}» не прочитан, добавьте его ещё раз.`));
-    }
-  }
-  $('status').textContent = problems.join(' ');
-  showPicked();
-};
-
-function showPicked() {
-  $('picked').replaceChildren(...picked.map(file => {
-    const li = document.createElement('li'), remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = tr('Remove', 'Алып тастау', 'Убрать');
-    remove.setAttribute('aria-label', remove.textContent + ' ' + file.name);
-    remove.onclick = () => { picked = picked.filter(p => p !== file); showPicked(); };
-    li.append('✓ ' + file.name, remove);
-    return li;
-  }));
-}
-
 test.onsubmit = e => {
   e.preventDefault();
   if (timeUp()) return send();
@@ -1439,7 +1888,7 @@ test.onsubmit = e => {
   // У вопроса с вариантами подсвечиваем весь блок, у остальных само поле.
   const missed = empty.map(n => test.querySelector(`[name="${n}"]`)).map(el => /radio|hidden/.test(el.type) ? el.closest('fieldset') : el);
   missed.forEach(el => el.classList.add('miss'));
-  const warn = (empty.length ? `${tr('Not answered', 'Жауапсыз', 'Без ответа')}: ${empty.length}. ` : '') + (picked.length || $('xgrid') ? '' : tr('No Part C files added. ', 'C бөлімінің файлдары қосылмаған. ', 'Файлы части C не добавлены. '));
+  const warn = (empty.length ? `${tr('Not answered', 'Жауапсыз', 'Без ответа')}: ${empty.length}. ` : '');
   if (confirm(warn + tr('Send your work?', 'Жұмысты жіберу керек пе?', 'Отправить работу?'))) send();
   else missed[0]?.scrollIntoView({ block: 'center' });
 };
@@ -1455,25 +1904,22 @@ async function send() {
   const abort = new AbortController();
   const limit = setTimeout(() => abort.abort(new Error(tr('no answer for more than 2 minutes', '2 минуттан астам жауап жоқ', 'нет ответа больше 2 минут'))), 120000);
   try {
-    // Время вышло и три неудачи подряд: отправляем хотя бы ответы.
-    const kept = timeUp() && failures >= 3 ? [] : picked, online = !!$('xgrid'), sheet = sheetFiles(), ready = [...kept, ...sheet];
-    const body = JSON.stringify({ ...student, id: submissionId, answers: answers(), files: ready });
+    const sheet = sheetFiles();
+    const body = JSON.stringify({ ...student, id: submissionId, answers: answers(), files: sheet });
     // Строка уходит как text/plain: Apps Script не поддерживает CORS-preflight.
     const res = await (await fetch(SCRIPT_URL, { method: 'POST', body, signal: abort.signal })).json();
     if (!res.ok) throw new Error(res.error);
-    sent = true;
+    sent = $('calc').hidden = true;
     clearInterval(ticker);
     clearTimeout(retry);
     try { localStorage.removeItem(draftKey()); } catch { /* черновика и не было */ }
     store(done(), true);
     store(LOCK, { ...read(LOCK), student, sent: true });
-    const lost = picked.length - kept.length + (online && !sheet.length) + (res.lost || 0);
-    test.innerHTML = `<div class="card" role="status"><h2>${tr('Sent ✓', 'Жіберілді ✓', 'Отправлено ✓')}</h2><p>` + (reopened && online
+    const lost = !sheet.length + (res.lost || 0);
+    test.innerHTML = `<div class="card" role="status"><h2>${tr('Sent ✓', 'Жіберілді ✓', 'Отправлено ✓')}</h2><p>` + (reopened
       ? tr('Your work ended because the tab was closed. The teacher has your answers and your table. You cannot take the test again.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Мұғалім жауаптарыңыз бен кестеңізді алды. БЖБ-ны қайта тапсыруға болмайды.', 'Вкладка была закрыта, поэтому работа закончена. Учитель получил ваши ответы и таблицу. Сдать СОР ещё раз нельзя.')
-      : reopened
-      ? tr('Your work ended because the tab was closed. The teacher has your answers; Part C files were not sent. You cannot take the test again.', 'Қойынды жабылғандықтан, жұмыс аяқталды. Мұғалім жауаптарды алды, C бөлімінің файлдары жіберілмеді. БЖБ-ны қайта тапсыруға болмайды.', 'Вкладка была закрыта, поэтому работа закончена. Учитель получил ответы, файлы части C не отправлены. Сдать СОР ещё раз нельзя.')
       : lost
-      ? tr(`The teacher has your answers, but the files were not saved (${lost}). Do not close the page and call the teacher.`, `Жауаптар мұғалімде, бірақ файлдар сақталмады (${lost}). Бетті жаппай, мұғалімді шақырыңыз.`, `Ответы у учителя, но файлы не сохранились (${lost}). Не закрывайте страницу и позовите учителя.`)
+      ? tr(`The teacher has your answers, but your table was not saved. Do not close the page and call the teacher.`, `Жауаптар мұғалімде, бірақ кестеңіз сақталмады. Бетті жаппай, мұғалімді шақырыңыз.`, `Ответы у учителя, но таблица не сохранилась. Не закрывайте страницу и позовите учителя.`)
       : tr('The teacher has received your work. You can close the page.', 'Мұғалім жұмысыңызды алды. Бетті жабуға болады.', 'Учитель получил вашу работу. Страницу можно закрыть.')) + '</p></div>';
     scrollTo(0, 0);
   } catch (err) {
@@ -1492,11 +1938,11 @@ async function send() {
 
 // shortcut: мешает копировать, но не защищает от телефона и DevTools; для строгого контроля нужен Safe Exam Browser.
 for (const type of ['paste', 'copy', 'cut', 'contextmenu', 'drop']) {
-  document.addEventListener(type, e => { if (e.target !== files) e.preventDefault(); }); // файлы части C перетаскивать можно
+  document.addEventListener(type, e => e.preventDefault());
 }
 
 onbeforeunload = e => { if (student && !sent) e.preventDefault(); };
-// Вкладку всё-таки закрыли: ответы без файлов сразу уходят учителю (та же строка, что и при обычной отправке).
+// Вкладку всё-таки закрыли: ответы и таблица сразу уходят учителю (та же строка, что и при обычной отправке).
 onpagehide = () => {
   if (!student || sent) return;
   const sheet = sheetFiles(); // до saveDraft: дописывает незаконченную ячейку
@@ -1508,7 +1954,6 @@ function setLang() {
   document.body.className = lang;
   for (const b of $('langs').children) b.setAttribute('aria-pressed', b.dataset.lang === lang);
   if (!busy) $('sendButton').textContent = tr('Send answers', 'Жауаптарды жіберу', 'Отправить ответы');
-  showPicked();
   document.querySelector('[name=name]').title = tr('Type your surname and name', 'Тегіңіз бен атыңызды жазыңыз', 'Введите фамилию и имя');
   document.querySelector('[name=cls] option').textContent = tr('Choose your class and group', 'Сынып пен топты таңдаңыз', 'Выберите класс и группу');
   if (!submissionId) return;
