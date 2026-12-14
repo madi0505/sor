@@ -98,6 +98,17 @@
   #calcKeys button { padding: 9px 0; background: #eef1f6; color: #111827; font-size: 19px; } #calcKeys button:not(.eq):hover { background: #dfe5ee; }
   #calcKeys .op { background: #e1ebfd; color: #1a5fd8; } #calcKeys .eq { grid-column: span 2; background: #1a6ef5; color: #fff; }
   #test { padding-bottom: 72px; } /* кнопка калькулятора не закрывает «Отправить» */
+  .spic.list th:nth-child(2) { width: 62%; } .spic.list tr td:nth-child(2) { text-align: left; white-space: normal; overflow-wrap: anywhere; } .spic.list tr td:last-child { text-align: center; }
+  #mini { float: right; width: min(560px, 50%); max-width: none; margin-left: 24px; }
+  #mini > div:first-child span { display: flex; gap: 6px; margin-left: auto; } #mini button { width: auto; padding: 4px 10px; border-radius: 8px; background: #e3e8ef; color: #1f1f1f; font-size: 14px; }
+  #mini .mfx { display: grid; grid-template-columns: 48px 28px 1fr; align-items: center; border-block: 1px solid #d5d8dd; background: #fff; text-align: center; } .mfx b { font-weight: 400; } .mfx i { color: #80868b; font-family: Georgia, serif; }
+  #mini #mfx { padding: 7px 8px; border: 0; border-radius: 0; font-size: 16px; }
+  #mgrid { overflow-x: auto; outline: 0; cursor: cell; user-select: none; -webkit-user-select: none; } #mgrid table { min-width: 280px; } #mgrid th:nth-child(2) { width: auto; } #mgrid th:first-child { width: 34px; }
+  #mgrid tr td { position: relative; height: 32px; padding: 2px 6px; background: #fff; color: #111827; font-size: 15px; font-weight: 400; text-align: right; overflow: hidden; } #mgrid tr:last-child th { border-bottom: 0; }
+  #mgrid td.in { background: #e8f0fe; } #mgrid td.at { overflow: visible; outline: 2px solid #0b57d0; outline-offset: -2px; } #mgrid td.err { color: #c0262d; }
+  #mgrid td i { position: absolute; right: -7px; bottom: -7px; z-index: 1; width: 15px; height: 15px; border: 2px solid #fff; border-radius: 50%; background: #0b57d0; cursor: crosshair; touch-action: none; }
+  #mini p { margin: 0; padding: 8px 12px; border-top: 1px solid #d5d8dd; color: #4b5563; font-size: 15px; }
+  @media (max-width: 900px) { #mini { float: none; width: auto; margin-left: 0; } }
   .tf { display: flex; gap: 8px; }
   .tf label { position: relative; min-width: 92px; padding: 10px 12px; border: 2px solid #d0d6e0; border-radius: 12px; background: #fff; font-weight: 600; text-align: center; cursor: pointer; }
   .tf .kk { margin: 0; font-size: 13px; }
@@ -152,7 +163,7 @@
   .gswitch input[type=checkbox]:checked { background: radial-gradient(circle at 26px, #673ab7 7px, #d1c4e9 8px); border-color: #d1c4e9; }
   @media (max-width: 640px) { .grow { grid-template-columns: 1fr; } .gf .gcard { padding: 16px 12px; } }
   /* Онлайн-таблица: вид как в Google Sheets */
-  .wide { margin-inline: calc((100% - max(100%, min(1240px, 100vw - 48px))) / 2); }
+  .wide, fieldset:has(#mini) { margin-inline: calc((100% - max(100%, min(1240px, 100vw - 48px))) / 2); }
   .xask { margin: 0 0 8px; font-weight: 600; }
   #xtabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
   #xtabs small { display: block; margin-top: 2px; font-weight: 400; }
@@ -279,12 +290,17 @@ const radio = (id, text, ...opts) => `<fieldset><legend><span class="q">${id}</s
 
 // opts: строки или пары [value, текст на экране]
 const SHEET_ICON = '<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M3 0h17l10 10v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#1fa463"/><path d="M20 0l10 10H20z" fill="#87ceac"/><path d="M7 18h16v12H7zM7 24h16M15 18v12" fill="none" stroke="#fff" stroke-width="2"/></svg>';
-// Картинка Google Sheets для B3 7 класса: числа стоят в своих ячейках, «?» — куда копируют формулу из A4.
-const sheetPic = (a1, a2, a3, b1, formula, to) => `<div class="spic"><div>${SHEET_ICON} Google Sheets</div>` +
-  grid(['', 'A', 'B', 'C'], [[1, a1, b1, ''], [2, a2, '', ''], [3, a3, '', ''], [4, formula, ...['B4', 'C4'].map(c => c === to ? '<b>?</b>' : '')]]) + '</div>';
-const TF = [['T', 'True', 'Дұрыс', 'Верно'], ['F', 'False', 'Бұрыс', 'Неверно']]; // две кнопки вместо списка
-const field = (name, opts, label) => opts === TF
-  ? `<div class="tf" role="radiogroup" aria-label="${esc(label)}">${TF.map(([value, en, kz, ru]) => `<label><input type="radio" name="${name}" value="${value}">${en}${k(kz, ru)}</label>`).join('')}</div>`
+// Картинка Google Sheets: строки листа, номера строк и буквы столбцов добавляются сами.
+const sheetPic = (rows, wide = '') => `<div class="spic ${wide}"><div>${SHEET_ICON} Google Sheets</div>${grid(['', ...'ABC'.slice(0, rows[0].length)], rows.map((r, i) => [i + 1, ...r]))}</div>`;
+const ASK = '<b>?</b>';
+// 7 класс B3: числа стоят в своих ячейках, «?» — куда копируют формулу из A4.
+const cellsPic = (a1, a2, a3, b1, formula, to) => sheetPic([[a1, b1, ''], [a2, '', ''], [a3, '', ''], [formula, ...['B4', 'C4'].map(c => c === to ? ASK : '')]]);
+// 8 класс B4: первая строка с ответом — пример, её нет в задании.
+const formulasPic = list => sheetPic([['Formula', 'Result'], ['=SUM(2;3)', 5], ...list.map(([f]) => [f, ASK])], 'list');
+const TF = [['T', 'True', 'Дұрыс', 'Верно'], ['F', 'False', 'Бұрыс', 'Неверно']], // две кнопки вместо списка
+  SU = [['S', 'Safe', 'Қауіпсіз', 'Безопасно'], ['U', 'Unsafe', 'Қауіпті', 'Опасно']];
+const field = (name, opts, label) => opts === TF || opts === SU
+  ? `<div class="tf" role="radiogroup" aria-label="${esc(label)}">${opts.map(([value, en, kz, ru]) => `<label><input type="radio" name="${name}" value="${value}">${en}${k(kz, ru)}</label>`).join('')}</div>`
   : opts
   ? `<select name="${name}" aria-label="${esc(label)}"><option value="">—</option>${opts.map(o => Array.isArray(o) ? `<option value="${o[0]}">${o[1]}</option>` : `<option>${o}</option>`).join('')}</select>`
   : `<input name="${name}" aria-label="${esc(label)}" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false">`;
@@ -428,7 +444,7 @@ const WORDS = {
   "What will the formula become? (1 point)": ["Формула қандай болады? (1 балл)", "Какой станет формула? (1 балл)"],
   "Cell D3 has the formula =B3*C3*$E$1. You copy it to cell D6.": ["D3 ұяшығында =B3*C3*$E$1 формуласы бар. Оны D6 ұяшығына көшіресіз.", "В ячейке D3 формула =B3*C3*$E$1. Вы копируете её в ячейку D6."],
   "Cell E2 has the formula =C2-D2. You copy it to cell E5.": ["E2 ұяшығында =C2-D2 формуласы бар. Оны E5 ұяшығына көшіресіз.", "В ячейке E2 формула =C2-D2. Вы копируете её в ячейку E5."],
-  "Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.": ["Қауіпсіз бе, қауіпті ме? (1 балл) Әр әрекетке S (қауіпсіз) немесе U (қауіпті) таңдаңыз.", "Безопасно или опасно? (1 балл) Для каждого действия выберите S (безопасно) или U (опасно)."],
+  "Safe or unsafe? (1 point) Press Safe or Unsafe in each row.": ["Қауіпсіз бе, қауіпті ме? (1 балл) Әр жолда Safe (қауіпсіз) немесе Unsafe (қауіпті) батырмасын басыңыз.", "Безопасно или опасно? (1 балл) В каждой строке нажмите Safe (безопасно) или Unsafe (опасно)."],
   "Keep your antivirus program updated": ["Антивирустық бағдарламаны үнемі жаңартып отыру", "Регулярно обновлять антивирусную программу"],
   "Open an email attachment from an unfamiliar name": ["Бейтаныс адамнан келген хаттың тіркемесін ашу", "Открыть вложение в письме от незнакомого отправителя"],
   "Use the password “12345” for all your accounts": ["Барлық аккаунтқа «12345» құпиясөзін қолдану", "Использовать пароль «12345» для всех аккаунтов"],
@@ -589,6 +605,11 @@ const SHEETS = {
   8: v => [{ name: NAME8[v - 1], start: [3, 2], rows: [[NAME8[v - 1]], ['Item', 'Price (₸)', 'Quantity', 'Total'], ...SHEET8[v - 1]] }],
   9: v => [{ name: NAME9[v - 1], rows: [['Item', 'Category', 'Quantity', 'Purchase date', 'Price (₸)', 'Condition (1–5)'], ...SHEET9[v - 1]] }],
 };
+// 8 класс B2: строки маленькой таблицы по вариантам, формулы — из вопросов.
+const MINI8 = [
+  [['', '', '', '', 2], ['', 3, 10, 4, '=C2-D2'], ['', 5, 4, '=B3*C3*$E$1'], ['', 6, 2, 7], ['', 8, 12, 5], ['', 7, 3]],
+  [['', '', '', '', '', 10], [2, 3, '=A2*B2+$F$1', 8, 2], [4, 5, '', 12, 3, '=D3/E3'], [1, 6, '', 20, 4], [3, 7, '', 15, 5], [5, 2, '', 18, 6], [6, 4, '', 21, 7]],
+  [['', 5], ['', 3, 6, 2], ['', 4, 1, 5], ['', 7, 8, 3, '=C4*D4-$B$1'], ['', 2, 9, 4], ['', '=SUM(B2:B5)', '', 6], ['', '', 7, 2], ['', '', 6, 5]]];
 const XFILL = { yellow: 'FFF2A8', green: 'CDEBD0', blue: 'CFE2FF', pink: 'F9D0DC', none: '' };
 const XRULE = { Red: 'F4A6A0', Green: 'A8DBB5', Yellow: 'FFE58A' };
 const HELP = '💡 <span lang="kk">Көмек: қалай жасау керек</span><span lang="ru">Помощь: как это сделать</span><span lang="en">Help: how to do it</span>';
@@ -676,7 +697,7 @@ const SOR = {
       [['50.00%'], ['₸2 999.00'], ['17.09.2016'], ['13:30'], ['2 500 000']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
     table('B3', 'Formulas (2 points). The cells contain: A1 = 7, A2 = 3, A3 = 5, B1 = 80. Write the result of each formula.', ['Formula in a cell', 'Result'],
       [['=A1+A2'], ['=A1*(A2+A3)'], ['=B1*30%'], ['The formula =A1*(A2+A3) is in cell A4. You copy it to cell B4. What will the formula become?']], null,
-      sheetPic(7, 3, 5, 80, '=A1*(A2+A3)', 'B4')) +
+      cellsPic(7, 3, 5, 80, '=A1*(A2+A3)', 'B4')) +
     table('B4', 'True or false? (1 point) Press True or False in each row.', ['Statement', 'Answer'], [
       ['Conditional formatting changes the colour of a cell only if the cell meets a condition.'],
       ['Benchmarking means comparing your product with the best products of competitors.'],
@@ -696,7 +717,7 @@ const SOR = {
       [['08:45'], ['1 250'], ['25%'], ['01.09.2025'], ['₸4 500.00']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
     table('B3', 'Formulas (2 points). The cells contain: A1 = 4, A2 = 6, A3 = 2, B1 = 200. Write the result of each formula.', ['Formula in a cell', 'Result'],
       [['=A2-A1'], ['=A2*(A1+A3)'], ['=B1*15%'], ['The formula =A2*(A1+A3) is in cell A4. You copy it to cell C4. What will the formula become?']], null,
-      sheetPic(4, 6, 2, 200, '=A2*(A1+A3)', 'C4')) +
+      cellsPic(4, 6, 2, 200, '=A2*(A1+A3)', 'C4')) +
     table('B4', 'True or false? (1 point) Press True or False in each row.', ['Statement', 'Answer'], [
       ['The “Freeze” command keeps the header row on the screen when you scroll.'],
       ['Ergonomics is a type of computer virus.'],
@@ -716,7 +737,7 @@ const SOR = {
       [['₸850.00'], ['345'], ['19:05'], ['75%'], ['18.11.2024']], ['Number', 'Percent', 'Currency', 'Date', 'Time']) +
     table('B3', 'Formulas (2 points). The cells contain: A1 = 9, A2 = 5, A3 = 3, B1 = 60. Write the result of each formula.', ['Formula in a cell', 'Result'],
       [['=A1-A3'], ['=A1*(A2-A3)'], ['=B1*25%'], ['The formula =A1*(A2-A3) is in cell A4. You copy it to cell B4. What will the formula become?']], null,
-      sheetPic(9, 5, 3, 60, '=A1*(A2-A3)', 'B4')) +
+      cellsPic(9, 5, 3, 60, '=A1*(A2-A3)', 'B4')) +
     table('B4', 'True or false? (1 point) Press True or False in each row.', ['Statement', 'Answer'], [
       ['A spreadsheet can contain several worksheets.'],
       ['Text wrapping deletes the part of the text that does not fit in the cell.'],
@@ -752,16 +773,16 @@ const SOR = {
       ['$A2', 'The column does not change when copied']]) +
     table('B2', 'What will the formula become? (1 point)', ['Task', 'New formula'], [
       ['Cell D3 has the formula =B3*C3*$E$1. You copy it to cell D6.'],
-      ['Cell E2 has the formula =C2-D2. You copy it to cell E5.']]) +
-    table('B3', 'Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.', ['Action', 'S / U'], [
+      ['Cell E2 has the formula =C2-D2. You copy it to cell E5.']], null, MINI) +
+    table('B3', 'Safe or unsafe? (1 point) Press Safe or Unsafe in each row.', ['Action', 'Answer'], [
       ['Keep your antivirus program updated'],
       ['Open an email attachment from an unfamiliar name'],
       ['Use the password “12345” for all your accounts'],
       ['Take a screenshot of a rude message and tell a trusted adult'],
       ['Click a pop-up ad on a site you don’t trust'],
-      ['Accept only close and “real” friends on social media']], ['S', 'U']) +
+      ['Accept only close and “real” friends on social media']], SU) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
-      [['=ROUND(4.126;2)'], ['=SQRT(81)'], ['=MOD(17;5)'], ['=POWER(2;5)'], ['=IF(64>=70;"PASS";"FAIL")']]), () =>
+      ...(f => [f, null, formulasPic(f)])([['=ROUND(4.126;2)'], ['=SQRT(81)'], ['=MOD(17;5)'], ['=POWER(2;5)'], ['=IF(64>=70;"PASS";"FAIL")']])), () =>
     radio('A1', 'Which cell reference changes BOTH the column and the row when the formula is copied?', 'B5', '$B$5', 'B$5', '$B5') +
     radio('A2', 'Which function returns the biggest number in a selected range?', '=SUM()', '=MAX()', '=MIN()', '=COUNT()') +
     radio('A3', 'What does the formula =COUNTIF(B2:B20;"<50") return?', 'the sum of all values less than 50', 'the smallest value in the range', 'the average of values less than 50', 'the number of cells with a value less than 50') +
@@ -773,16 +794,16 @@ const SOR = {
       ['$B5', 'The column does not change when copied']]) +
     table('B2', 'What will the formula become? (1 point)', ['Task', 'New formula'], [
       ['Cell C2 has the formula =A2*B2+$F$1. You copy it to cell C5.'],
-      ['Cell F3 has the formula =D3/E3. You copy it to cell F7.']]) +
-    table('B3', 'Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.', ['Action', 'S / U'], [
+      ['Cell F3 has the formula =D3/E3. You copy it to cell F7.']], null, MINI) +
+    table('B3', 'Safe or unsafe? (1 point) Press Safe or Unsafe in each row.', ['Action', 'Answer'], [
       ['Use a long password with letters, numbers and symbols'],
       ['Tell a stranger online your home address'],
       ['Download a game from an unknown website'],
       ['Check the sender before you open a link in an email'],
       ['Block a person who sends you rude messages'],
-      ['Give your password to a friend']], ['S', 'U']) +
+      ['Give your password to a friend']], SU) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
-      [['=ROUND(7.358;1)'], ['=SQRT(49)'], ['=MOD(23;4)'], ['=POWER(3;3)'], ['=IF(85>=70;"PASS";"FAIL")']]), () =>
+      ...(f => [f, null, formulasPic(f)])([['=ROUND(7.358;1)'], ['=SQRT(49)'], ['=MOD(23;4)'], ['=POWER(3;3)'], ['=IF(85>=70;"PASS";"FAIL")']])), () =>
     radio('A1', 'Which cell reference keeps ONLY the row the same when the formula is copied?', 'C3', '$C$3', 'C$3', '$C3') +
     radio('A2', 'Which function counts how many cells contain numbers?', '=SUM()', '=AVERAGE()', '=MAX()', '=COUNT()') +
     radio('A3', 'Cells B1:B4 contain 2, 4, 6 and 8. What does the formula =AVERAGE(B1:B4) return?', '20', '5', '8', '4') +
@@ -794,16 +815,16 @@ const SOR = {
       ['COUNTIF', 'Counts the cells that meet a condition']]) +
     table('B2', 'What will the formula become? (1 point)', ['Task', 'New formula'], [
       ['Cell E4 has the formula =C4*D4-$B$1. You copy it to cell E8.'],
-      ['Cell B6 has the formula =SUM(B2:B5). You copy it to cell C6.']]) +
-    table('B3', 'Safe or unsafe? (1 point) Choose S (safe) or U (unsafe) for each action.', ['Action', 'S / U'], [
+      ['Cell B6 has the formula =SUM(B2:B5). You copy it to cell C6.']], null, MINI) +
+    table('B3', 'Safe or unsafe? (1 point) Press Safe or Unsafe in each row.', ['Action', 'Answer'], [
       ['Turn on two-step verification for your account'],
       ['Post your phone number in a public comment'],
       ['Ignore a message that says “You won a prize, click here!”'],
       ['Use the same password for every website'],
       ['Install the updates for your computer'],
-      ['Meet someone you only know online without telling an adult']], ['S', 'U']) +
+      ['Meet someone you only know online without telling an adult']], SU) +
     table('B4', 'Write the result of each formula (2 points).', ['Formula', 'Result'],
-      [['=ROUND(9.645;0)'], ['=SQRT(144)'], ['=MOD(30;7)'], ['=POWER(4;3)'], ['=IF(55>=50;"PASS";"FAIL")']])], v => {
+      ...(f => [f, null, formulasPic(f)])([['=ROUND(9.645;0)'], ['=SQRT(144)'], ['=MOD(30;7)'], ['=POWER(4;3)'], ['=IF(55>=50;"PASS";"FAIL")']]))], v => {
     return C +
     `<fieldset class="wide"><legend><span class="q">C1–C2</span>Online spreadsheet. Do 2 tasks in this table. Everything is saved automatically.${k('Онлайн кесте. Осы кестеде 2 тапсырма орындаңыз. Бәрі өзі сақталады.', 'Онлайн-таблица. Выполните в ней 2 задания. Всё сохраняется само.')}</legend>
       ${tabs(1, ['Формула', 'Формула', 'Formula'], ['Функции', 'Функциялар', 'Functions'])}<div id="xtask">` +
@@ -1032,6 +1053,11 @@ $('questions').addEventListener('click', e => {
 const gf = { title: '', active: 0, next: 2, rows: [], qs: [{ id: 1, title: '', type: 'Multiple choice', opts: ['Option 1'], req: false }] };
 const hasOpts = q => /Multiple choice|Checkboxes|Dropdown/.test(q.type);
 const FREE = 'form="none" autocomplete="off" autocapitalize="off" spellcheck="false"';
+// 8 класс B2: маленькая рабочая таблица справа, в ней можно скопировать формулу из вопроса. На баллы не влияет и никуда не отправляется.
+const MINI = `<div class="spic" id="mini"><div>${SHEET_ICON} Google Sheets<span><button type="button" data-mini="copy">Copy</button><button type="button" data-mini="paste">Paste</button><button type="button" data-mini="reset" title="Reset" aria-label="Reset">↺</button></span></div>
+  <div class="mfx"><b></b><i aria-hidden="true">fx</i><input id="mfx" ${FREE} maxlength="200" aria-label="Formula bar"></div>
+  <div id="mgrid" tabindex="0" role="application" aria-label="Small spreadsheet. Use the arrow keys to move and type to fill in a cell."></div>
+  <p>💡 ${all3('Нажмите на ячейку с формулой → потяните за синюю точку → нажмите на новую ячейку: её формула в строке fx.', 'Формуласы бар ұяшықты басыңыз → көк нүктені сүйреңіз → жаңа ұяшықты басыңыз: оның формуласы fx жолында.', 'Click the cell with the formula → drag the blue dot → click the new cell: its formula is in the fx line.')}</p></div>`;
 
 function drawBuilder() {
   const body = (q, i) => hasOpts(q)
@@ -1219,6 +1245,8 @@ function xvalue(c, r, path = []) {
   const FN = {
     SUM: (...a) => nums(a).reduce((x, y) => x + y, 0), AVERAGE: (...a) => nums(a).length ? FN.SUM(...a) / nums(a).length : bad('#DIV/0!'),
     MIN: (...a) => nums(a).length ? Math.min(...nums(a)) : 0, MAX: (...a) => nums(a).length ? Math.max(...nums(a)) : 0, COUNT: (...a) => nums(a).length,
+    SQRT: x => num(x) < 0 ? bad('#NUM!') : Math.sqrt(num(x)), POWER: (x, n) => num(x) ** num(n),
+    MOD: (x, n) => num(n) ? num(x) - num(n) * Math.floor(num(x) / num(n)) : bad('#DIV/0!'),
     ROUND: (x, n = 0) => Number(Math.round(num(x) + 'e' + num(n)) + 'e-' + num(n)),
     IF: (test, yes, no = false) => yes === undefined ? bad('#N/A') : num(test) ? yes : no,
     AND: (...a) => a.every(num), OR: (...a) => a.some(num),
@@ -1657,6 +1685,101 @@ $('questions').addEventListener('pointerup', () => {
 $('questions').addEventListener('pointercancel', () => { xdrag = null; if ($('xgrid')) xpaint(); });
 $('questions').addEventListener('dblclick', e => { if (e.target.closest('#xgrid td') && e.target.id !== 'xcell') xbegin(); });
 
+// ===== Маленькая таблица в B2 8 класса. Формулы считает та же xvalue; текст ячейки набирают в строке fx.
+let mini = null; // { cells, at: [столбец, строка], to: конец копирования, clip }
+const MC = 6, MR = 8;
+function miniTry(c, r) {
+  const keep = [xl, xbook, xdefs];
+  xl = { cells: mini.cells }; xbook = { at: 0 }; xdefs = [{ rows: [] }];
+  try { return xtry(c, r); } finally { [xl, xbook, xdefs] = keep; }
+}
+function drawMini() {
+  if (!$('mini')) return;
+  mini = { cells: {}, at: [0, 0] };
+  MINI8[student.variant - 1].forEach((row, r) => row.forEach((v, c) => { mini.cells[xname(c, r)] = { v: String(v) }; }));
+  $('mgrid').innerHTML = `<table><tr><th></th>${[...XC].slice(0, MC).map(n => `<th>${n}</th>`).join('')}</tr>${Array.from({ length: MR }, (_, r) => `<tr><th>${r + 1}</th>${Array.from({ length: MC }, (_, c) => `<td data-c="${c}" data-r="${r}"></td>`).join('')}</tr>`).join('')}</table>`;
+  paintMini();
+}
+const miniText = () => mini.cells[xname(...mini.at)]?.v || '';
+function paintMini() {
+  const typing = document.activeElement === $('mfx'), q = xrect(mini.at, mini.to || mini.at);
+  if (!typing) $('mfx').value = miniText();
+  $('mini').querySelector('.mfx b').textContent = xname(...mini.at);
+  for (const td of $('mgrid').querySelectorAll('td')) {
+    const c = +td.dataset.c, r = +td.dataset.r, here = c === mini.at[0] && r === mini.at[1], { v, err } = miniTry(c, r);
+    td.className = [here && 'at', xin(q, c, r) && 'in', err && 'err'].filter(Boolean).join(' ');
+    td.textContent = here && typing ? $('mfx').value : typeof v === 'number' ? String(+v.toPrecision(6)) : v;
+    if (here && !typing) td.append(document.createElement('i'));
+  }
+}
+function miniGo(c, r) {
+  mini.at = [Math.min(MC - 1, Math.max(0, c)), Math.min(MR - 1, Math.max(0, r))];
+  paintMini();
+}
+// Копия формулы: ссылки без $ сдвигаются.
+function miniPut(text, [fc, fr], q) {
+  xeach(q, (c, r) => { if (c !== fc || r !== fr) mini.cells[xname(c, r)] = { v: xshift(text, c - fc, r - fr) }; });
+  paintMini();
+}
+const MDO = {
+  copy: () => { mini.clip = { text: miniText(), at: mini.at }; },
+  paste: () => { if (mini.clip) miniPut(mini.clip.text, mini.clip.at, xrect(mini.at, mini.at)); },
+  reset: drawMini,
+};
+const miniHit = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('#mgrid td');
+$('questions').addEventListener('mousedown', e => { if (e.target.closest('#mgrid')) e.preventDefault(); });
+$('questions').addEventListener('pointerdown', e => {
+  const td = e.target.closest('#mgrid td');
+  if (!td || e.button) return;
+  if (e.target.tagName === 'I') { mini.to = mini.at; return $('mgrid').setPointerCapture(e.pointerId); }
+  $('mgrid').focus({ preventScroll: true }); // уходит из строки fx и сохраняет набранное
+  miniGo(+td.dataset.c, +td.dataset.r);
+});
+$('questions').addEventListener('pointermove', e => {
+  const td = mini?.to && miniHit(e);
+  if (!td) return;
+  // Тянут вниз или вправо — по той стороне, куда ушли дальше, как в Sheets.
+  const [c, r] = mini.at, dc = td.dataset.c - c, dr = td.dataset.r - r;
+  mini.to = Math.abs(dc) > Math.abs(dr) ? [c + dc, r] : [c, r + dr];
+  paintMini();
+});
+$('questions').addEventListener('pointerup', () => {
+  if (!mini?.to) return;
+  const q = xrect(mini.at, mini.to);
+  mini.to = null;
+  miniPut(miniText(), mini.at, q);
+});
+$('questions').addEventListener('pointercancel', () => { if (mini?.to) { mini.to = null; paintMini(); } });
+$('questions').addEventListener('click', e => { const b = e.target.closest('[data-mini]'); if (b) { MDO[b.dataset.mini](); $('mgrid').focus({ preventScroll: true }); } });
+$('questions').addEventListener('dblclick', e => { if (e.target.closest('#mgrid td')) $('mfx').focus(); });
+$('questions').addEventListener('input', e => { if (e.target.id === 'mfx') paintMini(); });
+$('questions').addEventListener('focusin', e => { if (e.target.id === 'mfx') paintMini(); });
+$('questions').addEventListener('focusout', e => {
+  if (e.target.id !== 'mfx' || !$('mini')) return;
+  mini.cells[xname(...mini.at)] = { v: xclean(e.target.value) };
+  setTimeout(() => { if ($('mini')) paintMini(); }); // после blur, когда фокус уже ушёл
+});
+$('questions').addEventListener('keydown', e => {
+  const [c, r] = mini?.at || [];
+  if (e.target.id === 'mfx') {
+    if (e.isComposing || !['Enter', 'Tab', 'Escape'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === 'Escape') e.target.value = miniText();
+    $('mgrid').focus({ preventScroll: true });
+    return miniGo(c + (e.key === 'Tab'), r + (e.key === 'Enter'));
+  }
+  if (e.target.id !== 'mgrid') return;
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  const combo = (e.ctrlKey || e.metaKey) && { KeyC: 'copy', KeyV: 'paste' }[e.code];
+  if (step) miniGo(c + step[0], r + step[1]);
+  else if (combo) MDO[combo]();
+  else if (e.key === 'Enter' || e.key === 'F2') $('mfx').focus();
+  else if (e.key === 'Delete' || e.key === 'Backspace') { delete mini.cells[xname(c, r)]; paintMini(); }
+  else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { $('mfx').value = e.key; $('mfx').focus(); }
+  else return;
+  e.preventDefault();
+});
+
 // ----- xlsx из таблицы. Имя и ID ученика внутри: у двух одинаковых верных работ файлы всё равно разные.
 function sheetFile() {
   const home = xbook.at, styles = [''], fills = [], xf = f => {
@@ -1826,6 +1949,7 @@ function begin(who, again) {
   for (const b of document.querySelectorAll('.link button')) linkSizes.observe(b); // рисует линии при показе, смене языка и ширины
   deadline = again ? Date.now() : Date.now() + MINUTES * 60000;
   drawSheet();
+  drawMini();
   if (!again) {
     student.started = Date.now(); // уходит в таблицу как «Начало»; при повторном открытии берётся из сохранённой блокировки
     store(LOCK, { student, end: deadline, sent: false });
